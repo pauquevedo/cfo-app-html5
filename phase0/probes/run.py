@@ -22,7 +22,7 @@ from .fetchers import FETCHERS, MissingKey, name_matches, redact
 from .model import ProbeResult, check_result, error_result, evaluate, skipped_result
 
 SPEC = Path("docs/superpowers/specs/2026-12-08-cfo-app-design.md")
-SECRET_ENVS = ("FRED_API_KEY", "GEMINI_API_KEY")
+SECRET_ENVS = ("FRED_API_KEY", "GEMINI_API_KEY", "SEC_USER_AGENT")
 
 
 def _now() -> str:

@@ -63,3 +63,13 @@ def test_a_missing_key_raises(monkeypatch):
     with pytest.raises(MissingKey):
         fetch_json("https://api.stlouisfed.org/fred/series/observations?series_id=VIXCLS&file_type=json",
                    ["observations"], "date", value_field="value", key_env="FRED_API_KEY")
+
+
+def test_sec_hosts_use_the_declared_user_agent(monkeypatch):
+    from phase0.probes.fetchers import USER_AGENT, headers_for
+    monkeypatch.setenv("SEC_USER_AGENT", "Example Person person@example.org")
+    assert headers_for("https://data.sec.gov/submissions/CIK0001046179.json")["User-Agent"] == "Example Person person@example.org"
+    assert headers_for("https://www.sec.gov/cgi-bin/browse-edgar")["User-Agent"] == "Example Person person@example.org"
+    assert headers_for("https://fred.stlouisfed.org/graph/fredgraph.csv")["User-Agent"] == USER_AGENT
+    monkeypatch.delenv("SEC_USER_AGENT")
+    assert headers_for("https://data.sec.gov/x")["User-Agent"] == USER_AGENT

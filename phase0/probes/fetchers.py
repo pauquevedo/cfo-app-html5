@@ -155,9 +155,18 @@ def _pause(url: str) -> None:
             time.sleep(seconds)
 
 
+def headers_for(url: str) -> dict:
+    """SEC asks every client to declare a name and an email; it comes from SEC_USER_AGENT."""
+    host = urlparse(url).hostname or ""
+    declared = os.environ.get("SEC_USER_AGENT")
+    if declared and (host == "sec.gov" or host.endswith(".sec.gov")):
+        return {"User-Agent": declared, "Accept-Encoding": "gzip, deflate"}
+    return {"User-Agent": USER_AGENT}
+
+
 def _get(url: str, *, params: dict | None = None, timeout: float = TIMEOUT_S) -> requests.Response:
     _pause(url)
-    return requests.get(url, params=params, headers={"User-Agent": USER_AGENT}, timeout=timeout)
+    return requests.get(url, params=params, headers=headers_for(url), timeout=timeout)
 
 
 def fetch_csv(url: str, date_col: int | str, value_col: int | str, missing: str = ".") -> Fetched:
