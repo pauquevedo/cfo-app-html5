@@ -1,10 +1,10 @@
 {
  "schema": "phase0-1",
  "run_date": "2026-12-08",
- "started_at": "2026-12-08T20:36:29Z",
- "finished_at": "2026-12-08T20:40:14Z",
- "seconds": 224.33,
- "runner": "48155626265",
+ "started_at": "2026-12-08T20:44:14Z",
+ "finished_at": "2026-12-08T20:47:55Z",
+ "seconds": 221.49,
+ "runner": "48157025453",
  "fatal": null,
  "results": [
   {
@@ -17,7 +17,7 @@
    "n_obs": 9333,
    "years": 36.92813141683778,
    "d1": true,
-   "seconds": 0.12250171099999818,
+   "seconds": 0.2131732439999965,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -35,7 +35,7 @@
    "n_obs": 9333,
    "years": 36.92813141683778,
    "d1": true,
-   "seconds": 0.3486473239999981,
+   "seconds": 0.31231425699999704,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -53,7 +53,7 @@
    "n_obs": 16216,
    "years": 64.91991786447639,
    "d1": false,
-   "seconds": 0.0639640679999971,
+   "seconds": 0.19211440099999777,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -71,7 +71,7 @@
    "n_obs": 16216,
    "years": 64.91991786447639,
    "d1": false,
-   "seconds": 0.2193820250000016,
+   "seconds": 0.5521431330000013,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -89,7 +89,7 @@
    "n_obs": 2917,
    "years": 55.885010266940455,
    "d1": null,
-   "seconds": 0.11271703599999938,
+   "seconds": 0.1738931339999965,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -106,7 +106,7 @@
    "n_obs": 2917,
    "years": 55.885010266940455,
    "d1": null,
-   "seconds": 0.30808090700000434,
+   "seconds": 0.5346678869999977,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -123,7 +123,7 @@
    "n_obs": 784,
    "years": 2.9897330595482545,
    "d1": true,
-   "seconds": 0.030899460000000545,
+   "seconds": 0.09057008399999944,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -141,7 +141,7 @@
    "n_obs": 784,
    "years": 2.9897330595482545,
    "d1": true,
-   "seconds": 0.18922175699999855,
+   "seconds": 0.28931648300000035,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -159,7 +159,7 @@
    "n_obs": 783,
    "years": 2.9897330595482545,
    "d1": true,
-   "seconds": 0.282544197,
+   "seconds": 0.18408568499999944,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -177,7 +177,7 @@
    "n_obs": 783,
    "years": 2.9897330595482545,
    "d1": true,
-   "seconds": 0.190706880999997,
+   "seconds": 0.29757580599999756,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -195,7 +195,7 @@
    "n_obs": 10231,
    "years": 40.91991786447639,
    "d1": false,
-   "seconds": 0.0980699149999964,
+   "seconds": 0.18155709399999864,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -213,7 +213,7 @@
    "n_obs": 10231,
    "years": 40.91991786447639,
    "d1": false,
-   "seconds": 0.2348310830000031,
+   "seconds": 0.29245214899999894,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -231,7 +231,7 @@
    "n_obs": 11455,
    "years": 45.889117043121146,
    "d1": false,
-   "seconds": 0.087263501999999,
+   "seconds": 0.1031685660000008,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -249,7 +249,7 @@
    "n_obs": 11455,
    "years": 45.889117043121146,
    "d1": false,
-   "seconds": 0.21884953299999665,
+   "seconds": 0.26841799399999644,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -267,7 +267,7 @@
    "n_obs": 10528,
    "years": 43.14031485284052,
    "d1": false,
-   "seconds": 0.44372252000000145,
+   "seconds": 0.4372373550000006,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -285,7 +285,7 @@
    "n_obs": 10528,
    "years": 43.14031485284052,
    "d1": false,
-   "seconds": 0.18613158699999843,
+   "seconds": 0.3002607709999978,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -303,7 +303,7 @@
    "n_obs": 10314,
    "years": 40.92813141683778,
    "d1": true,
-   "seconds": 0.07245884299999972,
+   "seconds": 0.12518376900000305,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -321,7 +321,7 @@
    "n_obs": 10314,
    "years": 40.92813141683778,
    "d1": true,
-   "seconds": 0.2576573639999964,
+   "seconds": 0.3022585630000023,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -339,10 +339,10 @@
    "n_obs": 6668,
    "years": 26.507871321013006,
    "d1": true,
-   "seconds": 2.2473532369999987,
+   "seconds": 1.4963615089999962,
    "error": null,
    "meta": {
-    "avg_value_60d": 5066578244.977103,
+    "avg_value_60d": 5067374423.541094,
     "name": "VanEck Semiconductor ETF",
     "currency": "USD",
     "ahead": true
@@ -358,10 +358,10 @@
    "n_obs": 6389,
    "years": 25.404517453798768,
    "d1": true,
-   "seconds": 1.3364532749999967,
+   "seconds": 1.0929838349999983,
    "error": null,
    "meta": {
-    "avg_value_60d": 5256285634.509493,
+    "avg_value_60d": 5256950683.234456,
     "name": "iShares Semiconductor ETF",
     "currency": "USD",
     "ahead": true
@@ -377,10 +377,10 @@
    "n_obs": 2153,
    "years": 8.563997262149213,
    "d1": true,
-   "seconds": 1.078088047999998,
+   "seconds": 0.9223882399999965,
    "error": null,
    "meta": {
-    "avg_value_60d": 88101950.72679596,
+    "avg_value_60d": 88120700.48218079,
     "name": "Global X Artificial Intelligence & Technology ETF",
     "currency": "USD",
     "ahead": true
@@ -396,10 +396,10 @@
    "n_obs": 2574,
    "years": 10.234086242299794,
    "d1": true,
-   "seconds": 1.272371235999998,
+   "seconds": 0.8799124230000004,
    "error": null,
    "meta": {
-    "avg_value_60d": 27965889.876386005,
+    "avg_value_60d": 27969508.967635885,
     "name": "Global X Robotics & Artificial Intelligence ETF",
     "currency": "USD",
     "ahead": true
@@ -415,10 +415,10 @@
    "n_obs": 7013,
    "years": 27.876796714579054,
    "d1": true,
-   "seconds": 1.6068313749999987,
+   "seconds": 1.1415959489999992,
    "error": null,
    "meta": {
-    "avg_value_60d": 36372939630.8491,
+    "avg_value_60d": 36380861057.880394,
     "name": "NVIDIA Corporation",
     "currency": "USD",
     "ahead": true
@@ -434,10 +434,10 @@
    "n_obs": 4362,
    "years": 17.338809034907598,
    "d1": true,
-   "seconds": 1.1397533769999981,
+   "seconds": 1.0532881029999999,
    "error": null,
    "meta": {
-    "avg_value_60d": 8670842503.352983,
+    "avg_value_60d": 8671964792.63918,
     "name": "Broadcom Inc.",
     "currency": "USD",
     "ahead": true
@@ -453,10 +453,10 @@
    "n_obs": 11778,
    "years": 46.72689938398357,
    "d1": true,
-   "seconds": 1.4382965909999967,
+   "seconds": 1.2706203609999989,
    "error": null,
    "meta": {
-    "avg_value_60d": 15693257129.119284,
+    "avg_value_60d": 15694934507.553036,
     "name": "Advanced Micro Devices, Inc.",
     "currency": "USD",
     "ahead": true
@@ -472,10 +472,10 @@
    "n_obs": 7336,
    "years": 29.163586584531142,
    "d1": true,
-   "seconds": 1.3499961329999977,
+   "seconds": 1.0987320419999946,
    "error": null,
    "meta": {
-    "avg_value_60d": 5529025385.651783,
+    "avg_value_60d": 5530604276.88413,
     "name": "Taiwan Semiconductor Manufacturing Company Limited",
     "currency": "USD",
     "ahead": true
@@ -491,10 +491,10 @@
    "n_obs": 10264,
    "years": 40.73921971252567,
    "d1": true,
-   "seconds": 1.381127718000002,
+   "seconds": 1.3910508969999995,
    "error": null,
    "meta": {
-    "avg_value_60d": 12770976877.54183,
+    "avg_value_60d": 12774667118.83389,
     "name": "Microsoft Corporation",
     "currency": "USD",
     "ahead": true
@@ -510,10 +510,10 @@
    "n_obs": 5612,
    "years": 22.302532511978097,
    "d1": true,
-   "seconds": 1.1970168269999988,
+   "seconds": 1.091216880999994,
    "error": null,
    "meta": {
-    "avg_value_60d": 10349821676.837116,
+    "avg_value_60d": 10353061445.38422,
     "name": "Alphabet Inc.",
     "currency": "USD",
     "ahead": true
@@ -529,10 +529,10 @@
    "n_obs": 7438,
    "years": 29.56605065023956,
    "d1": true,
-   "seconds": 1.2064775419999947,
+   "seconds": 1.0971189950000024,
    "error": null,
    "meta": {
-    "avg_value_60d": 10979943157.337566,
+    "avg_value_60d": 10982128104.65684,
     "name": "Amazon.com, Inc.",
     "currency": "USD",
     "ahead": true
@@ -548,10 +548,10 @@
    "n_obs": 3660,
    "years": 14.557152635181383,
    "d1": true,
-   "seconds": 1.0391525349999995,
+   "seconds": 0.9294760840000009,
    "error": null,
    "meta": {
-    "avg_value_60d": 13732315716.700497,
+    "avg_value_60d": 13734755847.5521,
     "name": "Meta Platforms, Inc.",
     "currency": "USD",
     "ahead": true
@@ -567,10 +567,10 @@
    "n_obs": 10265,
    "years": 40.7419575633128,
    "d1": true,
-   "seconds": 1.283589028999998,
+   "seconds": 1.3342459140000003,
    "error": null,
    "meta": {
-    "avg_value_60d": 4364346627.643287,
+    "avg_value_60d": 4365341931.245268,
     "name": "Oracle Corporation",
     "currency": "USD",
     "ahead": true
@@ -586,10 +586,10 @@
    "n_obs": 427,
    "years": 1.6974674880219027,
    "d1": true,
-   "seconds": 0.9077491850000001,
+   "seconds": 0.8826271199999951,
    "error": null,
    "meta": {
-    "avg_value_60d": 3377054173.509089,
+    "avg_value_60d": 3377301570.8298464,
     "name": "CoreWeave, Inc.",
     "currency": "USD",
     "ahead": true
@@ -605,10 +605,10 @@
    "n_obs": 1555,
    "years": 6.187542778918549,
    "d1": true,
-   "seconds": 0.9666086169999986,
+   "seconds": 0.8458878429999999,
    "error": null,
    "meta": {
-    "avg_value_60d": 4220379849.71782,
+    "avg_value_60d": 4221123919.96684,
     "name": "Palantir Technologies Inc.",
     "currency": "USD",
     "ahead": true
@@ -624,10 +624,10 @@
    "n_obs": 8523,
    "years": 33.856262833675565,
    "d1": true,
-   "seconds": 1.3661135969999947,
+   "seconds": 1.1826558339999949,
    "error": null,
    "meta": {
-    "avg_value_60d": 37142082135.51529,
+    "avg_value_60d": 37149440062.80656,
     "name": "State Street SPDR S&P 500 ETF Trust",
     "currency": "USD",
     "ahead": true
@@ -643,10 +643,10 @@
    "n_obs": 5940,
    "years": 23.60574948665298,
    "d1": true,
-   "seconds": 1.147820723999999,
+   "seconds": 1.148393132999999,
    "error": null,
    "meta": {
-    "avg_value_60d": 2041839178.1499283,
+    "avg_value_60d": 2042155584.1867065,
     "name": "Invesco S&P 500 Equal Weight ETF",
     "currency": "USD",
     "ahead": true
@@ -662,7 +662,7 @@
    "n_obs": 9305,
    "years": 36.930869267624914,
    "d1": true,
-   "seconds": 1.1863552720000001,
+   "seconds": 1.2378502990000015,
    "error": null,
    "meta": {
     "avg_value_60d": 0.0,
@@ -681,10 +681,10 @@
    "n_obs": 10377,
    "years": 41.1854893908282,
    "d1": true,
-   "seconds": 1.349064747,
+   "seconds": 1.2341286190000034,
    "error": null,
    "meta": {
-    "avg_value_60d": 251637398179163.0,
+    "avg_value_60d": 251646773011086.3,
     "name": "NASDAQ-100",
     "currency": "USD",
     "ahead": true
@@ -700,10 +700,10 @@
    "n_obs": 3359,
    "years": 13.352498288843258,
    "d1": true,
-   "seconds": 1.0579084499999993,
+   "seconds": 0.8916467720000014,
    "error": null,
    "meta": {
-    "avg_value_60d": 488372452.02808934,
+    "avg_value_60d": 488452579.8950218,
     "name": "KraneShares CSI China Internet ETF",
     "currency": "USD",
     "ahead": true
@@ -719,10 +719,10 @@
    "n_obs": 5577,
    "years": 22.16563997262149,
    "d1": true,
-   "seconds": 1.1477227219999975,
+   "seconds": 1.0996268750000056,
    "error": null,
    "meta": {
-    "avg_value_60d": 678874333.724778,
+    "avg_value_60d": 678912779.9911373,
     "name": "iShares China Large-Cap ETF",
     "currency": "USD",
     "ahead": true
@@ -738,7 +738,7 @@
    "n_obs": 6694,
    "years": 26.924024640657084,
    "d1": true,
-   "seconds": 1.1303976889999916,
+   "seconds": 1.1723957710000121,
    "error": null,
    "meta": {
     "avg_value_60d": 71016230141.57066,
@@ -757,7 +757,7 @@
    "n_obs": 5478,
    "years": 22.70773442847365,
    "d1": true,
-   "seconds": 1.0894918030000014,
+   "seconds": 1.013489131,
    "error": null,
    "meta": {
     "avg_value_60d": 0.0,
@@ -776,7 +776,7 @@
    "n_obs": 6375,
    "years": 25.453798767967147,
    "d1": true,
-   "seconds": 1.210854874000006,
+   "seconds": 0.9739776849999942,
    "error": null,
    "meta": {
     "avg_value_60d": 0.0,
@@ -795,10 +795,10 @@
    "n_obs": 3477,
    "years": 13.817932922655714,
    "d1": true,
-   "seconds": 1.167755886000009,
+   "seconds": 0.9571757500000047,
    "error": null,
    "meta": {
-    "avg_value_60d": 30918163.174279656,
+    "avg_value_60d": 30949957.518424384,
     "name": "VanEck BDC Income ETF",
     "currency": "USD",
     "ahead": true
@@ -814,10 +814,10 @@
    "n_obs": 5580,
    "years": 22.17385352498289,
    "d1": true,
-   "seconds": 1.0814022419999958,
+   "seconds": 1.0134737049999956,
    "error": null,
    "meta": {
-    "avg_value_60d": 84337922.67311923,
+    "avg_value_60d": 84390996.28171057,
     "name": "Ares Capital Corporation",
     "currency": "USD",
     "ahead": true
@@ -833,10 +833,10 @@
    "n_obs": 4948,
    "years": 19.66050650239562,
    "d1": true,
-   "seconds": 1.099858212000001,
+   "seconds": 1.089681181000003,
    "error": null,
    "meta": {
-    "avg_value_60d": 3912717183.9219003,
+    "avg_value_60d": 3915592344.1300454,
     "name": "iShares iBoxx $ High Yield Corporate Bond ETF",
     "currency": "USD",
     "ahead": true
@@ -852,10 +852,10 @@
    "n_obs": 5298,
    "years": 21.062286105407257,
    "d1": true,
-   "seconds": 1.2395768889999914,
+   "seconds": 1.0336353539999976,
    "error": null,
    "meta": {
-    "avg_value_60d": 126118576.31213392,
+    "avg_value_60d": 126154962.33168589,
     "name": "State Street SPDR S&P Bank ETF",
     "currency": "USD",
     "ahead": true
@@ -871,10 +871,10 @@
    "n_obs": 5148,
    "years": 20.462696783025326,
    "d1": true,
-   "seconds": 1.1358573850000084,
+   "seconds": 1.042295193000001,
    "error": null,
    "meta": {
-    "avg_value_60d": 1165864891.291194,
+    "avg_value_60d": 1166481557.72631,
     "name": "State Street SPDR S&P Regional Banking ETF",
     "currency": "USD",
     "ahead": true
@@ -890,7 +890,7 @@
    "n_obs": 4809,
    "years": 18.93223819301848,
    "d1": true,
-   "seconds": 1.1732691520000031,
+   "seconds": 1.0539910890000073,
    "error": null,
    "meta": {
     "avg_value_60d": 13000619.301909955,
@@ -909,7 +909,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 1.091195230000011,
+   "seconds": 0.9037646160000037,
    "error": null,
    "meta": {
     "avg_value_60d": null,
@@ -927,7 +927,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.587346378999996,
+   "seconds": 0.5104641540000046,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -945,7 +945,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.6970275239999921,
+   "seconds": 0.4392179310000017,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -963,7 +963,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.5886178030000053,
+   "seconds": 0.43986065900000426,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -981,7 +981,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.6090983149999971,
+   "seconds": 0.47081398699999966,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -999,7 +999,7 @@
    "n_obs": 5,
    "years": 0.01642710472279261,
    "d1": true,
-   "seconds": 1.1660060710000124,
+   "seconds": 1.1577605720000008,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1017,7 +1017,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.8038851449999953,
+   "seconds": 1.3110978910000028,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1036,7 +1036,7 @@
    "n_obs": 1,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.7957224950000068,
+   "seconds": 1.2949911280000066,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1053,7 +1053,7 @@
    "n_obs": 232,
    "years": 18.250513347022586,
    "d1": null,
-   "seconds": 0.25118771700000764,
+   "seconds": 0.4754535849999968,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1070,7 +1070,7 @@
    "n_obs": 124,
    "years": 12.747433264887064,
    "d1": null,
-   "seconds": 0.22325785599998937,
+   "seconds": 0.41263813399999094,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1087,7 +1087,7 @@
    "n_obs": 158,
    "years": 9.74674880219028,
    "d1": null,
-   "seconds": 0.3205703160000013,
+   "seconds": 0.434368180000007,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1104,7 +1104,7 @@
    "n_obs": 130,
    "years": 15.748117727583846,
    "d1": null,
-   "seconds": 0.22173076500000377,
+   "seconds": 0.3918654219999951,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1121,7 +1121,7 @@
    "n_obs": 137,
    "years": 16.251882272416154,
    "d1": null,
-   "seconds": 0.31805141799999603,
+   "seconds": 0.38308594399998697,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1138,7 +1138,7 @@
    "n_obs": 172,
    "years": 18.250513347022586,
    "d1": null,
-   "seconds": 1.0720090330000005,
+   "seconds": 0.3972014849999965,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1155,7 +1155,7 @@
    "n_obs": 104,
    "years": 12.747433264887064,
    "d1": null,
-   "seconds": 0.6693891030000003,
+   "seconds": 0.637077098000006,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1172,7 +1172,7 @@
    "n_obs": 335,
    "years": 18.748802190280628,
    "d1": null,
-   "seconds": 0.3902608340000029,
+   "seconds": 0.39116647999999543,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1189,7 +1189,7 @@
    "n_obs": 133,
    "years": 15.748117727583846,
    "d1": null,
-   "seconds": 0.4162914959999995,
+   "seconds": 0.4623216990000003,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1206,7 +1206,7 @@
    "n_obs": 113,
    "years": 18.250513347022586,
    "d1": null,
-   "seconds": 0.41936849299999324,
+   "seconds": 0.33768665200000214,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1223,7 +1223,7 @@
    "n_obs": 102,
    "years": 13.74674880219028,
    "d1": null,
-   "seconds": 0.5392833100000018,
+   "seconds": 0.5293987419999979,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1240,7 +1240,7 @@
    "n_obs": 1000,
    "years": 11.627652292950033,
    "d1": null,
-   "seconds": 0.224903108999996,
+   "seconds": 0.34877125900000294,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1251,19 +1251,15 @@
    "id": "ecb_yield_10y",
    "source": "ecb",
    "identifier": "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y?format=csvdata",
-   "status": "ok",
-   "first": "2004-09-06",
-   "last": "2026-12-07",
-   "n_obs": 5690,
-   "years": 22.250513347022586,
-   "d1": true,
-   "seconds": 19.247247506999997,
-   "error": null,
-   "meta": {
-    "http_status": 200,
-    "bytes": 3192640,
-    "ahead": false
-   }
+   "status": "error",
+   "first": null,
+   "last": null,
+   "n_obs": 0,
+   "years": 0.0,
+   "d1": null,
+   "seconds": 30.000187545000003,
+   "error": "timeout",
+   "meta": {}
   },
   {
    "id": "hkma_interbank",
@@ -1275,7 +1271,7 @@
    "n_obs": 10,
    "years": 0.03559206023271732,
    "d1": true,
-   "seconds": 0.8352143919999975,
+   "seconds": 1.2939375410000054,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1293,7 +1289,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.7522930009999982,
+   "seconds": 0.6504218540000011,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1312,11 +1308,11 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.6706871089999993,
+   "seconds": 0.23994444599999554,
    "error": null,
    "meta": {
     "http_status": 200,
-    "bytes": 105360,
+    "bytes": 105358,
     "passed": true,
     "detail": null
    }
@@ -1331,7 +1327,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.4858894540000023,
+   "seconds": 0.27270818499999905,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1350,70 +1346,13 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.24492484299999262,
+   "seconds": 0.07553590300000224,
    "error": null,
    "meta": {
     "http_status": 200,
     "bytes": 88198,
     "passed": true,
     "detail": null
-   }
-  },
-  {
-   "id": "ici_etf_flows",
-   "source": "ici",
-   "identifier": "https://www.ici.org/research/stats/etf_flows",
-   "status": "error",
-   "first": null,
-   "last": null,
-   "n_obs": 0,
-   "years": 0.0,
-   "d1": null,
-   "seconds": 0.5185259969999976,
-   "error": "http 403",
-   "meta": {
-    "http_status": 403,
-    "bytes": 399,
-    "passed": false,
-    "detail": "http 403"
-   }
-  },
-  {
-   "id": "lbnl_queues",
-   "source": "lbnl",
-   "identifier": "https://emp.lbl.gov/queues",
-   "status": "error",
-   "first": null,
-   "last": null,
-   "n_obs": 0,
-   "years": 0.0,
-   "d1": null,
-   "seconds": 0.12521378099999936,
-   "error": "http 403",
-   "meta": {
-    "http_status": 403,
-    "bytes": 5297,
-    "passed": false,
-    "detail": "http 403"
-   }
-  },
-  {
-   "id": "tsmc_revenue_page",
-   "source": "tsmc",
-   "identifier": "https://pr.tsmc.com/english/news/3349",
-   "status": "error",
-   "first": null,
-   "last": null,
-   "n_obs": 0,
-   "years": 0.0,
-   "d1": null,
-   "seconds": 0.1006309569999928,
-   "error": "http 403",
-   "meta": {
-    "http_status": 403,
-    "bytes": 5360,
-    "passed": false,
-    "detail": "http 403"
    }
   },
   {
@@ -1426,7 +1365,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.4817429879999935,
+   "seconds": 0.36909471100000246,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1445,7 +1384,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.6599954720000056,
+   "seconds": 0.4255422729999907,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1464,7 +1403,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.5367734350000006,
+   "seconds": 0.7814556560000057,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1483,7 +1422,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.29338345700000446,
+   "seconds": 0.2922164120000019,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1502,11 +1441,11 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 2.9146901929999984,
+   "seconds": 1.225741603000003,
    "error": null,
    "meta": {
     "http_status": 200,
-    "bytes": 679107,
+    "bytes": 679011,
     "passed": true,
     "detail": null
    }
@@ -1521,7 +1460,7 @@
    "n_obs": 10,
    "years": 0.5119780971937029,
    "d1": null,
-   "seconds": 0.6763472490000026,
+   "seconds": 1.8672698959999963,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1539,7 +1478,7 @@
    "n_obs": 20,
    "years": 0.15331964407939766,
    "d1": null,
-   "seconds": 0.08709524900000076,
+   "seconds": 0.06272599599999751,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1557,7 +1496,7 @@
    "n_obs": 15,
    "years": 0.03285420944558522,
    "d1": null,
-   "seconds": 0.9004378400000093,
+   "seconds": 0.6870299939999995,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1575,7 +1514,7 @@
    "n_obs": 50,
    "years": 0.2792607802874743,
    "d1": null,
-   "seconds": 1.2133622730000013,
+   "seconds": 0.5475887460000024,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1593,7 +1532,7 @@
    "n_obs": 30,
    "years": 0.008213552361396304,
    "d1": null,
-   "seconds": 0.26317504099999667,
+   "seconds": 0.740417518000001,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1611,7 +1550,7 @@
    "n_obs": 5,
    "years": 0.07665982203969883,
    "d1": null,
-   "seconds": 0.49677587300000425,
+   "seconds": 0.5113703470000104,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1629,7 +1568,7 @@
    "n_obs": 20,
    "years": 0.0027378507871321013,
    "d1": null,
-   "seconds": 0.1588925509999939,
+   "seconds": 0.09747883800000068,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1647,11 +1586,11 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.3810862680000042,
+   "seconds": 0.9538995679999971,
    "error": null,
    "meta": {
     "http_status": 200,
-    "bytes": 69138,
+    "bytes": 69137,
     "passed": true,
     "detail": null
    }
@@ -1666,7 +1605,7 @@
    "n_obs": 101,
    "years": 0.0027378507871321013,
    "d1": null,
-   "seconds": 1.2355507310000036,
+   "seconds": 1.7307603950000043,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1684,7 +1623,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.7800894639999996,
+   "seconds": 0.44722085500001185,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1702,7 +1641,7 @@
    "n_obs": 10,
    "years": 0.07392197125256673,
    "d1": null,
-   "seconds": 0.7556230149999976,
+   "seconds": 0.8042102500000112,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1720,7 +1659,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 1.7134224440000025,
+   "seconds": 2.284462203000004,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1738,7 +1677,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 11.666907711999997,
+   "seconds": 12.149661800000018,
    "error": "HTTPError: 429 Client Error: Too Many Requests for url: https://api.gdeltproject.org/api/v2/doc/doc?query=%22data+center%22+OR+semiconductor+OR+%22artificial+intelligence%22+%28domainis%3Acnbc.com+OR+domainis%3Atheregister.com+OR+domainis%3Adatacenterdynamics.com+OR+domainis%3Afocustaiwan.tw+OR+doma",
    "meta": {}
   },
@@ -1752,12 +1691,12 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 18.577254151999995,
+   "seconds": 7.905135618000003,
    "error": null,
    "meta": {
     "grounded": true,
     "queries": 2,
-    "sources": 2,
+    "sources": 3,
     "model": "gemini-4-carbon",
     "passed": true,
     "detail": null
@@ -1773,12 +1712,12 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 9.677182149999993,
+   "seconds": 18.338858000000016,
    "error": null,
    "meta": {
     "grounded": true,
     "queries": 2,
-    "sources": 3,
+    "sources": 4,
     "model": "gemini-4-carbon",
     "passed": true,
     "detail": null
@@ -1794,10 +1733,10 @@
    "n_obs": 1227,
    "years": 4.884325804243669,
    "d1": true,
-   "seconds": 1.1850071920000005,
+   "seconds": 0.8632847620000064,
    "error": null,
    "meta": {
-    "avg_value_60d": 1004921359.1810054,
+    "avg_value_60d": 1005069846.4665924,
     "name": "Constellation Energy Corporation",
     "currency": "USD",
     "name_ok": true,
@@ -1814,10 +1753,10 @@
    "n_obs": 2558,
    "years": 10.173853524982889,
    "d1": true,
-   "seconds": 1.0541129359999957,
+   "seconds": 0.9633708739999918,
    "error": null,
    "meta": {
-    "avg_value_60d": 868397294.0394729,
+    "avg_value_60d": 868742208.4189519,
     "name": "Vistra Corp.",
     "currency": "USD",
     "name_ok": true,
@@ -1834,10 +1773,10 @@
    "n_obs": 678,
    "years": 2.6995208761122518,
    "d1": true,
-   "seconds": 1.013636501999997,
+   "seconds": 0.9355471110000053,
    "error": null,
    "meta": {
-    "avg_value_60d": 2828302927.1185455,
+    "avg_value_60d": 2828877690.7679048,
     "name": "GE Vernova Inc.",
     "currency": "USD",
     "name_ok": true,
@@ -1854,10 +1793,10 @@
    "n_obs": 2099,
    "years": 8.350444900752908,
    "d1": true,
-   "seconds": 1.112875989999992,
+   "seconds": 0.8836732070000153,
    "error": null,
    "meta": {
-    "avg_value_60d": 1391255191.0993814,
+    "avg_value_60d": 1391575215.0096996,
     "name": "Vertiv Holdings Co",
     "currency": "USD",
     "name_ok": true,
@@ -1874,10 +1813,10 @@
    "n_obs": 13744,
    "years": 54.51882272416153,
    "d1": true,
-   "seconds": 1.5151199239999755,
+   "seconds": 1.5031267239999977,
    "error": null,
    "meta": {
-    "avg_value_60d": 1018535630.5331675,
+    "avg_value_60d": 1018733826.5168793,
     "name": "Eaton Corporation plc",
     "currency": "USD",
     "name_ok": true,
@@ -1894,10 +1833,10 @@
    "n_obs": 7907,
    "years": 31.41409993155373,
    "d1": true,
-   "seconds": 1.2205389859999798,
+   "seconds": 1.1726244059999829,
    "error": null,
    "meta": {
-    "avg_value_60d": 801446767.1078225,
+    "avg_value_60d": 801629005.803207,
     "name": "Freeport-McMoRan Inc.",
     "currency": "USD",
     "name_ok": true,
@@ -1914,10 +1853,10 @@
    "n_obs": 1625,
    "years": 6.461327857631759,
    "d1": true,
-   "seconds": 1.094339051999981,
+   "seconds": 0.8758491459999789,
    "error": null,
    "meta": {
-    "avg_value_60d": 243776495.427742,
+    "avg_value_60d": 243866615.89054826,
     "name": "MP Materials Corp.",
     "currency": "USD",
     "name_ok": true,
@@ -1934,7 +1873,7 @@
    "n_obs": 1579,
    "years": 6.190280629705681,
    "d1": true,
-   "seconds": 0.994032591000007,
+   "seconds": 1.0652973210000027,
    "error": null,
    "meta": {
     "avg_value_60d": 323216277.7774916,
@@ -1954,7 +1893,7 @@
    "n_obs": 6921,
    "years": 26.92950034223135,
    "d1": true,
-   "seconds": 1.3650386660000038,
+   "seconds": 1.0971749590000002,
    "error": null,
    "meta": {
     "avg_value_60d": 303614808.1018394,
@@ -1974,7 +1913,7 @@
    "n_obs": 6973,
    "years": 27.45516769336071,
    "d1": true,
-   "seconds": 1.2845401700000139,
+   "seconds": 1.1077929340000026,
    "error": null,
    "meta": {
     "avg_value_60d": 213095954.0241464,
@@ -1994,7 +1933,7 @@
    "n_obs": 5287,
    "years": 20.670773442847366,
    "d1": true,
-   "seconds": 1.2745188149999933,
+   "seconds": 0.9829454560000102,
    "error": null,
    "meta": {
     "avg_value_60d": 88856742.28122851,
@@ -2014,7 +1953,7 @@
    "n_obs": 4979,
    "years": 19.600273785078713,
    "d1": true,
-   "seconds": 1.17428211699999,
+   "seconds": 1.0903679889999864,
    "error": null,
    "meta": {
     "avg_value_60d": 137429980.00700226,
@@ -2034,7 +1973,7 @@
    "n_obs": 6694,
    "years": 26.924024640657084,
    "d1": true,
-   "seconds": 1.1574786500000016,
+   "seconds": 1.0425032130000034,
    "error": null,
    "meta": {
     "avg_value_60d": 20434013672.166668,
@@ -2054,7 +1993,7 @@
    "n_obs": 2344,
    "years": 9.57700205338809,
    "d1": true,
-   "seconds": 0.9891565519999972,
+   "seconds": 0.9509137689999818,
    "error": null,
    "meta": {
     "avg_value_60d": 89267827024.05156,
@@ -2074,7 +2013,7 @@
    "n_obs": 6730,
    "years": 26.924024640657084,
    "d1": true,
-   "seconds": 1.2951042980000125,
+   "seconds": 1.0882517089999908,
    "error": null,
    "meta": {
     "avg_value_60d": 100174857978.33333,
@@ -2094,7 +2033,7 @@
    "n_obs": 6514,
    "years": 26.09719370294319,
    "d1": true,
-   "seconds": 1.1303164980000133,
+   "seconds": 1.2086393760000078,
    "error": null,
    "meta": {
     "avg_value_60d": 165780563082.5,
@@ -2114,7 +2053,7 @@
    "n_obs": 6716,
    "years": 26.924024640657084,
    "d1": true,
-   "seconds": 1.2792075600000032,
+   "seconds": 1.4313815040000009,
    "error": null,
    "meta": {
     "avg_value_60d": 64472528285.92692,
@@ -2134,10 +2073,10 @@
    "n_obs": 11778,
    "years": 46.72689938398357,
    "d1": true,
-   "seconds": 1.3771435380000128,
+   "seconds": 1.2745410520000178,
    "error": null,
    "meta": {
-    "avg_value_60d": 3023626809.312361,
+    "avg_value_60d": 3023897404.74898,
     "name": "Applied Materials, Inc.",
     "currency": "USD",
     "name_ok": true,
@@ -2154,10 +2093,10 @@
    "n_obs": 10732,
    "years": 42.59548254620123,
    "d1": true,
-   "seconds": 1.2745476310000186,
+   "seconds": 1.2717321389999938,
    "error": null,
    "meta": {
-    "avg_value_60d": 2841233648.4818106,
+    "avg_value_60d": 2841540373.375194,
     "name": "Lam Research Corporation",
     "currency": "USD",
     "name_ok": true,
@@ -2174,10 +2113,10 @@
    "n_obs": 11635,
    "years": 46.16563997262149,
    "d1": true,
-   "seconds": 1.391466336999997,
+   "seconds": 1.3103972889999795,
    "error": null,
    "meta": {
-    "avg_value_60d": 1921399382.3434002,
+    "avg_value_60d": 1921659024.018602,
     "name": "KLA Corporation",
     "currency": "USD",
     "name_ok": true,
@@ -2194,10 +2133,10 @@
    "n_obs": 11778,
    "years": 46.72689938398357,
    "d1": true,
-   "seconds": 1.4323990879999826,
+   "seconds": 1.4088623949999999,
    "error": null,
    "meta": {
-    "avg_value_60d": 9929110108.306559,
+    "avg_value_60d": 9929626284.08933,
     "name": "Intel Corporation",
     "currency": "USD",
     "name_ok": true,
@@ -2214,10 +2153,10 @@
    "n_obs": 7013,
    "years": 27.876796714579054,
    "d1": true,
-   "seconds": 1.6068313749999987,
+   "seconds": 1.1415959489999992,
    "error": null,
    "meta": {
-    "avg_value_60d": 36372939630.8491,
+    "avg_value_60d": 36380861057.880394,
     "name": "NVIDIA Corporation",
     "currency": "USD",
     "name_ok": true,
@@ -2234,10 +2173,10 @@
    "n_obs": 11778,
    "years": 46.72689938398357,
    "d1": true,
-   "seconds": 1.4382965909999967,
+   "seconds": 1.2706203609999989,
    "error": null,
    "meta": {
-    "avg_value_60d": 15693257129.119284,
+    "avg_value_60d": 15694934507.553036,
     "name": "Advanced Micro Devices, Inc.",
     "currency": "USD",
     "name_ok": false,
@@ -2254,10 +2193,10 @@
    "n_obs": 4362,
    "years": 17.338809034907598,
    "d1": true,
-   "seconds": 1.1397533769999981,
+   "seconds": 1.0532881029999999,
    "error": null,
    "meta": {
-    "avg_value_60d": 8670842503.352983,
+    "avg_value_60d": 8671964792.63918,
     "name": "Broadcom Inc.",
     "currency": "USD",
     "name_ok": true,
@@ -2274,10 +2213,10 @@
    "n_obs": 6649,
    "years": 26.439425051334702,
    "d1": true,
-   "seconds": 1.1525158640000086,
+   "seconds": 1.0820652479999922,
    "error": null,
    "meta": {
-    "avg_value_60d": 5081254618.757293,
+    "avg_value_60d": 5081645515.904425,
     "name": "Marvell Technology, Inc.",
     "currency": "USD",
     "name_ok": true,
@@ -2294,10 +2233,10 @@
    "n_obs": 10713,
    "years": 42.51882272416153,
    "d1": true,
-   "seconds": 1.3587362539999788,
+   "seconds": 1.1777746900000068,
    "error": null,
    "meta": {
-    "avg_value_60d": 25829998217.41236,
+    "avg_value_60d": 25833202603.369053,
     "name": "Micron Technology, Inc.",
     "currency": "USD",
     "name_ok": true,
@@ -2314,7 +2253,7 @@
    "n_obs": 7306,
    "years": 28.386036960985628,
    "d1": true,
-   "seconds": 1.3255616750000172,
+   "seconds": 1.1196608859999913,
    "error": null,
    "meta": {
     "avg_value_60d": 986120366.1065755,
@@ -2334,10 +2273,10 @@
    "n_obs": 7987,
    "years": 31.734428473648187,
    "d1": true,
-   "seconds": 1.2546963000000062,
+   "seconds": 1.2004966490000015,
    "error": null,
    "meta": {
-    "avg_value_60d": 2562482001.797286,
+    "avg_value_60d": 2563052174.1872272,
     "name": "ASML Holding N.V.",
     "currency": "USD",
     "name_ok": true,
@@ -2354,7 +2293,7 @@
    "n_obs": 7184,
    "years": 27.920602327173167,
    "d1": true,
-   "seconds": 1.1628936719999956,
+   "seconds": 1.18768917700001,
    "error": null,
    "meta": {
     "avg_value_60d": 137165929.22063497,
@@ -2374,7 +2313,7 @@
    "n_obs": 7306,
    "years": 28.386036960985628,
    "d1": true,
-   "seconds": 1.1716985730000147,
+   "seconds": 1.0893240439999943,
    "error": null,
    "meta": {
     "avg_value_60d": 90803402.56559347,
@@ -2394,7 +2333,7 @@
    "n_obs": 6834,
    "years": 26.7378507871321,
    "d1": true,
-   "seconds": 1.1787767879999933,
+   "seconds": 1.0911645079999914,
    "error": null,
    "meta": {
     "avg_value_60d": 234558717.60467798,
@@ -2414,7 +2353,7 @@
    "n_obs": 6486,
    "years": 25.2621492128679,
    "d1": true,
-   "seconds": 1.300828724999974,
+   "seconds": 1.2902511140000001,
    "error": null,
    "meta": {
     "avg_value_60d": 102534239.74527842,
@@ -2434,10 +2373,10 @@
    "n_obs": 8053,
    "years": 32.0,
    "d1": true,
-   "seconds": 1.305498129,
+   "seconds": 1.2060933749999947,
    "error": null,
    "meta": {
-    "avg_value_60d": 483448026.3332655,
+    "avg_value_60d": 483515124.9227865,
     "name": "STMicroelectronics N.V.",
     "currency": "USD",
     "name_ok": true,
@@ -2454,10 +2393,10 @@
    "n_obs": 812,
    "years": 3.2334017796030117,
    "d1": true,
-   "seconds": 1.0364996090000034,
+   "seconds": 0.8349336600000186,
    "error": null,
    "meta": {
-    "avg_value_60d": 1323266043.0147727,
+    "avg_value_60d": 1323779246.8148005,
     "name": "Arm Holdings plc",
     "currency": "USD",
     "name_ok": true,
@@ -2474,7 +2413,7 @@
    "n_obs": 4063,
    "years": 16.72826830937714,
    "d1": true,
-   "seconds": 1.1792900309999936,
+   "seconds": 1.0696221510000044,
    "error": null,
    "meta": {
     "avg_value_60d": 5168617690.506705,
@@ -2494,7 +2433,7 @@
    "n_obs": 1790,
    "years": 7.378507871321013,
    "d1": true,
-   "seconds": 0.9968931900000086,
+   "seconds": 0.8664147529999866,
    "error": null,
    "meta": {
     "avg_value_60d": 5432797935.722472,
@@ -2514,7 +2453,7 @@
    "n_obs": 5615,
    "years": 22.72142368240931,
    "d1": true,
-   "seconds": 1.1300903240000082,
+   "seconds": 0.9574428800000021,
    "error": null,
    "meta": {
     "avg_value_60d": 3949642323.4635878,
@@ -2534,7 +2473,7 @@
    "n_obs": 2993,
    "years": 12.145106091718,
    "d1": true,
-   "seconds": 1.1622087979999947,
+   "seconds": 1.0241643550000106,
    "error": null,
    "meta": {
     "avg_value_60d": 3036635899.3948045,
@@ -2554,7 +2493,7 @@
    "n_obs": 1549,
    "years": 6.381930184804928,
    "d1": true,
-   "seconds": 1.0564995590000024,
+   "seconds": 0.9230838010000184,
    "error": null,
    "meta": {
     "avg_value_60d": 10588635603.95211,
@@ -2574,7 +2513,7 @@
    "n_obs": 1046,
    "years": 4.3203285420944555,
    "d1": true,
-   "seconds": 0.9540087040000174,
+   "seconds": 0.833916070000015,
    "error": null,
    "meta": {
     "avg_value_60d": 4638225135.9606,
@@ -2594,7 +2533,7 @@
    "n_obs": 6716,
    "years": 26.924024640657084,
    "d1": true,
-   "seconds": 1.2751051070000017,
+   "seconds": 1.0836059389999946,
    "error": null,
    "meta": {
     "avg_value_60d": 177952079944.9707,
@@ -2614,7 +2553,7 @@
    "n_obs": 6716,
    "years": 26.924024640657084,
    "d1": true,
-   "seconds": 1.2416734850000068,
+   "seconds": 1.0965881130000241,
    "error": null,
    "meta": {
     "avg_value_60d": 561441449560.6803,
@@ -2634,7 +2573,7 @@
    "n_obs": 6457,
    "years": 25.930184804928132,
    "d1": true,
-   "seconds": 1.1917911500000002,
+   "seconds": 1.125484398999987,
    "error": null,
    "meta": {
     "avg_value_60d": 101460509714.06902,
@@ -2654,7 +2593,7 @@
    "n_obs": 4126,
    "years": 16.788501026694046,
    "d1": true,
-   "seconds": 1.223230290999993,
+   "seconds": 1.0440934840000011,
    "error": null,
    "meta": {
     "avg_value_60d": 187095989216.66666,
@@ -2674,7 +2613,7 @@
    "n_obs": 6694,
    "years": 26.924024640657084,
    "d1": true,
-   "seconds": 1.1303976889999916,
+   "seconds": 1.1723957710000121,
    "error": null,
    "meta": {
     "avg_value_60d": 71016230141.57066,
@@ -2694,10 +2633,10 @@
    "n_obs": 7336,
    "years": 29.163586584531142,
    "d1": true,
-   "seconds": 1.3499961329999977,
+   "seconds": 1.0987320419999946,
    "error": null,
    "meta": {
-    "avg_value_60d": 5529025385.651783,
+    "avg_value_60d": 5530604276.88413,
     "name": "Taiwan Semiconductor Manufacturing Company Limited",
     "currency": "USD",
     "name_ok": false,
@@ -2714,7 +2653,7 @@
    "n_obs": 6290,
    "years": 25.374401095140314,
    "d1": true,
-   "seconds": 1.1625307699999894,
+   "seconds": 1.099928263999999,
    "error": null,
    "meta": {
     "avg_value_60d": 39451418081.416664,
@@ -2734,7 +2673,7 @@
    "n_obs": 6730,
    "years": 26.924024640657084,
    "d1": true,
-   "seconds": 1.223465998999984,
+   "seconds": 1.0227313869999932,
    "error": null,
    "meta": {
     "avg_value_60d": 5121206620303.29,
@@ -2754,7 +2693,7 @@
    "n_obs": 6730,
    "years": 26.924024640657084,
    "d1": true,
-   "seconds": 1.168597166000012,
+   "seconds": 1.1113909139999976,
    "error": null,
    "meta": {
     "avg_value_60d": 4000788459895.1626,
@@ -2774,10 +2713,10 @@
    "n_obs": 3146,
    "years": 12.506502395619439,
    "d1": true,
-   "seconds": 1.0263466430000108,
+   "seconds": 1.0221704930000044,
    "error": null,
    "meta": {
-    "avg_value_60d": 1339299402.1343486,
+    "avg_value_60d": 1339706113.9571283,
     "name": "Arista Networks, Inc.",
     "currency": "USD",
     "name_ok": true,
@@ -2794,10 +2733,10 @@
    "n_obs": 9269,
    "years": 36.80766598220397,
    "d1": true,
-   "seconds": 1.20643319200002,
+   "seconds": 1.154115509999997,
    "error": null,
    "meta": {
-    "avg_value_60d": 2150104839.878051,
+    "avg_value_60d": 2151304958.2876496,
     "name": "Cisco Systems, Inc.",
     "currency": "USD",
     "name_ok": true,
@@ -2814,10 +2753,10 @@
    "n_obs": 9870,
    "years": 39.18412046543463,
    "d1": true,
-   "seconds": 1.1214136139999766,
+   "seconds": 1.1057484640000155,
    "error": null,
    "meta": {
-    "avg_value_60d": 2068701727.2893405,
+    "avg_value_60d": 2068975521.3141646,
     "name": "Coherent Corp.",
     "currency": "USD",
     "name_ok": true,
@@ -2834,10 +2773,10 @@
    "n_obs": 4956,
    "years": 19.696098562628336,
    "d1": true,
-   "seconds": 1.1761199530000113,
+   "seconds": 0.9526725839999983,
    "error": null,
    "meta": {
-    "avg_value_60d": 1301284480.6786652,
+    "avg_value_60d": 1301506351.7009444,
     "name": "Super Micro Computer, Inc.",
     "currency": "USD",
     "name_ok": false,
@@ -2854,10 +2793,10 @@
    "n_obs": 2592,
    "years": 10.30800821355236,
    "d1": true,
-   "seconds": 1.2051805070000228,
+   "seconds": 0.9717021940000166,
    "error": null,
    "meta": {
-    "avg_value_60d": 3584942601.543879,
+    "avg_value_60d": 3585597158.5046487,
     "name": "Dell Technologies Inc.",
     "currency": "USD",
     "name_ok": true,
@@ -2874,10 +2813,10 @@
    "n_obs": 6620,
    "years": 26.324435318275153,
    "d1": true,
-   "seconds": 1.25285803700001,
+   "seconds": 1.1505482990000075,
    "error": null,
    "meta": {
-    "avg_value_60d": 636657623.6540934,
+    "avg_value_60d": 636818809.0868256,
     "name": "Equinix, Inc.",
     "currency": "USD",
     "name_ok": true,
@@ -2894,10 +2833,10 @@
    "n_obs": 5562,
    "years": 22.10814510609172,
    "d1": true,
-   "seconds": 1.2928895679999926,
+   "seconds": 1.0108239860000197,
    "error": null,
    "meta": {
-    "avg_value_60d": 419670601.75587666,
+    "avg_value_60d": 419756111.90393424,
     "name": "Digital Realty Trust, Inc.",
     "currency": "USD",
     "name_ok": true,
@@ -2914,10 +2853,10 @@
    "n_obs": 427,
    "years": 1.6974674880219027,
    "d1": true,
-   "seconds": 0.9077491850000001,
+   "seconds": 0.8826271199999951,
    "error": null,
    "meta": {
-    "avg_value_60d": 3377054173.509089,
+    "avg_value_60d": 3377301570.8298464,
     "name": "CoreWeave, Inc.",
     "currency": "USD",
     "name_ok": true,
@@ -2934,10 +2873,10 @@
    "n_obs": 10265,
    "years": 40.7419575633128,
    "d1": true,
-   "seconds": 1.283589028999998,
+   "seconds": 1.3342459140000003,
    "error": null,
    "meta": {
-    "avg_value_60d": 4364346627.643287,
+    "avg_value_60d": 4365341931.245268,
     "name": "Oracle Corporation",
     "currency": "USD",
     "name_ok": true,
@@ -2954,10 +2893,10 @@
    "n_obs": 10264,
    "years": 40.73921971252567,
    "d1": true,
-   "seconds": 1.381127718000002,
+   "seconds": 1.3910508969999995,
    "error": null,
    "meta": {
-    "avg_value_60d": 12770976877.54183,
+    "avg_value_60d": 12774667118.83389,
     "name": "Microsoft Corporation",
     "currency": "USD",
     "name_ok": true,
@@ -2974,10 +2913,10 @@
    "n_obs": 7438,
    "years": 29.56605065023956,
    "d1": true,
-   "seconds": 1.2064775419999947,
+   "seconds": 1.0971189950000024,
    "error": null,
    "meta": {
-    "avg_value_60d": 10979943157.337566,
+    "avg_value_60d": 10982128104.65684,
     "name": "Amazon.com, Inc.",
     "currency": "USD",
     "name_ok": true,
@@ -2994,10 +2933,10 @@
    "n_obs": 5612,
    "years": 22.302532511978097,
    "d1": true,
-   "seconds": 1.1970168269999988,
+   "seconds": 1.091216880999994,
    "error": null,
    "meta": {
-    "avg_value_60d": 10349821676.837116,
+    "avg_value_60d": 10353061445.38422,
     "name": "Alphabet Inc.",
     "currency": "USD",
     "name_ok": true,
@@ -3014,10 +2953,10 @@
    "n_obs": 3660,
    "years": 14.557152635181383,
    "d1": true,
-   "seconds": 1.0391525349999995,
+   "seconds": 0.9294760840000009,
    "error": null,
    "meta": {
-    "avg_value_60d": 13732315716.700497,
+    "avg_value_60d": 13734755847.5521,
     "name": "Meta Platforms, Inc.",
     "currency": "USD",
     "name_ok": true,
@@ -3034,7 +2973,7 @@
    "n_obs": 6837,
    "years": 26.92950034223135,
    "d1": true,
-   "seconds": 1.222917429000006,
+   "seconds": 1.2310015390000046,
    "error": null,
    "meta": {
     "avg_value_60d": 145912843.638906,
@@ -3054,10 +2993,10 @@
    "n_obs": 8164,
    "years": 32.43805612594114,
    "d1": true,
-   "seconds": 1.166547051000009,
+   "seconds": 1.260427089000018,
    "error": null,
    "meta": {
-    "avg_value_60d": 672820301.0630852,
+    "avg_value_60d": 672880038.3508294,
     "name": "Nokia Oyj",
     "currency": "USD",
     "name_ok": true,
@@ -3074,10 +3013,10 @@
    "n_obs": 535,
    "years": 2.130047912388775,
    "d1": true,
-   "seconds": 0.8959675290000177,
+   "seconds": 0.8780816560000062,
    "error": null,
    "meta": {
-    "avg_value_60d": 3795843424.17172,
+    "avg_value_60d": 3796227411.130175,
     "name": "Nebius Group N.V.",
     "currency": "USD",
     "name_ok": true,
@@ -3094,7 +3033,7 @@
    "n_obs": 1319,
    "years": 5.147159479808351,
    "d1": true,
-   "seconds": 1.0030338840000184,
+   "seconds": 0.9218488850000028,
    "error": null,
    "meta": {
     "avg_value_60d": 3219411.915387074,
@@ -3114,7 +3053,7 @@
    "n_obs": 3561,
    "years": 14.65845311430527,
    "d1": true,
-   "seconds": 1.1814065650000032,
+   "seconds": 1.0730453420000003,
    "error": null,
    "meta": {
     "avg_value_60d": 21576268565.861553,
@@ -3134,7 +3073,7 @@
    "n_obs": 2614,
    "years": 10.76249144421629,
    "d1": true,
-   "seconds": 1.0163775410000255,
+   "seconds": 0.8980138189999991,
    "error": null,
    "meta": {
     "avg_value_60d": 16250072900.640198,
@@ -3154,7 +3093,7 @@
    "n_obs": 2057,
    "years": 8.484599589322382,
    "d1": true,
-   "seconds": 0.9701925829999993,
+   "seconds": 0.9069648589999986,
    "error": null,
    "meta": {
     "avg_value_60d": 5359406006.62892,
@@ -3174,7 +3113,7 @@
    "n_obs": 6536,
    "years": 26.496919917864478,
    "d1": true,
-   "seconds": 1.245427468999992,
+   "seconds": 1.0523407869999915,
    "error": null,
    "meta": {
     "avg_value_60d": 3044681004.042436,
@@ -3194,7 +3133,7 @@
    "n_obs": 6656,
    "years": 26.71047227926078,
    "d1": true,
-   "seconds": 1.1984574510000243,
+   "seconds": 1.1736569429999975,
    "error": null,
    "meta": {
     "avg_value_60d": 2711280923.314636,
@@ -3214,7 +3153,7 @@
    "n_obs": 1501,
    "years": 6.094455852156058,
    "d1": true,
-   "seconds": 1.0393623750000245,
+   "seconds": 0.9042251209999961,
    "error": null,
    "meta": {
     "avg_value_60d": 140142365.13116184,
@@ -3234,10 +3173,10 @@
    "n_obs": 2538,
    "years": 10.097193702943189,
    "d1": true,
-   "seconds": 0.9818607460000237,
+   "seconds": 1.0750110220000124,
    "error": null,
    "meta": {
-    "avg_value_60d": 64167247.535917856,
+    "avg_value_60d": 64177164.02182384,
     "name": "GDS Holdings Limited",
     "currency": "USD",
     "name_ok": true,
@@ -3254,7 +3193,7 @@
    "n_obs": 966,
    "years": 3.9370294318959616,
    "d1": true,
-   "seconds": 1.0251150169999903,
+   "seconds": 1.2024817920000146,
    "error": null,
    "meta": {
     "avg_value_60d": 191827687.99863023,
@@ -3274,10 +3213,10 @@
    "n_obs": 1655,
    "years": 6.584531143052704,
    "d1": true,
-   "seconds": 1.054206172000022,
+   "seconds": 0.8730054490000043,
    "error": null,
    "meta": {
-    "avg_value_60d": 11450915.071159363,
+    "avg_value_60d": 11455278.295314725,
     "name": "Kingsoft Cloud Holdings Limited",
     "currency": "USD",
     "name_ok": true,
@@ -3294,7 +3233,7 @@
    "n_obs": 1730,
    "years": 7.030800821355236,
    "d1": true,
-   "seconds": 0.9836891330000128,
+   "seconds": 1.0580144809999865,
    "error": null,
    "meta": {
     "avg_value_60d": 7561696078.024577,
@@ -3314,10 +3253,10 @@
    "n_obs": 3073,
    "years": 12.219028062970569,
    "d1": true,
-   "seconds": 1.1571605090000219,
+   "seconds": 0.9388792539999997,
    "error": null,
    "meta": {
-    "avg_value_60d": 1015286855.8550801,
+    "avg_value_60d": 1015410928.0041122,
     "name": "Alibaba Group Holding Limited",
     "currency": "USD",
     "name_ok": true,
@@ -3334,7 +3273,7 @@
    "n_obs": 5551,
    "years": 22.47501711156742,
    "d1": true,
-   "seconds": 1.2484230459999992,
+   "seconds": 1.464789838999991,
    "error": null,
    "meta": {
     "avg_value_60d": 9617304013.704264,
@@ -3354,7 +3293,7 @@
    "n_obs": 1404,
    "years": 5.708418891170431,
    "d1": true,
-   "seconds": 1.1469320659999767,
+   "seconds": 0.8977939289999881,
    "error": null,
    "meta": {
     "avg_value_60d": 1125213205.417226,
@@ -3374,10 +3313,10 @@
    "n_obs": 5369,
    "years": 21.34154688569473,
    "d1": true,
-   "seconds": 1.3984513030000016,
+   "seconds": 1.0303701320000016,
    "error": null,
    "meta": {
-    "avg_value_60d": 193617267.73748562,
+    "avg_value_60d": 193653621.94197184,
     "name": "Baidu, Inc.",
     "currency": "USD",
     "name_ok": true,
@@ -3394,7 +3333,7 @@
    "n_obs": 8519,
    "years": 33.9192334017796,
    "d1": true,
-   "seconds": 1.5300480699999923,
+   "seconds": 1.1924181150000095,
    "error": null,
    "meta": {
     "avg_value_60d": 9449884445.575,
@@ -3414,7 +3353,7 @@
    "n_obs": 6694,
    "years": 26.924024640657084,
    "d1": true,
-   "seconds": 1.3685156979999817,
+   "seconds": 1.0566037290000168,
    "error": null,
    "meta": {
     "avg_value_60d": 4086930977.675,
@@ -3434,7 +3373,7 @@
    "n_obs": 2203,
    "years": 9.065023956194388,
    "d1": true,
-   "seconds": 1.1011751540000034,
+   "seconds": 0.8877137540000035,
    "error": null,
    "meta": {
     "avg_value_60d": 7414573199.333333,
@@ -3454,7 +3393,7 @@
    "n_obs": 5749,
    "years": 23.301848049281315,
    "d1": true,
-   "seconds": 1.2508805289999998,
+   "seconds": 1.0864453060000017,
    "error": null,
    "meta": {
     "avg_value_60d": 6131473484.966666,
@@ -3474,7 +3413,7 @@
    "n_obs": 6716,
    "years": 26.924024640657084,
    "d1": true,
-   "seconds": 1.222042196000018,
+   "seconds": 1.1168881989999875,
    "error": null,
    "meta": {
     "avg_value_60d": 164439266058.3838,
@@ -3494,7 +3433,7 @@
    "n_obs": 6716,
    "years": 26.924024640657084,
    "d1": true,
-   "seconds": 1.3591430799999955,
+   "seconds": 1.0779199479999875,
    "error": null,
    "meta": {
     "avg_value_60d": 323847280991.6406,
@@ -3514,7 +3453,7 @@
    "n_obs": 5995,
    "years": 24.10677618069815,
    "d1": true,
-   "seconds": 1.2118348950000097,
+   "seconds": 1.0392275019999886,
    "error": null,
    "meta": {
     "avg_value_60d": 134613343828.33333,
@@ -3534,10 +3473,10 @@
    "n_obs": 1555,
    "years": 6.187542778918549,
    "d1": true,
-   "seconds": 0.9666086169999986,
+   "seconds": 0.8458878429999999,
    "error": null,
    "meta": {
-    "avg_value_60d": 4220379849.71782,
+    "avg_value_60d": 4221123919.96684,
     "name": "Palantir Technologies Inc.",
     "currency": "USD",
     "name_ok": true,
@@ -3554,10 +3493,10 @@
    "n_obs": 3631,
    "years": 14.442162902121835,
    "d1": true,
-   "seconds": 1.0064019419999966,
+   "seconds": 0.9632893060000072,
    "error": null,
    "meta": {
-    "avg_value_60d": 1827804378.317619,
+    "avg_value_60d": 1828227154.9662597,
     "name": "ServiceNow, Inc.",
     "currency": "USD",
     "name_ok": true,
@@ -3574,10 +3513,10 @@
    "n_obs": 5652,
    "years": 22.458590006844627,
    "d1": true,
-   "seconds": 1.15420914500001,
+   "seconds": 1.1334284600000046,
    "error": null,
    "meta": {
-    "avg_value_60d": 1939437129.5684724,
+    "avg_value_60d": 1939780945.703124,
     "name": "Salesforce, Inc.",
     "currency": "USD",
     "name_ok": true,
@@ -3594,10 +3533,10 @@
    "n_obs": 10158,
    "years": 40.32032854209446,
    "d1": true,
-   "seconds": 1.3332866089999982,
+   "seconds": 1.328535009999996,
    "error": null,
    "meta": {
-    "avg_value_60d": 1023188297.2900099,
+    "avg_value_60d": 1023425974.1323743,
     "name": "Adobe Inc.",
     "currency": "USD",
     "name_ok": true,
@@ -3614,7 +3553,7 @@
    "n_obs": 7336,
    "years": 28.6652977412731,
    "d1": true,
-   "seconds": 1.2116430300000047,
+   "seconds": 1.1476811810000243,
    "error": null,
    "meta": {
     "avg_value_60d": 431188202.04218215,
@@ -3634,10 +3573,10 @@
    "n_obs": 7858,
    "years": 31.222450376454482,
    "d1": true,
-   "seconds": 1.1618075909999561,
+   "seconds": 1.1510361469999566,
    "error": null,
    "meta": {
-    "avg_value_60d": 471470491.53231657,
+    "avg_value_60d": 471554782.30603945,
     "name": "SAP SE",
     "currency": "USD",
     "name_ok": true,
