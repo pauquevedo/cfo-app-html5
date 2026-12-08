@@ -173,7 +173,7 @@ def collect(now, feeds=FEEDS, fetcher=fetch):
             q = 0.4 if re.search(LOW, src) else 1.0 if (not pub or re.search(TIER1, src)) else 0.7
             kept += 1
             items.append({"title": title, "link": link, "source": pub or name, "via": name if pub else None, "date": when.strftime("%Y-%m-%dT%H:%MZ"),
-                          "summary": summary, "layer": c["layer"], "region": c["region"], "fin": c["fin"], "rel": round(c["score"] * w * q, 2), "tier": 1 if q == 1.0 else 2 if q == 0.7 else 3})
+                          "layer": c["layer"], "region": c["region"], "fin": c["fin"], "rel": round(c["score"] * w * q, 2), "tier": 1 if q == 1.0 else 2 if q == 0.7 else 3})
         status.append({"source": name, "ok": True, "n": len(entries), "kept": kept})
     return items, status
 
@@ -224,6 +224,8 @@ def main(argv=None):
     old = json.loads(arch_path.read_text()) if arch_path.exists() else []
     new, status = collect(now)
     items = [i for i in merge(old, new) if i["date"] >= (now - dt.timedelta(days=400)).strftime("%Y-%m-%d")]
+    for i in items:
+        i.pop("summary", None)  # entries archived before this rule carried the publisher's teaser; it is not passed on
     out_dir.mkdir(parents=True, exist_ok=True)
     arch_path.write_text(json.dumps(items, separators=(",", ":")))
     co_path = out_dir / "evc_news_archive.json"

@@ -77,3 +77,25 @@ def test_company_feed_keeps_only_items_that_name_the_company():
     by = {i["source"]: i for i in items}
     assert by["MarketBeat"]["tier"] == 3 and by["Business Wire"]["tier"] == 1
     assert by["Business Wire"]["kind"] == "Results"
+
+
+def test_collect_uses_the_feed_summary_to_classify_but_does_not_keep_it():
+    def fetcher(name, url):
+        return [entry("CoreWeave results beat expectations", 3, "https://a/9", summary="The company sold a $2bn bond to fund AI data centers, the publisher's own teaser text says.")]
+    items, _ = collect(NOW, [("CNBC Technology", "y", 1.0)], fetcher)
+    assert len(items) == 1 and items[0]["fin"]          # the summary is what makes it relevant
+    assert "summary" not in items[0]                    # the publisher's text is not stored or passed on
+
+
+def test_main_writes_no_publisher_summaries_even_from_an_older_archive(tmp_path, monkeypatch):
+    import json
+    from live import news
+    old = [{"title": "Oracle raises $18bn in debt for AI data centers", "link": "https://o/1", "source": "Reuters", "via": None, "date": "2026-12-07T10:00Z",
+            "summary": "A teaser written by the publisher that should not be passed on.", "layer": "Infrastructure", "region": "US", "fin": True, "rel": 3.0, "tier": 1}]
+    (tmp_path / "news_archive.json").write_text(json.dumps(old))
+    monkeypatch.setattr(news, "collect", lambda now: ([], []))
+    monkeypatch.setattr(news, "collect_company", lambda now: ([], []))
+    assert news.main(["x", str(tmp_path)]) == 0
+    for name in ("news.json", "news_archive.json", "evc_news_archive.json"):
+        assert "summary" not in (tmp_path / name).read_text() and "teaser" not in (tmp_path / name).read_text()
+    assert json.loads((tmp_path / "news.json").read_text())["items"][0]["title"].startswith("Oracle raises")
