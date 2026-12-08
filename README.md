@@ -1,7 +1,7 @@
 # CFO App HTML5 — Monitor del ciclo IA
 
 Monitor diario del ciclo de la IA en bolsa, entregado como un único archivo HTML5 para un CFO.
-**Estado:** fase de diseño. Todavía no hay código.
+**Estado:** diseño aprobado (2026-12-08). Siguiente paso: plan de la fase 0. Todavía no hay código.
 
 ## Archivos
 | Archivo | Para qué |

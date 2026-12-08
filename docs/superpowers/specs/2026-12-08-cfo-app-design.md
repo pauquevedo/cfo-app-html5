@@ -1,6 +1,6 @@
 # CFO App HTML5 — Documento de diseño
 
-**Fecha:** 2026-12-08 · **Estado:** pendiente de aprobación de Pau · **Autor:** Claude con Pau
+**Fecha:** 2026-12-08 · **Estado:** aprobado por Pau (2026-12-08) · **Autor:** Claude con Pau
 
 ---
 
