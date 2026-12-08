@@ -20,11 +20,12 @@ jobs:
       - run: pip install -r phase0/requirements.txt
       - run: pytest live/tests -q
       - run: python -m live.snapshot live/out/latest.json
+      - run: python -m live.news live/out
       - name: Commit snapshot
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add live/out/latest.json
+          git add live/out/latest.json live/out/news.json live/out/news_archive.json
           git commit -m "live: snapshot $(date -u +%FT%TZ) [bot]"
           git pull --rebase origin "${{ github.ref_name }}"
           git push origin "HEAD:${{ github.ref_name }}"

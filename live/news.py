@@ -1,0 +1,192 @@
+"""Real news feed for the AI Cycle Monitor preview.
+
+Reads public RSS/Atom feeds, keeps items about the AI value chain, tags layer
+and region by keyword, scores relevance x recency, removes duplicates and
+merges with the archive so history builds up run after run.
+Output: headline, link, source, date, tags, a short excerpt of the feed's own
+summary. No model involved yet: ranking is rule-based and says so.
+"""
+from __future__ import annotations
+
+import calendar
+import datetime as dt
+import html
+import json
+import re
+import sys
+import urllib.parse
+from pathlib import Path
+
+import feedparser
+import requests
+
+UA = "Mozilla/5.0 (compatible; ai-cycle-monitor/0.1; +https://github.com/pauquevedo)"
+
+def gnews(q):
+    return "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q + " when:14d", "hl": "en-US", "gl": "US", "ceid": "US:en"})
+
+FEEDS = [
+    ("CNBC Technology", "https://www.cnbc.com/id/19854910/device/rss/rss.html", 1.0),
+    ("Data Center Dynamics", "https://www.datacenterdynamics.com/en/rss/", 1.0),
+    ("The Register", "https://www.theregister.com/on_prem/headlines.atom", 0.9),
+    ("TrendForce", "https://www.trendforce.com/feed/Semiconductors.html", 1.0),
+    ("Yonhap", "https://en.yna.co.kr/RSS/news.xml", 0.8),
+    ("Korea Times", "https://www.koreatimes.co.kr/www/rss/biz.xml", 0.7),
+    ("Federal Reserve", "https://www.federalreserve.gov/feeds/press_all.xml", 0.9),
+    ("ECB", "https://www.ecb.europa.eu/rss/press.html", 0.7),
+    ("BIS", "https://www.bis.org/doclist/all_pressrels.rss", 0.7),
+    ("The Next Platform", "https://www.nextplatform.com/feed/", 0.9),
+    ("Tom's Hardware", "https://www.tomshardware.com/feeds/all", 0.7),
+    ("TechCrunch AI", "https://techcrunch.com/category/artificial-intelligence/feed/", 0.8),
+    ("Utility Dive", "https://www.utilitydive.com/feeds/news/", 0.8),
+    ("Data Center Knowledge", "https://www.datacenterknowledge.com/rss.xml", 0.8),
+    ("EE Times", "https://www.eetimes.com/feed/", 0.8),
+    ("Nikkei Asia", "https://asia.nikkei.com/rss/feed/nar", 0.9),
+    ("SCMP Tech", "https://www.scmp.com/rss/36/feed", 0.8),
+    ("Google News · AI chips", gnews("(Nvidia OR AMD OR Broadcom OR TSMC OR \"SK Hynix\" OR Micron) AI chips"), 1.0),
+    ("Google News · AI capex", gnews("(Microsoft OR Alphabet OR Amazon OR Meta OR Oracle) AI capex data centers"), 1.0),
+    ("Google News · AI debt", gnews("AI data center bond OR loan OR \"private credit\" OR financing"), 1.0),
+    ("Google News · AI power", gnews("data center power grid electricity AI"), 0.9),
+    ("Google News · chip exports", gnews("chip export controls China AI"), 0.9),
+    ("Google News · AI labs", gnews("OpenAI OR Anthropic OR xAI funding valuation revenue"), 0.9),
+]
+
+# (pattern, weight, layer)
+TERMS = [
+    (r"\bnvidia|\bamd\b|broadcom|\barm holdings|marvell|\bgpus?\b|accelerator|\bhbm\b|micron|sk hynix|samsung electronics|memory chip|dram", 3, "Chips"),
+    (r"\btsmc\b|foundry|\bsmic\b|intel foundry|wafer|\b2nm\b|\b3nm\b|asml|lithograph|applied materials|lam research|\bkla\b|tokyo electron|chip ?equipment|semiconductor", 3, "Chips"),
+    (r"data ?cent(er|re)s?|hyperscal|coreweave|nebius|oracle cloud|equinix|digital realty|colocation|neocloud|server|arista|supermicro|\bdell\b|optical|networking", 3, "Infrastructure"),
+    (r"microsoft|azure|alphabet|google cloud|amazon|\baws\b|\bmeta\b|capex|capital expenditure", 2, "Infrastructure"),
+    (r"power grid|electricity|utility|utilities|nuclear|gas turbine|grid connection|interconnection|\bpjm\b|ercot|megawatt|gigawatt|\bgw\b|vertiv|ge vernova|constellation|vistra|cooling|copper|rare earth|gallium|germanium|uranium", 2, "Energy"),
+    (r"openai|anthropic|\bxai\b|mistral|deepseek|foundation model|\bllm\b|large language model|frontier model|chatgpt|gemini|claude", 2, "Models"),
+    (r"palantir|servicenow|salesforce|adobe|\bsap\b|copilot|ai agents?|enterprise ai|software", 1, "Applications"),
+]
+FIN = r"bond|loan|debt|credit|financing|refinanc|spread|default|rating|downgrade|private credit|spv|lease|valuation|funding round|raises \$|ipo|capex|guidance|earnings|revenue|export control|tariff|ban"
+AI = r"\bai\b|artificial intelligence|machine learning|genai|generative|data ?cent|gpu|nvidia|openai|anthropic|hyperscal|chip"
+REGION = [
+    (r"china|chinese|beijing|shanghai|shenzhen|hong kong|alibaba|tencent|baidu|huawei|\bsmic\b|cambricon", "China/HK"),
+    (r"taiwan|tsmc|korea|korean|samsung|hynix|japan|japanese|tokyo|softbank|india|singapore|malaysia", "Asia ex-CN"),
+    (r"europe|european|\beu\b|germany|german|france|french|\buk\b|britain|british|netherlands|dutch|asml|ecb|nordic|spain|italy", "Europe"),
+]
+REGION_BY_SOURCE = {"Yonhap": "Asia ex-CN", "Korea Times": "Asia ex-CN", "ECB": "Europe", "Nikkei Asia": "Asia ex-CN", "SCMP Tech": "China/HK", "Federal Reserve": "US"}
+CENTRAL_BANK_OK = r"financial stability|interest rate|monetary policy|federal open market|fomc|rate decision|credit|bank"
+
+
+def clean(text, n=220):
+    t = re.sub(r"<[^>]+>", " ", html.unescape(text or ""))
+    t = re.sub(r"\s+", " ", t).strip()
+    return t if len(t) <= n else t[: n].rsplit(" ", 1)[0] + "…"
+
+
+def published(e):
+    for k in ("published_parsed", "updated_parsed"):
+        if e.get(k):
+            return dt.datetime.fromtimestamp(calendar.timegm(e[k]), dt.timezone.utc)
+    return None
+
+
+def split_gnews_title(title, source):
+    if source.startswith("Google News") and " - " in title:
+        head, pub = title.rsplit(" - ", 1)
+        return head.strip(), pub.strip()
+    return title, None
+
+
+def classify(title, summary, source):
+    text = (title + " " + summary).lower()
+    tl = title.lower()
+    score, layers = 0.0, {}
+    for pat, w, layer in TERMS:
+        if re.search(pat, tl):
+            score += w; layers[layer] = layers.get(layer, 0) + w * 2
+        elif re.search(pat, text):
+            score += w * 0.4; layers[layer] = layers.get(layer, 0) + w
+    ai = bool(re.search(AI, text))
+    fin = bool(re.search(FIN, text))
+    if source in ("Federal Reserve", "ECB", "BIS"):
+        if not re.search(CENTRAL_BANK_OK, text):
+            return None
+        return {"score": 2.5 + (1 if ai else 0), "layer": "Macro", "region": REGION_BY_SOURCE.get(source, "Global"), "fin": True}
+    if not ai or score < 2:
+        return None
+    region = REGION_BY_SOURCE.get(source)
+    if not region:
+        region = next((r for pat, r in REGION if re.search(pat, text)), "US")
+    layer = max(layers, key=layers.get) if layers else "Infrastructure"
+    return {"score": score + (1.5 if fin else 0), "layer": layer, "region": region, "fin": fin}
+
+
+def norm(t):
+    return " ".join(sorted(set(w for w in re.findall(r"[a-z0-9]+", t.lower()) if len(w) > 3)))
+
+
+def similar(a, b):
+    sa, sb = set(a.split()), set(b.split())
+    return bool(sa and sb) and len(sa & sb) / min(len(sa), len(sb)) >= 0.6
+
+
+def fetch(name, url):
+    r = requests.get(url, headers={"User-Agent": UA, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"}, timeout=30)
+    r.raise_for_status()
+    return feedparser.parse(r.content).entries
+
+
+def collect(now, feeds=FEEDS, fetcher=fetch):
+    items, status = [], []
+    for name, url, w in feeds:
+        try:
+            entries = fetcher(name, url)
+        except Exception as e:
+            status.append({"source": name, "ok": False, "n": 0, "err": type(e).__name__}); continue
+        kept = 0
+        for e in entries:
+            when = published(e)
+            if not when or when > now + dt.timedelta(hours=2) or when < now - dt.timedelta(days=400):
+                continue
+            title, pub = split_gnews_title(clean(e.get("title"), 300), name)
+            link = e.get("link") or ""
+            if not title or not link.startswith("http"):
+                continue
+            summary = clean(e.get("summary") or e.get("description"))
+            if name.startswith("Google News"):
+                summary = ""  # Google News summaries repeat the title
+            c = classify(title, summary, name)
+            if not c:
+                continue
+            kept += 1
+            items.append({"title": title, "link": link, "source": pub or name, "via": name if pub else None, "date": when.strftime("%Y-%m-%dT%H:%MZ"),
+                          "summary": summary, "layer": c["layer"], "region": c["region"], "fin": c["fin"], "rel": round(c["score"] * w, 2)})
+        status.append({"source": name, "ok": True, "n": len(entries), "kept": kept})
+    return items, status
+
+
+def merge(old, new):
+    seen, out = {}, []
+    for it in sorted(new + old, key=lambda x: x["date"], reverse=True):
+        k = norm(it["title"])
+        if it["link"] in seen or any(similar(k, o) for o in list(seen.values())[-400:]):
+            continue
+        seen[it["link"]] = k
+        out.append(it)
+    return out
+
+
+def main(argv=None):
+    out_dir = Path(argv[1] if argv and len(argv) > 1 else Path(__file__).resolve().parent / "out")
+    now = dt.datetime.now(dt.timezone.utc)
+    arch_path = out_dir / "news_archive.json"
+    old = json.loads(arch_path.read_text()) if arch_path.exists() else []
+    new, status = collect(now)
+    items = [i for i in merge(old, new) if i["date"] >= (now - dt.timedelta(days=400)).strftime("%Y-%m-%d")]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    arch_path.write_text(json.dumps(items, separators=(",", ":")))
+    doc = {"asof_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "method": "rule-based: AI value-chain keywords, financing terms, source weight; ranked by relevance and recency",
+           "sources": status, "items": items[:600]}
+    (out_dir / "news.json").write_text(json.dumps(doc, separators=(",", ":")))
+    ok = sum(1 for s in status if s["ok"])
+    print(f"news: {len(new)} new relevant items, {len(items)} in archive, {ok}/{len(status)} feeds ok")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
