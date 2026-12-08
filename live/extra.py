@@ -328,7 +328,17 @@ INFO_KEYS = ("marketCap", "enterpriseValue", "sharesOutstanding", "floatShares",
              "dateShortInterest", "heldPercentInsiders", "heldPercentInstitutions", "trailingPE", "forwardPE", "priceToSalesTrailing12Months", "beta",
              "averageVolume", "dividendRate", "exDividendDate", "totalCash", "totalDebt", "totalRevenue", "ebitda", "numberOfAnalystOpinions",
              "targetMeanPrice", "recommendationKey", "trailingEps", "forwardEps", "mostRecentQuarter", "earningsTimestamp", "earningsTimestampStart",
-             "earningsTimestampEnd", "isEarningsDateEstimate", "fullTimeEmployees")
+             "earningsTimestampEnd", "isEarningsDateEstimate", "fullTimeEmployees", "impliedSharesOutstanding", "currentPrice")
+
+
+def value_at_close(info: dict, last_close):
+    """Company value at the last close: every share class times that close. Yahoo's own figure moves with the live price."""
+    shares = info.get("impliedSharesOutstanding")
+    if not shares and info.get("marketCap") and info.get("currentPrice"):
+        shares = info["marketCap"] / info["currentPrice"]
+    if not shares or not last_close:
+        return None
+    return {"shares": round(shares), "value": round(shares * last_close)}
 
 
 def _iso(x):

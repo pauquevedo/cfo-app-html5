@@ -63,7 +63,7 @@ def test_main_adds_the_basket_peak_the_extra_assets_and_the_company_block(tmp_pa
     baskets = yaml.safe_load(open(snapshot.ROOT / "phase0/baskets.yaml"))
     monkeypatch.setattr(snapshot, "fetch_prices", lambda syms: {s: series(n % 7) for n, s in enumerate(syms)})
     monkeypatch.setattr(extra, "fetch_extra", lambda syms: {s: frame(n % 5) for n, s in enumerate(syms) if s != "TLT"})
-    monkeypatch.setattr(extra, "yahoo_profile", lambda sym, errors: {"info": {"marketCap": 9.0e8}})
+    monkeypatch.setattr(extra, "yahoo_profile", lambda sym, errors: {"info": {"marketCap": 9.0e8, "impliedSharesOutstanding": 90_000_000}})
     def no_sec(url, ua):
         raise TimeoutError()
     monkeypatch.setattr(extra, "sec_get", no_sec)
@@ -79,5 +79,7 @@ def test_main_adds_the_basket_peak_the_extra_assets_and_the_company_block(tmp_pa
     assert {"EVC", "XEON", "VHYL", "KBE"} <= ids and "TLT" not in ids
     assert "no prices: TLT" in doc["errors"] and "sec submissions: TimeoutError" in doc["errors"]
     assert doc["evc"]["hi52"] and doc["evc"]["profile"]["info"]["marketCap"] == 9.0e8
+    evc_last = next(a for a in doc["assets"] if a["id"] == "EVC")["last"]
+    assert doc["evc"]["mcap"] == {"shares": 90_000_000, "value": round(90_000_000 * evc_last)}
     assert "adjusted" in doc["rule"]
     assert "person@example.org" not in out.read_text()

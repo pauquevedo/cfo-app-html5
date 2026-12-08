@@ -305,3 +305,31 @@ def test_asset_record_adds_the_estimated_distribution_back():
     assert rec["est_div"] == ["2026-12-01", 0.3]
     assert rec["ch"]["m"] == pytest.approx(0.0, abs=0.01)       # without the estimate this would read -0.30
     assert rec["yld"] == pytest.approx(12 * 0.30 / 99.70 * 100, abs=0.02)
+
+
+def test_value_at_close_multiplies_all_share_classes_by_the_last_close():
+    info = {"impliedSharesOutstanding": 92_000_000, "marketCap": 9.0e8, "currentPrice": 9.65}
+    assert extra.value_at_close(info, 9.22) == {"shares": 92_000_000, "value": 848_240_000}
+
+
+def test_value_at_close_derives_the_share_count_when_yahoo_omits_it():
+    assert extra.value_at_close({"marketCap": 9.65e8, "currentPrice": 9.65}, 9.22) == {"shares": 100_000_000, "value": 922_000_000}
+
+
+def test_value_at_close_is_none_without_a_share_count_or_a_close():
+    assert extra.value_at_close({"marketCap": 9.0e8}, 9.22) is None
+    assert extra.value_at_close({"impliedSharesOutstanding": 92_000_000}, None) is None
+
+
+def test_yahoo_profile_keeps_the_fields_needed_for_the_value_at_close(monkeypatch):
+    import yfinance
+
+    class Fake:
+        info = {"marketCap": 9.0e8, "impliedSharesOutstanding": 92_000_000, "currentPrice": 9.65, "longBusinessSummary": "text", "companyOfficers": [{"name": "n"}]}
+        calendar = {}
+        institutional_holders = None
+
+    monkeypatch.setattr(yfinance, "Ticker", lambda sym: Fake())
+    errors = []
+    assert extra.yahoo_profile("EVC", errors)["info"] == {"marketCap": 9.0e8, "impliedSharesOutstanding": 92_000_000, "currentPrice": 9.65}
+    assert errors == []

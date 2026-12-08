@@ -198,6 +198,8 @@ def main(argv=None):
     if "EVC" in xp:
         evc = extra.evc_detail(xp["EVC"], today)
         evc["profile"] = extra.yahoo_profile("EVC", errors)
+        last = next((a["last"] for a in assets if a["id"] == "EVC"), None)
+        evc["mcap"] = extra.value_at_close(evc["profile"].get("info", {}), last)
         ua = os.environ.get("SEC_USER_AGENT")
         if ua:
             evc["sec"] = extra.sec_block(extra.EVC_CIK, ua, today, errors, getter=extra.sec_get)
