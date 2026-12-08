@@ -1,0 +1,936 @@
+# What Phase 0 probes. Recalled identifiers are corrected in the Task 6 dry runs.
+- id: fred_vix
+  metric: stress.vix
+  source: fred
+  kind: csv
+  params:
+    url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS
+    date_col: 0
+    value_col: 1
+  frequency: daily
+  min_years: 10
+- id: fredapi_vixcls
+  metric: stress.vix
+  source: fred
+  kind: json
+  params:
+    url: https://api.stlouisfed.org/fred/series/observations?series_id=VIXCLS&file_type=json
+    records_path:
+    - observations
+    date_field: date
+    value_field: value
+    key_env: FRED_API_KEY
+  frequency: daily
+  min_years: 10
+- id: fred_dgs10
+  metric: credit.dgs10
+  source: fred
+  kind: csv
+  params:
+    url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10
+    date_col: 0
+    value_col: 1
+  frequency: daily
+  min_years: 10
+- id: fredapi_dgs10
+  metric: credit.dgs10
+  source: fred
+  kind: json
+  params:
+    url: https://api.stlouisfed.org/fred/series/observations?series_id=DGS10&file_type=json
+    records_path:
+    - observations
+    date_field: date
+    value_field: value
+    key_env: FRED_API_KEY
+  frequency: daily
+  min_years: 10
+- id: fred_nfci_credit
+  metric: credit.nfci_credit
+  source: fred
+  kind: csv
+  params:
+    url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=NFCICREDIT
+    date_col: 0
+    value_col: 1
+  frequency: weekly
+  min_years: 10
+- id: fredapi_nfcicredit
+  metric: credit.nfci_credit
+  source: fred
+  kind: json
+  params:
+    url: https://api.stlouisfed.org/fred/series/observations?series_id=NFCICREDIT&file_type=json
+    records_path:
+    - observations
+    date_field: date
+    value_field: value
+    key_env: FRED_API_KEY
+  frequency: weekly
+  min_years: 10
+- id: fred_hy_oas
+  metric: credit.ice_oas
+  source: fred
+  kind: csv
+  params:
+    url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2
+    date_col: 0
+    value_col: 1
+  frequency: daily
+  min_years: 0
+- id: fredapi_bamlh0a0hym2
+  metric: credit.ice_oas
+  source: fred
+  kind: json
+  params:
+    url: https://api.stlouisfed.org/fred/series/observations?series_id=BAMLH0A0HYM2&file_type=json
+    records_path:
+    - observations
+    date_field: date
+    value_field: value
+    key_env: FRED_API_KEY
+  frequency: daily
+  min_years: 0
+- id: fred_ig_oas
+  metric: credit.ice_oas
+  source: fred
+  kind: csv
+  params:
+    url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLC0A0CM
+    date_col: 0
+    value_col: 1
+  frequency: daily
+  min_years: 0
+- id: fredapi_bamlc0a0cm
+  metric: credit.ice_oas
+  source: fred
+  kind: json
+  params:
+    url: https://api.stlouisfed.org/fred/series/observations?series_id=BAMLC0A0CM&file_type=json
+    records_path:
+    - observations
+    date_field: date
+    value_field: value
+    key_env: FRED_API_KEY
+  frequency: daily
+  min_years: 0
+- id: fred_baa10y
+  metric: credit.baa10y
+  source: fred
+  kind: csv
+  params:
+    url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAA10Y
+    date_col: 0
+    value_col: 1
+  frequency: daily
+  min_years: 10
+- id: fredapi_baa10y
+  metric: credit.baa10y
+  source: fred
+  kind: json
+  params:
+    url: https://api.stlouisfed.org/fred/series/observations?series_id=BAA10Y&file_type=json
+    records_path:
+    - observations
+    date_field: date
+    value_field: value
+    key_env: FRED_API_KEY
+  frequency: daily
+  min_years: 10
+- id: fred_usdcny
+  metric: geo.usdcny
+  source: fred
+  kind: csv
+  params:
+    url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXCHUS
+    date_col: 0
+    value_col: 1
+  frequency: daily
+  min_years: 10
+- id: fredapi_dexchus
+  metric: geo.usdcny
+  source: fred
+  kind: json
+  params:
+    url: https://api.stlouisfed.org/fred/series/observations?series_id=DEXCHUS&file_type=json
+    records_path:
+    - observations
+    date_field: date
+    value_field: value
+    key_env: FRED_API_KEY
+  frequency: daily
+  min_years: 10
+- id: fred_usdtwd
+  metric: geo.tsmc_differential
+  source: fred
+  kind: csv
+  params:
+    url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXTAUS
+    date_col: 0
+    value_col: 1
+  frequency: daily
+  min_years: 10
+- id: fredapi_dextaus
+  metric: geo.tsmc_differential
+  source: fred
+  kind: json
+  params:
+    url: https://api.stlouisfed.org/fred/series/observations?series_id=DEXTAUS&file_type=json
+    records_path:
+    - observations
+    date_field: date
+    value_field: value
+    key_env: FRED_API_KEY
+  frequency: daily
+  min_years: 10
+- id: fred_nasdaq100
+  metric: dotcom.nasdaq100
+  source: fred
+  kind: csv
+  params:
+    url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQ100
+    date_col: 0
+    value_col: 1
+  frequency: daily
+  min_years: 31
+- id: fredapi_nasdaq100
+  metric: dotcom.nasdaq100
+  source: fred
+  kind: json
+  params:
+    url: https://api.stlouisfed.org/fred/series/observations?series_id=NASDAQ100&file_type=json
+    records_path:
+    - observations
+    date_field: date
+    value_field: value
+    key_env: FRED_API_KEY
+  frequency: daily
+  min_years: 31
+- id: yahoo_smh
+  metric: price.global_basket
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: SMH
+  frequency: daily
+  min_years: 10
+- id: yahoo_soxx
+  metric: price.global_basket
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: SOXX
+  frequency: daily
+  min_years: 10
+- id: yahoo_aiq
+  metric: price.global_basket
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: AIQ
+  frequency: daily
+  min_years: 10
+- id: yahoo_botz
+  metric: price.global_basket
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: BOTZ
+  frequency: daily
+  min_years: 10
+- id: yahoo_nvda
+  metric: price.global_basket
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: NVDA
+  frequency: daily
+  min_years: 10
+- id: yahoo_avgo
+  metric: price.global_basket
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: AVGO
+  frequency: daily
+  min_years: 10
+- id: yahoo_amd
+  metric: price.global_basket
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: AMD
+  frequency: daily
+  min_years: 10
+- id: yahoo_tsm
+  metric: price.global_basket
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: TSM
+  frequency: daily
+  min_years: 10
+- id: yahoo_msft
+  metric: price.global_basket
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: MSFT
+  frequency: daily
+  min_years: 10
+- id: yahoo_googl
+  metric: price.global_basket
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: GOOGL
+  frequency: daily
+  min_years: 10
+- id: yahoo_amzn
+  metric: price.global_basket
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: AMZN
+  frequency: daily
+  min_years: 10
+- id: yahoo_meta
+  metric: price.global_basket
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: META
+  frequency: daily
+  min_years: 10
+- id: yahoo_orcl
+  metric: price.global_basket
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: ORCL
+  frequency: daily
+  min_years: 10
+- id: yahoo_crwv
+  metric: price.global_basket
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: CRWV
+  frequency: daily
+  min_years: 10
+- id: yahoo_pltr
+  metric: price.global_basket
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: PLTR
+  frequency: daily
+  min_years: 10
+- id: yahoo_spy
+  metric: price.benchmarks
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: SPY
+  frequency: daily
+  min_years: 10
+- id: yahoo_rsp
+  metric: price.benchmarks
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: RSP
+  frequency: daily
+  min_years: 10
+- id: yahoo_vix
+  metric: stress.vix
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: ^VIX
+  frequency: daily
+  min_years: 10
+- id: yahoo_ndx
+  metric: dotcom.nasdaq100
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: ^NDX
+  frequency: daily
+  min_years: 31
+- id: yahoo_kweb
+  metric: geo.china_etfs
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: KWEB
+  frequency: daily
+  min_years: 10
+- id: yahoo_fxi
+  metric: geo.china_etfs
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: FXI
+  frequency: daily
+  min_years: 10
+- id: yahoo_2330_tw
+  metric: geo.tsmc_differential
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: 2330.TW
+  frequency: daily
+  min_years: 10
+- id: yahoo_twd_x
+  metric: geo.tsmc_differential
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: TWD=X
+  frequency: daily
+  min_years: 10
+- id: yahoo_cny_x
+  metric: geo.usdcny
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: CNY=X
+  frequency: daily
+  min_years: 10
+- id: yahoo_bizd
+  metric: credit.private_credit
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: BIZD
+  frequency: daily
+  min_years: 10
+- id: yahoo_arcc
+  metric: credit.private_credit
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: ARCC
+  frequency: daily
+  min_years: 10
+- id: yahoo_hyg
+  metric: credit.issuer_bonds
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: HYG
+  frequency: daily
+  min_years: 10
+- id: yahoo_kbe
+  metric: credit.banks
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: KBE
+  frequency: daily
+  min_years: 10
+- id: yahoo_kre
+  metric: credit.banks
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: KRE
+  frequency: daily
+  min_years: 10
+- id: yahoo_exv1_de
+  metric: credit.banks
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: EXV1.DE
+  frequency: daily
+  min_years: 10
+- id: yahoo_sx7e
+  metric: credit.banks
+  source: yahoo
+  kind: yahoo
+  params:
+    symbol: ^SX7E
+  frequency: daily
+  min_years: 10
+- id: stooq_spy_us
+  metric: prices.stooq
+  source: stooq
+  kind: csv
+  params:
+    url: https://stooq.com/q/d/l/?s=spy.us&i=d
+    date_col: 0
+    value_col: 4
+  frequency: daily
+  min_years: 10
+- id: stooq_nvda_us
+  metric: prices.stooq
+  source: stooq
+  kind: csv
+  params:
+    url: https://stooq.com/q/d/l/?s=nvda.us&i=d
+    date_col: 0
+    value_col: 4
+  frequency: daily
+  min_years: 10
+- id: stooq_ndx
+  metric: prices.stooq
+  source: stooq
+  kind: csv
+  params:
+    url: https://stooq.com/q/d/l/?s=^ndx&i=d
+    date_col: 0
+    value_col: 4
+  frequency: daily
+  min_years: 10
+- id: stooq_8035_jp
+  metric: prices.stooq
+  source: stooq
+  kind: csv
+  params:
+    url: https://stooq.com/q/d/l/?s=8035.jp&i=d
+    date_col: 0
+    value_col: 4
+  frequency: daily
+  min_years: 10
+- id: twse_market_daily
+  metric: prices.twse
+  source: twse
+  kind: json
+  params:
+    url: https://openapi.twse.com.tw/v1/exchangeReport/FMTQIK
+    records_path: []
+    date_field: Date
+    date_format: roc_yyymmdd
+  frequency: daily
+  min_years: 0
+- id: twse_stock_day_all
+  metric: prices.twse
+  source: twse
+  kind: page
+  params:
+    url: https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL
+    marker: '2330'
+  frequency: none
+  min_years: 0
+- id: twse_monthly_revenue
+  metric: geo.tsmc_revenue
+  source: twse
+  kind: json
+  params:
+    url: https://openapi.twse.com.tw/v1/opendata/t187ap05_L
+    records_path: []
+    date_field: 資料年月
+    where:
+      公司代號: '2330'
+    date_format: roc_yyymm
+  frequency: monthly
+  min_years: 0
+- id: edgar_capex_msft
+  metric: valuation.capex_ocf
+  source: edgar
+  kind: json
+  params:
+    url: https://data.sec.gov/api/xbrl/companyconcept/CIK0000789019/us-gaap/PaymentsToAcquirePropertyPlantAndEquipment.json
+    records_path:
+    - units
+    - USD
+    date_field: end
+  frequency: quarterly
+  min_years: 10
+- id: edgar_capex_googl
+  metric: valuation.capex_ocf
+  source: edgar
+  kind: json
+  params:
+    url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001652044/us-gaap/PaymentsToAcquirePropertyPlantAndEquipment.json
+    records_path:
+    - units
+    - USD
+    date_field: end
+  frequency: quarterly
+  min_years: 10
+- id: edgar_capex_amzn
+  metric: valuation.capex_ocf
+  source: edgar
+  kind: json
+  params:
+    url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001018724/us-gaap/PaymentsToAcquirePropertyPlantAndEquipment.json
+    records_path:
+    - units
+    - USD
+    date_field: end
+  frequency: quarterly
+  min_years: 10
+- id: edgar_capex_meta
+  metric: valuation.capex_ocf
+  source: edgar
+  kind: json
+  params:
+    url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001326801/us-gaap/PaymentsToAcquirePropertyPlantAndEquipment.json
+    records_path:
+    - units
+    - USD
+    date_field: end
+  frequency: quarterly
+  min_years: 10
+- id: edgar_capex_orcl
+  metric: valuation.capex_ocf
+  source: edgar
+  kind: json
+  params:
+    url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001341439/us-gaap/PaymentsToAcquirePropertyPlantAndEquipment.json
+    records_path:
+    - units
+    - USD
+    date_field: end
+  frequency: quarterly
+  min_years: 10
+- id: edgar_ocf_msft
+  metric: valuation.capex_ocf
+  source: edgar
+  kind: json
+  params:
+    url: https://data.sec.gov/api/xbrl/companyconcept/CIK0000789019/us-gaap/NetCashProvidedByUsedInOperatingActivities.json
+    records_path:
+    - units
+    - USD
+    date_field: end
+  frequency: quarterly
+  min_years: 10
+- id: edgar_ocf_googl
+  metric: valuation.capex_ocf
+  source: edgar
+  kind: json
+  params:
+    url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001652044/us-gaap/NetCashProvidedByUsedInOperatingActivities.json
+    records_path:
+    - units
+    - USD
+    date_field: end
+  frequency: quarterly
+  min_years: 10
+- id: edgar_ocf_amzn
+  metric: valuation.capex_ocf
+  source: edgar
+  kind: json
+  params:
+    url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001018724/us-gaap/NetCashProvidedByUsedInOperatingActivities.json
+    records_path:
+    - units
+    - USD
+    date_field: end
+  frequency: quarterly
+  min_years: 10
+- id: edgar_ocf_meta
+  metric: valuation.capex_ocf
+  source: edgar
+  kind: json
+  params:
+    url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001326801/us-gaap/NetCashProvidedByUsedInOperatingActivities.json
+    records_path:
+    - units
+    - USD
+    date_field: end
+  frequency: quarterly
+  min_years: 10
+- id: edgar_ocf_orcl
+  metric: valuation.capex_ocf
+  source: edgar
+  kind: json
+  params:
+    url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001341439/us-gaap/NetCashProvidedByUsedInOperatingActivities.json
+    records_path:
+    - units
+    - USD
+    date_field: end
+  frequency: quarterly
+  min_years: 10
+- id: edgar_arcc_nav
+  metric: credit.private_credit
+  source: edgar
+  kind: json
+  params:
+    url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001287750/us-gaap/NetAssetValuePerShare.json
+    records_path:
+    - units
+    - USD/shares
+    date_field: end
+  frequency: quarterly
+  min_years: 10
+- id: edgar_tsmc_filings
+  metric: geo.tsmc_revenue
+  source: edgar
+  kind: json
+  params:
+    url: https://data.sec.gov/submissions/CIK0001046179.json
+    records_path:
+    - filings
+    - recent
+    - filingDate
+    date_field: null
+  frequency: monthly
+  min_years: 0
+- id: ecb_yield_10y
+  metric: credit.euro_yield
+  source: ecb
+  kind: csv
+  params:
+    url: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y?format=csvdata
+    date_col: TIME_PERIOD
+    value_col: OBS_VALUE
+  frequency: daily
+  min_years: 10
+- id: hkma_interbank
+  metric: geo.hk_liquidity
+  source: hkma
+  kind: json
+  params:
+    url: https://api.hkma.gov.hk/public/market-data-and-statistics/daily-monetary-statistics/daily-figures-interbank-liquidity?pagesize=10
+    records_path:
+    - result
+    - records
+    date_field: end_of_date
+  frequency: daily
+  min_years: 0
+- id: eurostat_api
+  metric: energy.eu_power_price
+  source: eurostat
+  kind: page
+  params:
+    url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_205?format=JSON&lang=EN&geo=DE
+    marker: '"value"'
+  frequency: none
+  min_years: 0
+- id: nyfed_cmdi
+  metric: credit.cmdi
+  source: nyfed
+  kind: page
+  params:
+    url: https://www.newyorkfed.org/research/policy/cmdi
+    marker: CMDI
+  frequency: none
+  min_years: 0
+- id: ssga_spy_holdings
+  metric: price.concentration
+  source: ssga
+  kind: page
+  params:
+    url: https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-spy.xlsx
+    min_bytes: 20000
+  frequency: none
+  min_years: 0
+- id: finra_margin
+  metric: stress.margin_debt
+  source: finra
+  kind: page
+  params:
+    url: https://www.finra.org/rules-guidance/key-topics/margin-accounts/margin-statistics
+    marker: Debit Balances
+  frequency: none
+  min_years: 0
+- id: ici_etf_flows
+  metric: stress.etf_flows
+  source: ici
+  kind: page
+  params:
+    url: https://www.ici.org/research/stats/etf_flows
+    marker: ETF
+  frequency: none
+  min_years: 0
+- id: lbnl_queues
+  metric: energy.grid_queue
+  source: lbnl
+  kind: page
+  params:
+    url: https://emp.lbl.gov/queues
+    marker: Queued Up
+  frequency: none
+  min_years: 0
+- id: tsmc_revenue_page
+  metric: geo.tsmc_revenue
+  source: tsmc
+  kind: page
+  params:
+    url: https://pr.tsmc.com/english/news/3349
+    marker: Revenue
+  frequency: none
+  min_years: 0
+- id: sia_sales_page
+  metric: geo.sia_sales
+  source: sia
+  kind: page
+  params:
+    url: https://www.semiconductors.org/global-semiconductor-sales-increase-5-9-month-to-month-in-october/
+    marker: sales
+  frequency: none
+  min_years: 0
+- id: koreatimes_exports
+  metric: geo.korea_exports
+  source: koreatimes
+  kind: page
+  params:
+    url: https://www.koreatimes.co.kr/economy/20261021/exports-double-in-1st-20-days-of-october-on-robust-chip-shipments
+    marker: exports
+  frequency: none
+  min_years: 0
+- id: trendforce_press
+  metric: geo.memory_prices
+  source: trendforce
+  kind: page
+  params:
+    url: https://www.trendforce.com/presscenter/news/20260930-13258.html
+    marker: TrendForce
+  frequency: none
+  min_years: 0
+- id: silicondata_h100
+  metric: geo.gpu_rental
+  source: silicondata
+  kind: page
+  params:
+    url: https://www.silicondata.com/products/silicon-index/h100
+    marker: H100
+  frequency: none
+  min_years: 0
+- id: getdeploying_gpu
+  metric: geo.gpu_rental
+  source: getdeploying
+  kind: page
+  params:
+    url: https://getdeploying.com/gpu-price-index
+    marker: GPU
+  frequency: none
+  min_years: 0
+- id: feed_sec_8k_nvda
+  metric: news.feeds
+  source: edgar
+  kind: feed
+  params:
+    url: https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001045810&type=8-K&dateb=&owner=include&count=10&output=atom
+  frequency: news
+  min_years: 0
+- id: feed_fed_press
+  metric: news.feeds
+  source: fed
+  kind: feed
+  params:
+    url: https://www.federalreserve.gov/feeds/press_all.xml
+  frequency: news
+  min_years: 0
+- id: feed_ecb_press
+  metric: news.feeds
+  source: ecb
+  kind: feed
+  params:
+    url: https://www.ecb.europa.eu/rss/press.html
+  frequency: news
+  min_years: 0
+- id: feed_theregister_dc
+  metric: news.feeds
+  source: theregister
+  kind: feed
+  params:
+    url: https://www.theregister.com/data_centre/headlines.atom
+  frequency: news
+  min_years: 0
+- id: feed_cnbc_tech
+  metric: news.feeds
+  source: cnbc
+  kind: feed
+  params:
+    url: https://www.cnbc.com/id/19854910/device/rss/rss.html
+  frequency: news
+  min_years: 0
+- id: feed_bis
+  metric: news.feeds
+  source: bis
+  kind: feed
+  params:
+    url: https://www.bis.org/doclist/all_pressrels.rss
+  frequency: news
+  min_years: 0
+- id: feed_dcd
+  metric: news.feeds
+  source: dcd
+  kind: feed
+  params:
+    url: https://www.datacenterdynamics.com/en/rss/
+  frequency: news
+  min_years: 0
+- id: feed_focustaiwan
+  metric: news.feeds
+  source: focustaiwan
+  kind: feed
+  params:
+    url: https://focustaiwan.tw/rss
+  frequency: news
+  min_years: 0
+- id: feed_yonhap
+  metric: news.feeds
+  source: yonhap
+  kind: feed
+  params:
+    url: https://en.yna.co.kr/RSS/news.xml
+  frequency: news
+  min_years: 0
+- id: feed_koreatimes
+  metric: news.feeds
+  source: koreatimes
+  kind: feed
+  params:
+    url: https://www.koreatimes.co.kr/www/rss/biz.xml
+  frequency: news
+  min_years: 0
+- id: feed_trendforce
+  metric: news.feeds
+  source: trendforce
+  kind: feed
+  params:
+    url: https://www.trendforce.com/feed
+  frequency: news
+  min_years: 0
+- id: feed_sia
+  metric: news.feeds
+  source: sia
+  kind: feed
+  params:
+    url: https://www.semiconductors.org/feed/
+  frequency: news
+  min_years: 0
+- id: gdelt_allowlist
+  metric: news.discovery
+  source: gdelt
+  kind: gdelt
+  params:
+    query: '"data center" OR semiconductor OR "artificial intelligence"'
+    domains:
+    - cnbc.com
+    - theregister.com
+    - datacenterdynamics.com
+    - focustaiwan.tw
+    - en.yna.co.kr
+    - koreatimes.co.kr
+  frequency: news
+  min_years: 0
+- id: gemini_short
+  metric: ai.gemini_grounding
+  source: gemini_api
+  kind: gemini
+  params:
+    model: gemini-4-carbon
+    prompt: What was TSMC's most recent monthly revenue, in NT$, and for which month? Search the web. Today is {run_date}.
+  frequency: none
+  min_years: 0
+- id: gemini_long
+  metric: ai.gemini_grounding
+  source: gemini_api
+  kind: gemini
+  params:
+    model: gemini-4-carbon
+    prompt: '{spec_section_10}
+
+
+      What was TSMC''s most recent monthly revenue, in NT$, and for which month? Search the web. Today is {run_date}.'
+  frequency: none
+  min_years: 0
