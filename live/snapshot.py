@@ -107,7 +107,8 @@ FRED_MORE = {
     "bund10": (("IRLTLT01DEM156N",), "lin"), "elec": (("CUSR0000SEHF01",), "pc1"), "ndfi": (("LNFACBW027SBOG",), "lin"),
     "ndfi_yoy": (("LNFACBW027SBOG",), "pc1"), "ci_yoy": (("BUSLOANS",), "pc1"), "sloos": (("DRTSCILM",), "lin"), "mmf": (("MMMFFAQ027S",), "lin"),
 }
-FRED_FIND = {"dc_build": ("private construction spending data center", ("construction spending", "data center"), "M", "lin")}
+# Series that have to be looked up by title: key -> (search text, words the title must contain, frequency, units). None is in use at the moment.
+FRED_FIND = {}
 
 
 def fred_find(text, must, freq, key):

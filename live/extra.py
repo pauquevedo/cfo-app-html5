@@ -44,10 +44,10 @@ UNIVERSE = [
     _u("QQQ", "QQQ", "Nasdaq 100", "equity", paths=True), _u("WLD", "EUNL.DE", "MSCI World", "equity", "EUR", paths=True),
     _u("URTH", "URTH", "MSCI World", "equity"), _u("SXXP", "EXSA.DE", "STOXX Europe 600", "equity", "EUR"),
     # dividend and value
-    _u("VHYL", "VHYL.AS", "Global high dividend", "dividend", "EUR", paths=True), _u("TDIV", "TDIV.AS", "Developed-market dividend leaders", "dividend", "EUR"),
-    _u("EUDV", "SPYW.DE", "Euro dividend aristocrats", "dividend", "EUR"), _u("EMDV", "EUNY.DE", "Emerging-market dividend", "dividend", "EUR"),
-    _u("SCHD", "SCHD", "US dividend", "dividend"), _u("VTV", "VTV", "US value", "dividend"),
-    _u("WVAL", "IS3S.DE", "World value factor", "dividend", "EUR", paths=True), _u("EVAL", "CEMS.DE", "Europe value factor", "dividend", "EUR"),
+    _u("VHYL", "VHYL.AS", "Global high-dividend stocks", "dividend", "EUR", paths=True), _u("TDIV", "TDIV.AS", "Developed-market dividend leaders", "dividend", "EUR"),
+    _u("EUDV", "SPYW.DE", "Euro dividend aristocrats", "dividend", "EUR"), _u("EMDV", "EUNY.DE", "Emerging-market dividend stocks", "dividend", "EUR"),
+    _u("SCHD", "SCHD", "US dividend stocks", "dividend"), _u("VTV", "VTV", "US value stocks", "dividend"),
+    _u("WVAL", "IS3S.DE", "World value stocks", "dividend", "EUR", paths=True), _u("EVAL", "CEMS.DE", "European value stocks", "dividend", "EUR"),
     # bonds
     _u("SHY", "SHY", "US Treasuries, 1 to 3 years", "bond"), _u("IEF", "IEF", "US Treasuries, 7 to 10 years", "bond", paths=True),
     _u("TLT", "TLT", "US Treasuries, 20 years and over", "bond"), _u("AGG", "AGG", "US aggregate bonds", "bond", paths=True),
@@ -56,7 +56,7 @@ UNIVERSE = [
     _u("ECRP", "EUN5.DE", "Euro investment-grade corporates", "bond", "EUR", paths=True), _u("EHY", "EUNW.DE", "Euro high-yield corporates", "bond", "EUR"),
     _u("GAGG", "EUNA.DE", "Global aggregate bonds, euro-hedged", "bond", "EUR"),
     # cash
-    _u("XEON", "XEON.DE", "Euro overnight rate fund", "cash", "EUR", paths=True), _u("CSH2", "CSH2.PA", "Euro overnight rate fund (Amundi)", "cash", "EUR"),
+    _u("XEON", "XEON.DE", "Euro overnight-rate fund", "cash", "EUR", paths=True), _u("CSH2", "CSH2.PA", "Euro overnight-rate fund (Amundi)", "cash", "EUR"),
     _u("ERNE", "IS3M.DE", "Euro ultrashort bonds", "cash", "EUR"), _u("SGOV", "SGOV", "US Treasury bills, 0 to 3 months", "cash", paths=True),
     _u("BIL", "BIL", "US Treasury bills, 1 to 3 months", "cash"),
     # other
