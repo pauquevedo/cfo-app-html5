@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 0 · CORS, cache and storage test</title>
+<style>
+  body { margin: 0; padding: 24px; font: 15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; background: #0d1117; color: #e6eaf0; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p { color: #b8c1cc; margin: 4px 0 16px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; margin: 12px 0; }
+  th, td { text-align: left; padding: 6px 8px; border-top: 1px solid #232a34; vertical-align: top; word-break: break-all; }
+  th { color: #9aa4b2; font-weight: 600; }
+  .ok { color: #4c9be8; } .bad { color: #e5534b; }
+  button { font: inherit; padding: 10px 16px; margin: 4px 8px 4px 0; min-height: 44px; border-radius: 6px; border: 1px solid #2e3744; background: #1b2430; color: #e6eaf0; cursor: pointer; }
+  textarea { width: 100%; height: 220px; background: #131922; color: #e6eaf0; border: 1px solid #2e3744; font: 12px ui-monospace, monospace; }
+  .box { background: #131922; border: 1px solid #232a34; border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Phase 0 · CORS, cache and storage test</h1>
+<p>Open this file, press "Copy results" and paste the text in the chat. It reads a small test file from two GitHub hosts.</p>
+<button type="button" id="run">Run again</button>
+<button type="button" id="copy">Copy results</button>
+<div class="box" id="env"></div>
+<table>
+  <thead><tr><th>URL</th><th>Result</th><th>ms</th><th>version</th><th>cache-control</th><th>age</th><th>etag</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<div class="box" id="storage"></div>
+<label for="out">Results as text (selected automatically if copying is refused)</label>
+<textarea id="out" readonly></textarea>
+<script>
+(function () {
+  var BASES = [
+    "https://raw.githubusercontent.com/pauquevedo/cfo-cors-test/main/test.json",
+    "https://pauquevedo.github.io/cfo-cors-test/test.json"
+  ];
+  var KEY = "cfo-phase0-cors-test";
+  var lines = [];
+
+  function el(id) { return document.getElementById(id); }
+  function cell(tr, text, cls) { var td = document.createElement("td"); td.textContent = text; if (cls) td.className = cls; tr.appendChild(td); }
+
+  function readStore() {
+    try { var raw = localStorage.getItem(KEY); return { ok: true, value: raw ? JSON.parse(raw) : null }; }
+    catch (e) { return { ok: false, error: String(e) }; }
+  }
+  function writeStore(obj) {
+    try { localStorage.setItem(KEY, JSON.stringify(obj)); return "saved"; }
+    catch (e) { return "refused: " + String(e); }
+  }
+
+  function probe(url) {
+    var t0 = performance.now();
+    return fetch(url, { cache: "no-store" }).then(function (resp) {
+      var h = function (n) { return resp.headers.get(n) || ""; };
+      return resp.json().then(function (json) {
+        return { url: url, ok: resp.ok, status: resp.status, ms: Math.round(performance.now() - t0), json: json,
+                 cc: h("cache-control"), age: h("age"), etag: h("etag") };
+      });
+    }).catch(function (err) {
+      return { url: url, ok: false, status: 0, ms: Math.round(performance.now() - t0), error: String(err) };
+    });
+  }
+
+  function run() {
+    var urls = [];
+    var stamp = Date.now();
+    BASES.forEach(function (b) { urls.push(b); urls.push(b + "?t=" + stamp); });
+    var before = readStore();
+    el("rows").innerHTML = "";
+    lines = ["Phase 0 browser test", "time: " + new Date().toISOString(), "protocol: " + location.protocol,
+             "online: " + navigator.onLine, "userAgent: " + navigator.userAgent];
+    el("env").textContent = lines.slice(1).join(" · ");
+    Promise.all(urls.map(probe)).then(function (results) {
+      var good = null;
+      results.forEach(function (r) {
+        var tr = document.createElement("tr");
+        cell(tr, r.url);
+        cell(tr, r.ok ? "OK " + r.status : (r.error || "HTTP " + r.status), r.ok ? "ok" : "bad");
+        cell(tr, String(r.ms));
+        cell(tr, r.json && r.json.version != null ? String(r.json.version) : "");
+        cell(tr, r.cc || ""); cell(tr, r.age || ""); cell(tr, r.etag || "");
+        el("rows").appendChild(tr);
+        lines.push((r.ok ? "OK " : "FAIL ") + r.url + " | " + (r.ok ? "status " + r.status : (r.error || "status " + r.status)) +
+                   " | " + r.ms + " ms | version " + (r.json ? r.json.version : "-") + " | cache-control " + (r.cc || "-") +
+                   " | age " + (r.age || "-") + " | etag " + (r.etag || "-"));
+        if (r.ok && r.json && !good) good = r.json;
+      });
+      var storeText;
+      if (!before.ok) storeText = "localStorage read refused: " + before.error;
+      else if (before.value) storeText = "previous load saved at " + before.value.saved + " (version " + (before.value.json && before.value.json.version) + ")";
+      else storeText = "nothing saved by a previous load";
+      var writeText = good ? writeStore({ saved: new Date().toISOString(), json: good }) : "not saved (no fetch succeeded)";
+      var fallback = (!good && before.ok && before.value) ? " · every fetch failed: showing the stored copy, version " + (before.value.json && before.value.json.version) : "";
+      el("storage").textContent = "Storage: " + storeText + " · this load: " + writeText + fallback;
+      lines.push("storage: " + storeText + " | this load: " + writeText + fallback);
+      el("out").value = lines.join("\n");
+    });
+  }
+
+  el("run").addEventListener("click", run);
+  el("copy").addEventListener("click", function () {
+    var text = el("out").value;
+    var done = function () { el("copy").textContent = "Copied"; };
+    var fallback = function () { el("out").focus(); el("out").select(); el("copy").textContent = "Select and copy the text below"; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+  run();
+})();
+</script>
+</body>
+</html>
