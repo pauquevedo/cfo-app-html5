@@ -264,3 +264,44 @@ def test_basket_weekly_averages_members_and_drops_weeks_with_too_few():
     assert w.index[0] == wb.index[0]
     assert w.iloc[-1] == pytest.approx((wa.iloc[-1] + wb.iloc[-1]) / 2)
     assert len(extra.basket_weekly({"A": a, "B": b}, min_members=1)) == len(wa)
+
+
+def _monthly_payer(recorded_this_month=False, per_year=12):
+    """A fund at 100 that pays 0.30 on the first session of each month; the price drops by the payout on that day and recovers by month end."""
+    idx = pd.bdate_range("2025-10-01", "2026-12-07")
+    close, div = pd.Series(100.0, index=idx), pd.Series(0.0, index=idx)
+    months = sorted(set((d.year, d.month) for d in idx))
+    for n, (y, m) in enumerate(months):
+        if per_year == 4 and m % 3 != 0:
+            continue
+        first = idx[(idx.year == y) & (idx.month == m)][0]
+        last_month = (y, m) == months[-1]
+        if not last_month or recorded_this_month:
+            div[first] = 0.30
+        if last_month:
+            close[idx >= first] = 99.70
+    return pd.DataFrame({"Close": close, "Adj Close": close.copy(), "Dividends": div, "Volume": 1000.0})
+
+
+def test_pending_distribution_is_estimated_for_a_monthly_payer_whose_payout_is_not_recorded_yet():
+    df = _monthly_payer()
+    assert extra.pending_distribution(df) == (pd.Timestamp("2026-12-01"), 0.30)
+
+
+def test_no_pending_distribution_once_it_is_recorded_or_for_quarterly_payers():
+    assert extra.pending_distribution(_monthly_payer(recorded_this_month=True)) is None
+    assert extra.pending_distribution(_monthly_payer(per_year=4)) is None
+
+
+def test_no_pending_distribution_in_the_first_sessions_of_a_month():
+    df = _monthly_payer()
+    assert extra.pending_distribution(df[:"2026-12-02"]) is None
+
+
+def test_asset_record_adds_the_estimated_distribution_back():
+    df = _monthly_payer()
+    u = {"id": "X", "sym": "X", "name": "Bills", "grp": "cash", "ccy": "USD", "paths": False}
+    rec = extra.asset_record(u, df, extra.weekly_returns(df["Close"]), [], *ARGS)
+    assert rec["est_div"] == ["2026-12-01", 0.3]
+    assert rec["ch"]["m"] == pytest.approx(0.0, abs=0.01)       # without the estimate this would read -0.30
+    assert rec["yld"] == pytest.approx(12 * 0.30 / 99.70 * 100, abs=0.02)

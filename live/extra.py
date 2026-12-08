@@ -149,6 +149,29 @@ def basket_peak(prices: dict, sessions: int = 260):
     return level.idxmax().date(), level
 
 
+def pending_distribution(df: pd.DataFrame):
+    """A monthly payer whose latest payout the source has not recorded yet.
+
+    Returns (ex-day, amount) estimated from the fund's own pattern (same day of the month, last amount), or None.
+    Yahoo lists a distribution some days after the ex-day; until then the price drop looks like a loss.
+    """
+    divs, idx = df["Dividends"][df["Dividends"] > 0], df.index
+    if len(divs) < 6 or not len(idx):
+        return None
+    last, prev = idx[-1], divs.index[-1]
+    if len(divs[divs.index > last - pd.Timedelta(days=365)]) < 10:
+        return None  # not a monthly payer
+    if (last.year * 12 + last.month) - (prev.year * 12 + prev.month) != 1:
+        return None  # already recorded this month, or the pattern is broken
+    def session_of_month(d):
+        return int(idx[(idx.year == d.year) & (idx.month == d.month)].searchsorted(d))
+    usual = int(np.median([session_of_month(d) for d in divs.index[-6:]]))
+    this_month = idx[(idx.year == last.year) & (idx.month == last.month)]
+    if len(this_month) < usual + 4:
+        return None  # give the source three sessions to record it
+    return this_month[usual], float(divs.iloc[-1])
+
+
 def basket_weekly(prices: dict, min_members: int = 20) -> pd.Series:
     """Equal-weight average of the members' weekly returns; weeks with too few members are left out."""
     df = pd.DataFrame({k: weekly_returns(s) for k, s in prices.items()})
@@ -341,14 +364,23 @@ def asset_record(u: dict, df: pd.DataFrame, basket_w: pd.Series, worst, peak: dt
     """One fund or stock next to the AI basket. Changes use adjusted closes, so distributions are included."""
     df = df[df.index.date < today]
     adj, close = df["Adj Close"].dropna(), df["Close"].dropna()
+    divs = df["Dividends"][df["Dividends"] > 0] if "Dividends" in df else pd.Series(dtype=float)
+    pend, est = pending_distribution(df) if "Dividends" in df else None, None
+    if pend and len(close[close.index < pend[0]]):
+        ex, amount = pend
+        adj = adj.copy()
+        adj[adj.index < ex] = adj[adj.index < ex] * (1 - amount / float(close[close.index < ex].iloc[-1]))
+        divs = pd.concat([divs, pd.Series([amount], index=[ex])])
+        est = [ex.strftime("%Y-%m-%d"), _r(amount, 4)]
     w = weekly_returns(adj)
     s52, s104 = rel_stats(w, basket_w, 52), rel_stats(w, basket_w, 104)
-    divs = df["Dividends"][df["Dividends"] > 0] if "Dividends" in df else pd.Series(dtype=float)
     rec = {"id": u["id"], "sym": u["sym"], "name": u["name"], "grp": u["grp"], "ccy": u["ccy"], "last": _r(close.iloc[-1], 4),
            "last_date": close.index[-1].strftime("%Y-%m-%d"), "first_date": close.index[0].strftime("%Y-%m-%d"),
            "ch": window_changes(adj, quarter_start, year_start), "ma200": vs_ma200(adj), "yld": trailing_yield(divs, float(close.iloc[-1]), today),
            "vol": annual_vol(w), "c52": s52["corr"], "b52": s52["beta"], "c104": s104["corr"], "b104": s104["beta"],
            "worst": avg_in_weeks(w, worst), "pk": change_since(adj, peak), "dd": high_low(adj)["from_hi"]}
+    if est:
+        rec["est_div"] = est
     if u["paths"]:
         rec["weekly"], rec["daily"] = weekly(adj), daily_tail(adj, 60)
     return rec
