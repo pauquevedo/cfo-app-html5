@@ -1,7 +1,8 @@
 """Live snapshot for the AI Cycle Monitor preview.
 
-Downloads daily closes for the basket (Yahoo, local currency) and US macro
-series (FRED), and writes one JSON file the page reads. Only derived values,
+Downloads daily closes for the AI basket and for the assets next to it (Yahoo,
+local currency), US and euro-area series (FRED) and Entravision filings (SEC
+EDGAR), and writes one JSON file the page reads. Only derived values,
 dates and series go into the file; no keys, no personal data.
 """
 from __future__ import annotations
@@ -98,6 +99,25 @@ FRED_SERIES = {
 }
 
 
+# Rates, credit and spillover gauges: key -> (candidate series ids, units). The first id with data is used.
+FRED_MORE = {
+    "ecb": (("ECBDFR",), "lin"), "estr": (("ECBESTRVOLWGTTRMDMNRT",), "lin"), "sofr": (("SOFR",), "lin"), "tb3m": (("DGS3MO",), "lin"),
+    "tips10": (("DFII10",), "lin"), "ig": (("BAMLC0A0CM",), "lin"), "bbb": (("BAMLC0A4CBBB",), "lin"), "ccc": (("BAMLH0A3HYC",), "lin"),
+    "eu_hy": (("BAMLHE00EHYIOAS",), "lin"), "eurusd": (("DEXUSEU",), "lin"), "hicp": (("CP0000EZCCM086NEST", "CP0000EZ19M086NEST"), "pc1"),
+    "bund10": (("IRLTLT01DEM156N",), "lin"), "elec": (("CUSR0000SEHF01",), "pc1"), "ndfi": (("LNFACBW027SBOG",), "lin"),
+    "ndfi_yoy": (("LNFACBW027SBOG",), "pc1"), "ci_yoy": (("BUSLOANS",), "pc1"), "sloos": (("DRTSCILM",), "lin"), "mmf": (("MMMFFAQ027S",), "lin"),
+}
+FRED_FIND = {"dc_build": ("private construction spending data center", ("construction spending", "data center"), "M", "lin")}
+
+
+def fred_find(text, must, freq, key):
+    from live.extra import pick_series
+    r = requests.get("https://api.stlouisfed.org/fred/series/search", timeout=40, params={
+        "search_text": text, "api_key": key, "file_type": "json", "limit": 40})
+    r.raise_for_status()
+    return pick_series(r.json().get("seriess", []), must, freq)
+
+
 def fetch_fred(series_id, units, key, start="2022-01-01"):
     r = requests.get("https://api.stlouisfed.org/fred/series/observations", timeout=40, params={
         "series_id": series_id, "api_key": key, "file_type": "json", "observation_start": start, "units": units})
@@ -117,7 +137,9 @@ def macro_block(fred: dict) -> dict:
         out[k] = {"last": _r(s.iloc[-1], 3), "date": s.index[-1].strftime("%Y-%m-%d"), "prev": _r(prev, 3),
                   "prev_date": s.index[-2].strftime("%Y-%m-%d") if len(s) > 1 else None,
                   "m30": _r(s[: s.index[-1] - pd.Timedelta(days=30)].iloc[-1], 3) if len(s[: s.index[-1] - pd.Timedelta(days=30)]) else None,
-                  "monthly": [[d.strftime("%Y-%m"), _r(v, 3)] for d, v in m["2023-12-01":].items()]}
+                  "monthly": [[d.strftime("%Y-%m"), _r(v, 3)] for d, v in m["2022-11-01":].items()]}
+        if len(s) > 30 and (s.index[-1] - s.index[-21]).days < 45:  # a daily series: keep the last 90 sessions for short windows
+            out[k]["d"] = daily_tail(s, 90)
     return out
 
 
@@ -145,6 +167,41 @@ def main(argv=None):
                           "layer": LAYER[b["layer"]], "sub": SUB[b["sublayer"]], "reg": REGION[b["region"]],
                           "last": _r(s.iloc[-1], 4), "last_date": s.index[-1].strftime("%Y-%m-%d"), "first_date": s.index[0].strftime("%Y-%m-%d"),
                           "ch": window_changes(s, qs, ys), "ma200": vs_ma200(s), "weekly": weekly(s), "daily": daily_tail(s, 60)})
+    from live import extra
+    cut = {c["sym"]: px[c["sym"]][px[c["sym"]].index.date < today] for c in companies}
+    ai, basket_w, worst, peak = {}, pd.Series(dtype=float), [], None
+    if len(cut) >= 20:
+        basket_w = extra.basket_weekly(cut)
+        peak, _level = extra.basket_peak(cut)
+        worst = extra.worst_weeks(basket_w)
+        for c in companies:
+            c["pk"] = extra.change_since(cut[c["sym"]], peak)
+        pks = [c["pk"] for c in companies if c["pk"] is not None]
+        ai = {"peak": peak.isoformat(), "since_peak": _r(sum(pks) / len(pks)) if pks else None, "worst": [[d.strftime("%Y-%m-%d"), _r(basket_w[d])] for d in worst],
+              "worst_avg": _r(sum(basket_w[d] for d in worst) / len(worst)) if worst else None,
+              "vol": extra.annual_vol(basket_w), "weeks": len(basket_w), "n": len(cut)}
+    assets, evc = [], {}
+    try:
+        xp = extra.fetch_extra([u["sym"] for u in extra.UNIVERSE])
+    except Exception as e:
+        xp, errors = {}, errors + [f"extra prices: {type(e).__name__}"]
+    for u in extra.UNIVERSE:
+        df = xp.get(u["sym"])
+        if df is None or peak is None or len(df[df.index.date < today]) < 30:
+            errors.append(f"no prices: {u['id']}")
+            continue
+        try:
+            assets.append(extra.asset_record(u, df, basket_w, worst, peak, today, qs, ys))
+        except Exception as e:
+            errors.append(f"asset {u['id']}: {type(e).__name__}")
+    if "EVC" in xp:
+        evc = extra.evc_detail(xp["EVC"], today)
+        evc["profile"] = extra.yahoo_profile("EVC", errors)
+        ua = os.environ.get("SEC_USER_AGENT")
+        if ua:
+            evc["sec"] = extra.sec_block(extra.EVC_CIK, ua, today, errors, getter=extra.sec_get)
+        else:
+            errors.append("SEC_USER_AGENT missing")
     gauges = {}
     if "^SOX" in px and "^GSPC" in px:
         rel = (px["^SOX"] / px["^GSPC"]).dropna()
@@ -159,13 +216,33 @@ def main(argv=None):
             fred[k] = fetch_fred(sid, units, key)
         except Exception as e:
             errors.append(f"fred {sid}: {type(e).__name__}")
+    fred_ids = {k: sid for k, (sid, _) in FRED_SERIES.items()}
+    if key:
+        for k, (ids, units) in FRED_MORE.items():
+            sid, s = extra.first_series(ids, lambda i, u=units: fetch_fred(i, u, key))
+            if s is None:
+                errors.append(f"fred {k}: no data")
+            else:
+                fred[k], fred_ids[k] = s, sid
+        for k, (text, must, freq, units) in FRED_FIND.items():
+            try:
+                sid = fred_find(text, must, freq, key)
+                if sid:
+                    fred[k], fred_ids[k] = fetch_fred(sid, units, key), sid
+                else:
+                    errors.append(f"fred {k}: not found")
+            except Exception as e:
+                errors.append(f"fred {k}: {type(e).__name__}")
     for k in ("vix", "nfci", "hy"):
         if k in fred:
             s = fred[k].dropna()
             gauges[k] = {"last": _r(s.iloc[-1], 3), "date": s.index[-1].strftime("%Y-%m-%d"), "daily": daily_tail(s, 260)}
-    doc = {"asof_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "rule": "sessions dated before the run day (UTC); local currency; total return not included",
+    macro = macro_block(fred)
+    for k in macro:
+        macro[k]["id"] = fred_ids.get(k)
+    doc = {"asof_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "rule": "sessions dated before the run day (UTC); local currency; closes adjusted for splits and dividends",
            "quarter_start": qs.isoformat(), "year_start": ys.isoformat(), "companies": companies, "gauges": gauges,
-           "macro": macro_block(fred), "errors": errors}
+           "macro": macro, "ai": ai, "assets": assets, "evc": evc, "errors": errors}
     text = json.dumps(doc, separators=(",", ":"))
     for secret in ("FRED_API_KEY", "GEMINI_API_KEY", "SEC_USER_AGENT"):
         v = os.environ.get(secret)
@@ -173,7 +250,9 @@ def main(argv=None):
             raise SystemExit(f"refusing to write: output contains {secret}")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(text)
-    print(f"wrote {out_path}: {len(companies)} companies, {len(doc['macro'])} macro series, {len(errors)} errors")
+    print(f"wrote {out_path}: {len(companies)} companies, {len(assets)} other assets, {len(doc['macro'])} macro series, {len(errors)} errors")
+    for e in errors:
+        print("  note:", e)
     return 0
 
 

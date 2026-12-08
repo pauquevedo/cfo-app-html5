@@ -52,3 +52,28 @@ def test_low_quality_publishers_rank_below_known_ones():
     by = {i["source"]: i for i in items}
     assert by["Reuters"]["tier"] == 1 and by["Coinpaper"]["tier"] == 3
     assert by["Reuters"]["rel"] > by["Coinpaper"]["rel"]
+
+
+def test_google_news_window_can_be_set():
+    from live.news import gnews
+    assert "when%3A30d" in gnews("Entravision", days=30)
+    assert "when%3A14d" in gnews("Nvidia")
+
+
+def test_company_feed_keeps_only_items_that_name_the_company():
+    from live.news import collect_company
+    def fetcher(name, url):
+        return [entry("Entravision Reports Third Quarter 2026 Results - Business Wire", 30, "https://b/1"),
+                entry("Nvidia falls again as AI doubts grow - Reuters", 2, "https://r/1"),
+                entry("Smadex adds CTV measurement partner - AdExchanger", 50, "https://a/1"),
+                entry("Entravision Communications (NYSE:EVC) Shares Gap Up - MarketBeat", 5, "https://m/1"),
+                entry("Double-Digit Media Growth For Entravision In Q3 - Radio & Television Business Report", 60, "https://t/1"),
+                entry("Entravision launches Reyna platform - scanx.trade", 70, "https://s/1")]
+    items, status = collect_company(NOW, [("Google News · Entravision", "x", 1.0)], fetcher)
+    assert [i["source"] for i in items] == ["MarketBeat", "Business Wire", "AdExchanger", "Radio & Television Business Report", "scanx.trade"]
+    assert status[0]["kept"] == 5
+    assert {i["source"]: i["tier"] for i in items}["Radio & Television Business Report"] == 1
+    assert {i["source"]: i["tier"] for i in items}["scanx.trade"] == 3
+    by = {i["source"]: i for i in items}
+    assert by["MarketBeat"]["tier"] == 3 and by["Business Wire"]["tier"] == 1
+    assert by["Business Wire"]["kind"] == "Results"

@@ -37,3 +37,47 @@ def test_ma200_needs_200_sessions():
 def test_cut_today_drops_the_run_day():
     df = pd.DataFrame({"c": [1, 2]}, index=pd.to_datetime(["2026-12-07", "2026-12-08"]))
     assert list(cut_today(df, dt.date(2026, 12, 8))["c"]) == [1]
+
+
+def test_macro_block_keeps_history_from_nov_2022_and_a_daily_tail_for_daily_series():
+    from live.snapshot import macro_block
+    daily = pd.Series(range(1100), index=pd.bdate_range(end="2026-12-07", periods=1100), dtype=float)
+    monthly = pd.Series(range(60), index=pd.date_range(end="2026-11-01", periods=60, freq="MS"), dtype=float)
+    out = macro_block({"y10": daily, "cpi": monthly})
+    assert out["y10"]["monthly"][0][0] == "2022-11"
+    assert len(out["y10"]["d"]) == 90 and out["y10"]["d"][-1] == ["2026-12-07", 1099.0]
+    assert "d" not in out["cpi"] and out["cpi"]["monthly"][0][0] == "2022-11"
+
+
+def test_main_adds_the_basket_peak_the_extra_assets_and_the_company_block(tmp_path, monkeypatch):
+    import json
+    import math
+    import yaml
+    from live import extra, snapshot
+    idx = pd.bdate_range("2022-10-03", "2026-12-08")
+    def series(k):
+        return pd.Series([100 + 20 * math.sin(i / 40 + k) + i * 0.01 for i in range(len(idx))], index=idx)
+    def frame(k):
+        c = series(k)
+        return pd.DataFrame({"Close": c, "Adj Close": c, "Dividends": 0.0, "Volume": 1000.0})
+    baskets = yaml.safe_load(open(snapshot.ROOT / "phase0/baskets.yaml"))
+    monkeypatch.setattr(snapshot, "fetch_prices", lambda syms: {s: series(n % 7) for n, s in enumerate(syms)})
+    monkeypatch.setattr(extra, "fetch_extra", lambda syms: {s: frame(n % 5) for n, s in enumerate(syms) if s != "TLT"})
+    monkeypatch.setattr(extra, "yahoo_profile", lambda sym, errors: {"info": {"marketCap": 9.0e8}})
+    def no_sec(url, ua):
+        raise TimeoutError()
+    monkeypatch.setattr(extra, "sec_get", no_sec)
+    monkeypatch.setenv("SEC_USER_AGENT", "Example Person person@example.org")
+    monkeypatch.delenv("FRED_API_KEY", raising=False)
+    out = tmp_path / "latest.json"
+    assert snapshot.main(["x", str(out)]) == 0
+    doc = json.loads(out.read_text())
+    assert len(doc["companies"]) == len(baskets) and "pk" in doc["companies"][0]
+    assert doc["ai"]["peak"] <= "2026-12-08" and len(doc["ai"]["worst"]) == 10 and doc["ai"]["since_peak"] is not None
+    assert doc["ai"]["worst_avg"] == round(sum(w[1] for w in doc["ai"]["worst"]) / 10, 2) and doc["ai"]["worst_avg"] < 0
+    ids = {a["id"] for a in doc["assets"]}
+    assert {"EVC", "XEON", "VHYL", "KBE"} <= ids and "TLT" not in ids
+    assert "no prices: TLT" in doc["errors"] and "sec submissions: TimeoutError" in doc["errors"]
+    assert doc["evc"]["hi52"] and doc["evc"]["profile"]["info"]["marketCap"] == 9.0e8
+    assert "adjusted" in doc["rule"]
+    assert "person@example.org" not in out.read_text()

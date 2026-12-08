@@ -22,8 +22,8 @@ import requests
 
 UA = "Mozilla/5.0 (compatible; ai-cycle-monitor/0.1; +https://github.com/pauquevedo)"
 
-def gnews(q):
-    return "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q + " when:14d", "hl": "en-US", "gl": "US", "ceid": "US:en"})
+def gnews(q, days=14):
+    return "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": f"{q} when:{days}d", "hl": "en-US", "gl": "US", "ceid": "US:en"})
 
 FEEDS = [
     ("CNBC Technology", "https://www.cnbc.com/id/19854910/device/rss/rss.html", 1.0),
@@ -70,7 +70,19 @@ REGION = [
 ]
 REGION_BY_SOURCE = {"Yonhap": "Asia ex-CN", "Korea Times": "Asia ex-CN", "ECB": "Europe", "Nikkei Asia": "Asia ex-CN", "SCMP Tech": "China/HK", "Federal Reserve": "US"}
 TIER1 = r"^(reuters|bloomberg|financial times|ft\.com|the wall street journal|wsj|cnbc|nikkei|barron|marketwatch|the information|axios|associated press|ap news|the economist|fortune|business insider|yahoo finance|forbes|the new york times|the washington post|semafor|bbc|cnn|politico|south china morning post|scmp|data center dynamics|datacenterdynamics|the next platform|trendforce|tom's hardware|the register|techcrunch|the verge|ars technica|wired|ee times|utility dive|data center knowledge|s&p global|moody's|fitch|federal reserve|ecb|bis|yonhap|korea times|the korea herald|digitimes|caixin|quartz|investopedia|seeking alpha|morningstar|the motley fool|tipranks|benzinga|investing\.com|electrek|ieee spectrum|sec\.gov)"
-LOW = r"(coinpaper|biggo|carboncredits|startup fortune|equiti|tradingkey|coincentral|blockonomi|ad hoc news|parameter|stocktitan|marketbeat|ainvest|gurufocus|finimize|newsbreak|msn$)"
+LOW = r"(coinpaper|biggo|carboncredits|startup fortune|equiti|tradingkey|coincentral|blockonomi|ad hoc news|parameter|stocktitan|marketbeat|ainvest|gurufocus|finimize|newsbreak|msn$|scanx|tickerreport|defense world|american banking news|simply wall|investing\.com|insidermonkey|stock traders daily|kalkine)"
+# Entravision: a separate, small feed of items that name the company or its ad-tech brands.
+COMPANY_FEEDS = [
+    ("Google News · Entravision", gnews('Entravision OR "Entravision Communications" OR Smadex OR Adwake', days=45), 1.0),
+    ("Google News · EVC", gnews('Entravision "NYSE: EVC" OR "NYSE:EVC"', days=45), 1.0),
+]
+COMPANY = r"(?i)entravision|smadex|adwake"
+COMPANY_TIER1 = r"^(business ?wire|pr newswire|globe ?newswire|radio ink|radio (\+|&|and) television business report|rbr|tv ?news ?check|tv ?technology|inside ?radio|radio world|radio online|broadcasting|next ?tv|media moves|adexchanger|adweek|ad age|digiday|mediapost|variety|deadline|the hollywood reporter|los angeles times|venturebeat|pocket ?gamer|mobile dev memo|zacks|nasdaq|entravision|quartr|sec\.gov)"
+KINDS = [
+    (r"results|earnings|quarter|\bq[1-4]\b|revenue|\beps\b|transcript|guidance|dividend", "Results"),
+    (r"insider|form 4|sells? [\d,.$ a-z]*shares|buys? [\d,.$ a-z]*shares|sold|offloads?|stake|holdings|owner|trust", "Insiders and holders"),
+    (r"price target|upgrade|downgrade|rating|shares gap|stock (rises|falls|jumps|drops|surges|plunges|soars)|short interest|52-week|moving average|trading (up|down)|shares (up|down)", "Stock"),
+]
 CENTRAL_BANK_OK = r"financial stability|interest rate|monetary policy|federal open market|fomc|rate decision|credit|bank"
 
 
@@ -166,6 +178,34 @@ def collect(now, feeds=FEEDS, fetcher=fetch):
     return items, status
 
 
+def collect_company(now, feeds=COMPANY_FEEDS, fetcher=fetch):
+    """Items that name Entravision, Smadex or Adwake, newest first, each tagged by kind and publisher tier."""
+    items, status = [], []
+    for name, url, _ in feeds:
+        try:
+            entries = fetcher(name, url)
+        except Exception as e:
+            status.append({"source": name, "ok": False, "n": 0, "err": type(e).__name__}); continue
+        kept = 0
+        for e in entries:
+            when = published(e)
+            if not when or when > now + dt.timedelta(hours=2) or when < now - dt.timedelta(days=400):
+                continue
+            title, pub = split_gnews_title(clean(e.get("title"), 300), name)
+            link = e.get("link") or ""
+            if not title or not link.startswith("http"):
+                continue
+            if not (re.search(COMPANY, title) or re.search(r"\bEVC\b", title)):
+                continue
+            src = (pub or name).lower()
+            tier = 3 if re.search(LOW, src) else 1 if (re.search(TIER1, src) or re.search(COMPANY_TIER1, src)) else 2
+            kind = next((k for pat, k in KINDS if re.search(pat, title.lower())), "Company")
+            kept += 1
+            items.append({"title": title, "link": link, "source": pub or name, "date": when.strftime("%Y-%m-%dT%H:%MZ"), "kind": kind, "tier": tier})
+        status.append({"source": name, "ok": True, "n": len(entries), "kept": kept})
+    return sorted(items, key=lambda x: x["date"], reverse=True), status
+
+
 def merge(old, new):
     seen, out = {}, []
     for it in sorted(new + old, key=lambda x: x["date"], reverse=True):
@@ -186,11 +226,16 @@ def main(argv=None):
     items = [i for i in merge(old, new) if i["date"] >= (now - dt.timedelta(days=400)).strftime("%Y-%m-%d")]
     out_dir.mkdir(parents=True, exist_ok=True)
     arch_path.write_text(json.dumps(items, separators=(",", ":")))
+    co_path = out_dir / "evc_news_archive.json"
+    co_old = json.loads(co_path.read_text()) if co_path.exists() else []
+    co_new, co_status = collect_company(now)
+    co_items = [i for i in merge(co_old, co_new) if i["date"] >= (now - dt.timedelta(days=400)).strftime("%Y-%m-%d")]
+    co_path.write_text(json.dumps(co_items, separators=(",", ":")))
     doc = {"asof_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "method": "rule-based: AI value-chain keywords, financing terms, source weight; ranked by relevance and recency",
-           "sources": status, "items": items[:600]}
+           "sources": status, "items": items[:600], "evc": {"sources": co_status, "items": co_items[:120]}}
     (out_dir / "news.json").write_text(json.dumps(doc, separators=(",", ":")))
     ok = sum(1 for s in status if s["ok"])
-    print(f"news: {len(new)} new relevant items, {len(items)} in archive, {ok}/{len(status)} feeds ok")
+    print(f"news: {len(new)} new relevant items, {len(items)} in archive, {ok}/{len(status)} feeds ok; company feed: {len(co_new)} new, {len(co_items)} kept")
     return 0
 
 
