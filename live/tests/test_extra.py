@@ -250,7 +250,7 @@ def test_evc_detail_gives_the_52_week_range_volume_and_dividends():
     d = extra.evc_detail(df, dt.date(2026, 12, 8))
     close = df["Close"]
     assert d["hi52"] == close.iloc[-1] and d["from_hi"] == 0.0 and d["hi52_date"] == "2026-12-07"
-    assert d["lo52"] == close.iloc[-252]
+    assert d["lo52"] == close[close.index > pd.Timestamp("2025-12-07")].iloc[0] and d["lo52_date"] == "2025-12-08"      # one calendar year back
     assert d["vol20"] == 1000 and d["prev"] == close.iloc[-2]
     assert d["divs"][-1][1] == 1.0 and len(d["close260"]) == 260
 
@@ -363,3 +363,61 @@ def test_weeks_table_lines_the_asset_up_with_the_basket_week_by_week():
     idx = pd.date_range("2026-01-02", periods=3, freq="W-FRI")
     basket, asset = pd.Series([-9.0, -5.0, 2.0], index=idx), pd.Series([-3.0, 40.0], index=idx[:2])
     assert extra.weeks_table(asset, basket, [idx[0], idx[1], idx[2]]) == [["2026-01-02", -9.0, -3.0], ["2026-01-09", -5.0, 40.0], ["2026-01-16", 2.0, None]]
+
+
+def _level(values, start="2026-01-01"):
+    return pd.Series(values, index=pd.bdate_range(start, periods=len(values)), dtype=float)
+
+
+def test_sell_off_start_is_the_second_high_when_the_basket_came_back_near_its_peak():
+    lv = _level([90, 100, 95, 82, 80] + [85] * 12 + [96, 98, 97, 90, 75, 72])
+    assert extra.sell_off_start(lv) == lv.index[18].date()      # the 98, two per cent below the 100, not the 100 itself
+
+
+def test_sell_off_start_is_the_peak_when_the_recovery_fell_short():
+    lv = _level([90, 100, 95, 82, 80] + [85] * 12 + [90, 92, 91, 85, 75, 72])
+    assert extra.sell_off_start(lv) == lv.index[1].date()
+
+
+def test_sell_off_start_is_the_peak_when_prices_only_fell_from_it():
+    lv = _level([90, 95, 100, 99, 90, 80, 70])
+    assert extra.sell_off_start(lv) == lv.index[2].date()
+
+
+def test_sell_off_start_ignores_near_high_days_that_belong_to_the_first_peak():
+    lv = _level([100, 99, 98] + [80] * 15 + [97.5, 90, 70])
+    assert extra.sell_off_start(lv) == lv.index[18].date()
+
+
+def test_change_between_uses_the_last_close_on_or_before_each_date():
+    s = pd.Series([100.0, 110.0, 99.0, 121.0], index=pd.to_datetime(["2026-06-22", "2026-07-29", "2026-10-06", "2026-12-07"]))
+    assert extra.change_between(s, dt.date(2026, 6, 22), dt.date(2026, 10, 6)) == -1.0
+    assert extra.change_between(s, dt.date(2026, 6, 23), dt.date(2026, 10, 7)) == -1.0
+    assert extra.change_between(s, dt.date(2026, 1, 1), dt.date(2026, 10, 6)) is None
+
+
+def test_high_low_looks_back_one_calendar_year_not_252_sessions():
+    idx = pd.to_datetime(["2025-12-05", "2025-12-08", "2026-02-17", "2026-06-29", "2026-12-07"])
+    hl = extra.high_low(pd.Series([2.73, 2.90, 2.86, 13.48, 9.22], index=idx))
+    assert hl["lo"] == 2.86 and hl["lo_date"] == "2026-02-17" and hl["hi"] == 13.48      # 5 Dec 2025 is 367 days back
+
+
+def test_sec_block_counts_a_transaction_once_when_its_form_4_was_amended():
+    sub = {"name": "X", "filings": {"recent": {
+        "accessionNumber": ["0001193125-26-000002", "0001193125-26-000001"], "filingDate": ["2026-01-23", "2026-01-20"], "form": ["4/A", "4"],
+        "primaryDocument": ["xslF345X05/a.xml", "xslF345X05/o.xml"], "primaryDocDescription": ["FORM 4/A", "FORM 4"], "items": ["", ""]}}}
+    def getter(url, ua):
+        return FakeResp(js=sub) if "submissions" in url else FakeResp(text=FORM4)
+    out = extra.sec_block(1109116, "Example Person person@example.org", dt.date(2026, 12, 8), [], getter)
+    assert len(out["insider"]) == len(extra.parse_form4(FORM4)) and out["form4_filings"] == 2
+    assert all(r["amended"] and r["filed"] == "2026-01-23" for r in out["insider"])      # the amendment is the one kept
+
+
+def test_asset_record_measures_the_change_since_the_sell_off_began_and_dates_its_high():
+    df = _frame()
+    u = {"id": "X", "sym": "X", "name": "X", "grp": "bond", "ccy": "USD", "paths": False}
+    close = df["Close"][df.index < "2026-12-08"]
+    rec = extra.asset_record(u, df, extra.weekly_returns(df["Close"]), [], *ARGS, start=dt.date(2026, 11, 13))
+    assert rec["so"] == round((close.iloc[-1] / close[:"2026-11-13"].iloc[-1] - 1) * 100, 2)
+    assert rec["hi_date"] == close[close.index > close.index[-1] - pd.Timedelta(days=365)].idxmax().strftime("%Y-%m-%d")
+    assert extra.asset_record(u, df, extra.weekly_returns(df["Close"]), [], *ARGS)["so"] is None

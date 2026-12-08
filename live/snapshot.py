@@ -127,6 +127,19 @@ def fetch_fred(series_id, units, key, start="2022-01-01"):
     return pd.Series([v for _, v in obs], index=pd.to_datetime([d for d, _ in obs]), dtype=float)
 
 
+def level_dates(macro: dict, fetch, pairs=(("cpi", "CPIAUCSL"),)) -> None:
+    """Flag a 12-month rate that lags its own index. That happens when the month a year earlier was never published."""
+    for k, sid in pairs:
+        if k not in macro:
+            continue
+        try:
+            s = fetch(sid, "lin").dropna()
+        except Exception:
+            continue
+        if len(s) and s.index[-1].strftime("%Y-%m-%d") > macro[k]["date"]:
+            macro[k]["level_date"] = s.index[-1].strftime("%Y-%m-%d")
+
+
 def macro_block(fred: dict) -> dict:
     out = {}
     for k, s in fred.items():
@@ -170,18 +183,33 @@ def main(argv=None):
                           "ch": window_changes(s, qs, ys), "ma200": vs_ma200(s), "weekly": weekly(s), "daily": daily_tail(s, 60)})
     from live import extra
     cut = {c["sym"]: px[c["sym"]][px[c["sym"]].index.date < today] for c in companies}
-    ai, basket_w, worst, peak = {}, pd.Series(dtype=float), [], None
+    ai, basket_w, worst, peak, start = {}, pd.Series(dtype=float), [], None, None
     if len(cut) >= 20:
         basket_w = extra.basket_weekly(cut)
-        peak, _level = extra.basket_peak(cut)
+        peak, level = extra.basket_peak(cut)
+        start = extra.sell_off_start(level)
         worst = extra.worst_weeks(basket_w)
         for c in companies:
             c["pk"] = extra.change_since(cut[c["sym"]], peak)
+            c["so"] = extra.change_since(cut[c["sym"]], start)
         pks = [c["pk"] for c in companies if c["pk"] is not None]
+        sos = [c["so"] for c in companies if c["so"] is not None]
+
+        def mean_between(a, b):
+            v = [extra.change_between(cut[c["sym"]], a, b) for c in companies]
+            v = [x for x in v if x is not None]
+            return _r(sum(v) / len(v)) if v else None
+        dip, between = None, level[(level.index.date > peak) & (level.index.date < start)]
+        if len(between):
+            low = between.idxmin().date()
+            dip = {"date": low.isoformat(), "chg": mean_between(peak, low)}
         ai = {"peak": peak.isoformat(), "since_peak": _r(sum(pks) / len(pks)) if pks else None, "worst": [[d.strftime("%Y-%m-%d"), _r(basket_w[d])] for d in worst],
               "worst_avg": _r(sum(basket_w[d] for d in worst) / len(worst)) if worst else None,
               "worst_med": (extra.worst_stats(basket_w, worst) or {}).get("med"),
-              "vol": extra.annual_vol(basket_w), "weeks": len(basket_w), "n": len(cut)}
+              "vol": extra.annual_vol(basket_w), "weeks": len(basket_w), "n": len(cut),
+              # the fall being measured: where it began, and how the basket got there from its high
+              "start": start.isoformat(), "since_start": _r(sum(sos) / len(sos)) if sos else None,
+              "gap": mean_between(peak, start) if start > peak else 0.0, "dip": dip}
     assets, evc = [], {}
     try:
         xp = extra.fetch_extra([u["sym"] for u in extra.UNIVERSE])
@@ -193,7 +221,7 @@ def main(argv=None):
             errors.append(f"no prices: {u['id']}")
             continue
         try:
-            assets.append(extra.asset_record(u, df, basket_w, worst, peak, today, qs, ys))
+            assets.append(extra.asset_record(u, df, basket_w, worst, peak, today, qs, ys, start=start))
         except Exception as e:
             errors.append(f"asset {u['id']}: {type(e).__name__}")
     if "EVC" in xp:
@@ -244,6 +272,8 @@ def main(argv=None):
             s = fred[k].dropna()
             gauges[k] = {"last": _r(s.iloc[-1], 3), "date": s.index[-1].strftime("%Y-%m-%d"), "daily": daily_tail(s, 260)}
     macro = macro_block(fred)
+    if key:
+        level_dates(macro, lambda sid, units: fetch_fred(sid, units, key))
     for k in macro:
         macro[k]["id"] = fred_ids.get(k)
     doc = {"asof_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "rule": "sessions dated before the run day (UTC); local currency; closes adjusted for splits and dividends",

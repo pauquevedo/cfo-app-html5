@@ -78,6 +78,9 @@ def test_main_adds_the_basket_peak_the_extra_assets_and_the_company_block(tmp_pa
     falls = sorted(w[1] for w in doc["ai"]["worst"])
     assert doc["ai"]["worst_med"] == round((falls[4] + falls[5]) / 2, 2)
     assert len(doc["evc"]["worst_weeks"]) == 10 and doc["evc"]["worst_weeks"][0][:2] == doc["ai"]["worst"][0]
+    assert doc["ai"]["peak"] <= doc["ai"]["start"] <= "2026-12-08" and doc["ai"]["since_start"] is not None and "gap" in doc["ai"] and "dip" in doc["ai"]
+    assert doc["ai"]["since_start"] == round(sum(c["so"] for c in doc["companies"]) / len(doc["companies"]), 2)
+    assert all("so" in a and "hi_date" in a for a in doc["assets"])
     ids = {a["id"] for a in doc["assets"]}
     assert {"EVC", "XEON", "VHYL", "KBE"} <= ids and "TLT" not in ids
     assert "no prices: TLT" in doc["errors"] and "sec submissions: TimeoutError" in doc["errors"]
@@ -86,3 +89,26 @@ def test_main_adds_the_basket_peak_the_extra_assets_and_the_company_block(tmp_pa
     assert doc["evc"]["mcap"] == {"shares": 90_000_000, "value": round(90_000_000 * evc_last)}
     assert "adjusted" in doc["rule"]
     assert "person@example.org" not in out.read_text()
+
+
+def test_level_dates_flags_a_twelve_month_rate_that_lags_its_own_index():
+    import pandas as pd
+    from live import snapshot
+    macro = {"cpi": {"last": 3.7, "date": "2026-09-01"}, "hicp": {"last": 4.0, "date": "2026-10-01"}}
+    def fetch(sid, units):
+        assert (sid, units) == ("CPIAUCSL", "lin")
+        return pd.Series([330.0, 331.3], index=pd.to_datetime(["2026-09-01", "2026-10-01"]))
+    snapshot.level_dates(macro, fetch)
+    assert macro["cpi"]["level_date"] == "2026-10-01" and "level_date" not in macro["hicp"]
+
+
+def test_level_dates_adds_nothing_when_the_rate_is_current_or_the_source_fails():
+    import pandas as pd
+    from live import snapshot
+    macro = {"cpi": {"last": 3.7, "date": "2026-10-01"}}
+    snapshot.level_dates(macro, lambda sid, units: pd.Series([331.3], index=pd.to_datetime(["2026-10-01"])))
+    assert "level_date" not in macro["cpi"]
+    def broken(sid, units):
+        raise TimeoutError()
+    snapshot.level_dates(macro, broken)
+    assert "level_date" not in macro["cpi"]

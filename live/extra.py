@@ -131,8 +131,10 @@ def avg_in_weeks(asset: pd.Series, dates) -> float | None:
     return _r(sum(vals) / len(vals)) if vals else None
 
 
-def high_low(s: pd.Series, sessions: int = 252) -> dict:
-    t = s.dropna().iloc[-sessions:]
+def high_low(s: pd.Series, days: int = 365) -> dict:
+    """High and low close of the last 52 weeks, counted in calendar days back from the last close."""
+    s = s.dropna()
+    t = s[s.index > s.index[-1] - pd.Timedelta(days=days)]
     hi, lo = t.idxmax(), t.idxmin()
     return {"hi": _r(t[hi], 4), "hi_date": hi.strftime("%Y-%m-%d"), "lo": _r(t[lo], 4), "lo_date": lo.strftime("%Y-%m-%d"),
             "from_hi": _r((t.iloc[-1] / t[hi] - 1) * 100)}
@@ -144,6 +146,33 @@ def change_since(s: pd.Series, day: dt.date):
     if pos < 0 or not len(s):
         return None
     return _r((s.iloc[-1] / s.iloc[pos] - 1) * 100)
+
+
+def change_between(s: pd.Series, a: dt.date, b: dt.date):
+    """Change in per cent from the last close on or before `a` to the last close on or before `b`."""
+    s = s.dropna()
+    i, j = s.index.searchsorted(pd.Timestamp(a), side="right") - 1, s.index.searchsorted(pd.Timestamp(b), side="right") - 1
+    if i < 0 or j < 0 or not len(s):
+        return None
+    return _r((s.iloc[j] / s.iloc[i] - 1) * 100)
+
+
+def sell_off_start(level: pd.Series, tol: float = 0.03, gap: int = 10) -> dt.date:
+    """The day the current fall began: the highest close of the last spell in which the index stood within `tol` of its high.
+
+    With one peak this is the peak. If the index fell, came back to near the high and fell again, it is the later high:
+    measuring everything from the first peak would mix two different falls.
+    """
+    level = level.dropna()
+    top = float(level.max())
+    near = [i for i in range(int(level.values.argmax()), len(level)) if level.iloc[i] >= (1 - tol) * top]
+    spell = [near[-1]]
+    for i in reversed(near[:-1]):
+        if spell[-1] - i > gap:
+            break
+        spell.append(i)
+    best = max(spell, key=lambda i: (level.iloc[i], -i))
+    return level.index[best].date()
 
 
 def trailing_yield(divs: pd.Series, last_close: float, today: dt.date) -> float:
@@ -302,16 +331,22 @@ def sec_block(cik: int, ua: str, today: dt.date, errors: list, getter=sec_get) -
     rows = filing_rows(sub, cik, limit=400)
     since = (today - dt.timedelta(days=400)).isoformat()
     form4 = [x for x in rows if x["form"] in ("4", "4/A") and x["date"] >= since]
-    insider, failed = [], 0
-    for f in form4[:80]:
+    insider, failed, seen = [], 0, set()
+    for f in form4[:80]:  # newest first, so an amendment is read before the filing it corrects
         try:
             xml = getter(f"https://www.sec.gov/Archives/edgar/data/{cik}/{f['acc'].replace('-', '')}/{raw_doc(f['doc'])}", ua).text
         except Exception:
             failed += 1
             continue
+        mine = set()
         for row in parse_form4(xml):
+            key = (row.get("who"), row.get("date"), row.get("code"), row.get("shares"), row.get("price"), row.get("ad"))
+            mine.add(key)
+            if key in seen:
+                continue  # the same transaction, already taken from a later filing
             row.update({"filed": f["date"], "url": f["url"], "amended": f["form"] == "4/A"})
             insider.append(row)
+        seen |= mine
     if failed:
         errors.append(f"sec form 4: {failed} not read")
     f144 = [x for x in rows if x["form"] == "144" and x["date"] >= since]
@@ -383,7 +418,8 @@ def yahoo_profile(sym: str, errors: list) -> dict:
     return out
 
 
-def asset_record(u: dict, df: pd.DataFrame, basket_w: pd.Series, worst, peak: dt.date, today: dt.date, quarter_start: dt.date, year_start: dt.date) -> dict:
+def asset_record(u: dict, df: pd.DataFrame, basket_w: pd.Series, worst, peak: dt.date, today: dt.date, quarter_start: dt.date, year_start: dt.date,
+                 start: dt.date | None = None) -> dict:
     """One fund or stock next to the AI basket. Changes use adjusted closes, so distributions are included."""
     df = df[df.index.date < today]
     adj, close = df["Adj Close"].dropna(), df["Close"].dropna()
@@ -401,7 +437,9 @@ def asset_record(u: dict, df: pd.DataFrame, basket_w: pd.Series, worst, peak: dt
            "last_date": close.index[-1].strftime("%Y-%m-%d"), "first_date": close.index[0].strftime("%Y-%m-%d"),
            "ch": window_changes(adj, quarter_start, year_start), "ma200": vs_ma200(adj), "yld": trailing_yield(divs, float(close.iloc[-1]), today),
            "vol": annual_vol(w), "c52": s52["corr"], "b52": s52["beta"], "c104": s104["corr"], "b104": s104["beta"],
-           "worst": avg_in_weeks(w, worst), "pk": change_since(adj, peak), "dd": high_low(adj)["from_hi"]}
+           "worst": avg_in_weeks(w, worst), "pk": change_since(adj, peak), "so": change_since(adj, start) if start else None}
+    hl = high_low(adj)
+    rec["dd"], rec["hi_date"] = hl["from_hi"], hl["hi_date"]
     ws = worst_stats(w, worst)
     rec["worst_med"], rec["worst_dn"], rec["worst_n"] = (ws["med"], ws["down"], ws["n"]) if ws else (None, None, 0)
     if est:
