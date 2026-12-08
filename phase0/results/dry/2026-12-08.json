@@ -1,10 +1,10 @@
 {
  "schema": "phase0-1",
  "run_date": "2026-12-08",
- "started_at": "2026-12-08T14:17:09Z",
- "finished_at": "2026-12-08T14:19:50Z",
- "seconds": 160.67,
- "runner": "48079536790",
+ "started_at": "2026-12-08T14:21:11Z",
+ "finished_at": "2026-12-08T14:24:01Z",
+ "seconds": 169.93,
+ "runner": "48080331320",
  "fatal": null,
  "results": [
   {
@@ -17,7 +17,7 @@
    "n_obs": 9332,
    "years": 36.91991786447639,
    "d1": false,
-   "seconds": 0.31132756499999914,
+   "seconds": 0.26824990700001194,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -35,7 +35,7 @@
    "n_obs": 9332,
    "years": 36.91991786447639,
    "d1": false,
-   "seconds": 0.8532481770000047,
+   "seconds": 0.5328656370000147,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -53,7 +53,7 @@
    "n_obs": 16216,
    "years": 64.91991786447639,
    "d1": false,
-   "seconds": 0.09579704800000144,
+   "seconds": 0.1861051669999938,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -71,7 +71,7 @@
    "n_obs": 16216,
    "years": 64.91991786447639,
    "d1": false,
-   "seconds": 0.38249017900000126,
+   "seconds": 0.31442312100000436,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -89,7 +89,7 @@
    "n_obs": 2917,
    "years": 55.885010266940455,
    "d1": null,
-   "seconds": 0.11661260099999993,
+   "seconds": 0.7485003650000124,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -106,7 +106,7 @@
    "n_obs": 2917,
    "years": 55.885010266940455,
    "d1": null,
-   "seconds": 0.236447529000003,
+   "seconds": 0.27499380499997983,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -123,7 +123,7 @@
    "n_obs": 784,
    "years": 2.9897330595482545,
    "d1": false,
-   "seconds": 0.0490082599999937,
+   "seconds": 0.07728778800000669,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -141,7 +141,7 @@
    "n_obs": 784,
    "years": 2.9897330595482545,
    "d1": false,
-   "seconds": 0.22831412800000095,
+   "seconds": 0.24863197999999898,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -159,7 +159,7 @@
    "n_obs": 783,
    "years": 2.9897330595482545,
    "d1": false,
-   "seconds": 0.047306659000000195,
+   "seconds": 0.08063527400000225,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -177,7 +177,7 @@
    "n_obs": 783,
    "years": 2.9897330595482545,
    "d1": false,
-   "seconds": 0.2249968200000012,
+   "seconds": 0.6446575549999807,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -195,7 +195,7 @@
    "n_obs": 10231,
    "years": 40.91991786447639,
    "d1": false,
-   "seconds": 0.10917707400000154,
+   "seconds": 0.17917761100000007,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -213,7 +213,7 @@
    "n_obs": 10231,
    "years": 40.91991786447639,
    "d1": false,
-   "seconds": 0.2200779329999989,
+   "seconds": 0.5521449930000131,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -231,7 +231,7 @@
    "n_obs": 11455,
    "years": 45.889117043121146,
    "d1": false,
-   "seconds": 0.08667515199999798,
+   "seconds": 0.1333322149999958,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -249,7 +249,7 @@
    "n_obs": 11455,
    "years": 45.889117043121146,
    "d1": false,
-   "seconds": 0.2344392279999994,
+   "seconds": 0.31803407000001016,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -267,7 +267,7 @@
    "n_obs": 10528,
    "years": 43.14031485284052,
    "d1": false,
-   "seconds": 0.09137886099999548,
+   "seconds": 0.413904744000007,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -285,7 +285,7 @@
    "n_obs": 10528,
    "years": 43.14031485284052,
    "d1": false,
-   "seconds": 0.2546120610000031,
+   "seconds": 0.4033639330000085,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -303,7 +303,7 @@
    "n_obs": 10314,
    "years": 40.92813141683778,
    "d1": true,
-   "seconds": 0.0947675359999991,
+   "seconds": 0.15591542600000707,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -321,7 +321,7 @@
    "n_obs": 10314,
    "years": 40.92813141683778,
    "d1": true,
-   "seconds": 0.512336131000005,
+   "seconds": 0.44249874599998407,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -339,7 +339,7 @@
    "n_obs": 6667,
    "years": 26.50513347022587,
    "d1": true,
-   "seconds": 1.467860628000004,
+   "seconds": 1.7703946230000156,
    "error": null,
    "meta": {
     "avg_value_60d": 5124686556.703339,
@@ -358,7 +358,7 @@
    "n_obs": 6388,
    "years": 25.401779603011637,
    "d1": true,
-   "seconds": 1.2342675780000008,
+   "seconds": 1.1091584740000258,
    "error": null,
    "meta": {
     "avg_value_60d": 5293371369.092763,
@@ -377,7 +377,7 @@
    "n_obs": 2152,
    "years": 8.56125941136208,
    "d1": true,
-   "seconds": 1.010755275000001,
+   "seconds": 1.029312559999994,
    "error": null,
    "meta": {
     "avg_value_60d": 88261573.75628154,
@@ -396,7 +396,7 @@
    "n_obs": 2573,
    "years": 10.231348391512663,
    "d1": true,
-   "seconds": 0.9885483790000009,
+   "seconds": 0.9963778579999882,
    "error": null,
    "meta": {
     "avg_value_60d": 27934617.426897686,
@@ -415,7 +415,7 @@
    "n_obs": 7012,
    "years": 27.874058863791923,
    "d1": true,
-   "seconds": 1.1167809149999997,
+   "seconds": 1.0821605739999995,
    "error": null,
    "meta": {
     "avg_value_60d": 36415868489.697136,
@@ -434,7 +434,7 @@
    "n_obs": 4361,
    "years": 17.336071184120467,
    "d1": true,
-   "seconds": 1.019539003999995,
+   "seconds": 1.0402864959999931,
    "error": null,
    "meta": {
     "avg_value_60d": 8797091100.542297,
@@ -453,7 +453,7 @@
    "n_obs": 11777,
    "years": 46.724161533196444,
    "d1": true,
-   "seconds": 1.202786611999997,
+   "seconds": 1.130951484999997,
    "error": null,
    "meta": {
     "avg_value_60d": 15788195345.742594,
@@ -472,7 +472,7 @@
    "n_obs": 7335,
    "years": 29.16084873374401,
    "d1": true,
-   "seconds": 1.1249373380000023,
+   "seconds": 1.103115833000004,
    "error": null,
    "meta": {
     "avg_value_60d": 5575960706.711171,
@@ -491,7 +491,7 @@
    "n_obs": 10263,
    "years": 40.73648186173853,
    "d1": true,
-   "seconds": 1.2216101220000013,
+   "seconds": 1.195409828999999,
    "error": null,
    "meta": {
     "avg_value_60d": 12831745707.20169,
@@ -510,7 +510,7 @@
    "n_obs": 5611,
    "years": 22.299794661190965,
    "d1": true,
-   "seconds": 1.053142557000001,
+   "seconds": 1.0391687290000107,
    "error": null,
    "meta": {
     "avg_value_60d": 10474189737.196146,
@@ -529,7 +529,7 @@
    "n_obs": 7437,
    "years": 29.56331279945243,
    "d1": true,
-   "seconds": 1.202961823999999,
+   "seconds": 1.0339797850000139,
    "error": null,
    "meta": {
     "avg_value_60d": 11036916707.87481,
@@ -548,7 +548,7 @@
    "n_obs": 3659,
    "years": 14.55441478439425,
    "d1": true,
-   "seconds": 0.9970191909999997,
+   "seconds": 1.043411318000011,
    "error": null,
    "meta": {
     "avg_value_60d": 13794688418.983255,
@@ -567,7 +567,7 @@
    "n_obs": 10264,
    "years": 40.73921971252567,
    "d1": true,
-   "seconds": 1.1788972459999982,
+   "seconds": 1.233789253000026,
    "error": null,
    "meta": {
     "avg_value_60d": 4422034209.835383,
@@ -586,7 +586,7 @@
    "n_obs": 426,
    "years": 1.6947296372347707,
    "d1": true,
-   "seconds": 0.8231502520000049,
+   "seconds": 0.9291922419999992,
    "error": null,
    "meta": {
     "avg_value_60d": 3388552671.5476103,
@@ -605,7 +605,7 @@
    "n_obs": 1554,
    "years": 6.184804928131417,
    "d1": true,
-   "seconds": 0.9340255810000002,
+   "seconds": 0.8909849860000065,
    "error": null,
    "meta": {
     "avg_value_60d": 4267135570.224406,
@@ -624,7 +624,7 @@
    "n_obs": 8522,
    "years": 33.85352498288843,
    "d1": true,
-   "seconds": 1.303085809999999,
+   "seconds": 1.1635239850000119,
    "error": null,
    "meta": {
     "avg_value_60d": 37413386813.1189,
@@ -643,7 +643,7 @@
    "n_obs": 5939,
    "years": 23.603011635865844,
    "d1": true,
-   "seconds": 1.1361801779999965,
+   "seconds": 1.111830408000003,
    "error": null,
    "meta": {
     "avg_value_60d": 2047548963.531062,
@@ -662,7 +662,7 @@
    "n_obs": 9305,
    "years": 36.930869267624914,
    "d1": true,
-   "seconds": 1.0170218640000002,
+   "seconds": 1.0922962939999934,
    "error": null,
    "meta": {
     "avg_value_60d": 0.0,
@@ -681,7 +681,7 @@
    "n_obs": 10376,
    "years": 41.18275154004107,
    "d1": true,
-   "seconds": 1.1357025820000004,
+   "seconds": 1.080333257999996,
    "error": null,
    "meta": {
     "avg_value_60d": 254685919013070.34,
@@ -700,7 +700,7 @@
    "n_obs": 3358,
    "years": 13.349760438056126,
    "d1": true,
-   "seconds": 1.1303129440000035,
+   "seconds": 1.0903359650000084,
    "error": null,
    "meta": {
     "avg_value_60d": 488970482.2767957,
@@ -719,7 +719,7 @@
    "n_obs": 5576,
    "years": 22.16290212183436,
    "d1": true,
-   "seconds": 1.0589335529999957,
+   "seconds": 1.0842252150000036,
    "error": null,
    "meta": {
     "avg_value_60d": 681447293.3828386,
@@ -738,7 +738,7 @@
    "n_obs": 6695,
    "years": 26.926762491444215,
    "d1": true,
-   "seconds": 1.1107950620000082,
+   "seconds": 1.1459123390000059,
    "error": null,
    "meta": {
     "avg_value_60d": 71742267351.82152,
@@ -757,7 +757,7 @@
    "n_obs": 5478,
    "years": 22.70773442847365,
    "d1": true,
-   "seconds": 1.0231031969999975,
+   "seconds": 0.9913204199999939,
    "error": null,
    "meta": {
     "avg_value_60d": 0.0,
@@ -776,7 +776,7 @@
    "n_obs": 6375,
    "years": 25.453798767967147,
    "d1": true,
-   "seconds": 1.0479772559999958,
+   "seconds": 1.3480095319999919,
    "error": null,
    "meta": {
     "avg_value_60d": 0.0,
@@ -795,7 +795,7 @@
    "n_obs": 3476,
    "years": 13.815195071868583,
    "d1": true,
-   "seconds": 1.2284863640000054,
+   "seconds": 1.0298887239999885,
    "error": null,
    "meta": {
     "avg_value_60d": 30903786.727422077,
@@ -814,7 +814,7 @@
    "n_obs": 5579,
    "years": 22.171115674195757,
    "d1": true,
-   "seconds": 1.0408870230000105,
+   "seconds": 1.1358588009999835,
    "error": null,
    "meta": {
     "avg_value_60d": 85004470.75344722,
@@ -833,10 +833,10 @@
    "n_obs": 4947,
    "years": 19.65776865160849,
    "d1": true,
-   "seconds": 1.052799285000006,
+   "seconds": 1.062839026000006,
    "error": null,
    "meta": {
-    "avg_value_60d": 3940462059.033127,
+    "avg_value_60d": 3940462071.0914865,
     "name": "iShares iBoxx $ High Yield Corporate Bond ETF",
     "currency": "USD",
     "ahead": false
@@ -852,7 +852,7 @@
    "n_obs": 5297,
    "years": 21.059548254620122,
    "d1": true,
-   "seconds": 0.9966458399999993,
+   "seconds": 1.1071497480000119,
    "error": null,
    "meta": {
     "avg_value_60d": 124862301.2759145,
@@ -871,7 +871,7 @@
    "n_obs": 5147,
    "years": 20.459958932238195,
    "d1": true,
-   "seconds": 1.1038622680000003,
+   "seconds": 1.0484992559999853,
    "error": null,
    "meta": {
     "avg_value_60d": 1152169314.3218994,
@@ -890,10 +890,10 @@
    "n_obs": 4809,
    "years": 18.93223819301848,
    "d1": true,
-   "seconds": 1.0774447799999933,
+   "seconds": 1.0687525090000065,
    "error": null,
    "meta": {
-    "avg_value_60d": 12939748.016552035,
+    "avg_value_60d": 12940185.4630167,
     "name": "iShares STOXX Europe 600 Banks UCITS ETF (DE) (Dist)",
     "currency": "EUR",
     "ahead": true
@@ -909,7 +909,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.9851610569999991,
+   "seconds": 1.0710338239999828,
    "error": null,
    "meta": {
     "avg_value_60d": null,
@@ -927,7 +927,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.5065412790000039,
+   "seconds": 0.4627443830000004,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -945,7 +945,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.4746581069999962,
+   "seconds": 0.43713417099999674,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -963,7 +963,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.4706399489999882,
+   "seconds": 0.3196661979999931,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -981,7 +981,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.43397208900000805,
+   "seconds": 0.33394649000001664,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -999,7 +999,7 @@
    "n_obs": 5,
    "years": 0.01642710472279261,
    "d1": true,
-   "seconds": 1.3546820720000028,
+   "seconds": 2.2667478439999798,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1017,7 +1017,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 1.3310301240000086,
+   "seconds": 0.8839526339999964,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1036,7 +1036,7 @@
    "n_obs": 1,
    "years": 0.0,
    "d1": null,
-   "seconds": 1.4624652489999903,
+   "seconds": 1.0453741929999865,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1053,7 +1053,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.26432171899999446,
+   "seconds": 0.4074866859999986,
    "error": "HTTPError: 403 Client Error: Forbidden for url: https://data.sec.gov/api/xbrl/companyconcept/CIK0000789019/us-gaap/PaymentsToAcquirePropertyPlantAndEquipment.json",
    "meta": {}
   },
@@ -1067,7 +1067,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.25441012899999293,
+   "seconds": 0.28699665199999913,
    "error": "HTTPError: 403 Client Error: Forbidden for url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001652044/us-gaap/PaymentsToAcquirePropertyPlantAndEquipment.json",
    "meta": {}
   },
@@ -1081,7 +1081,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.2496598970000008,
+   "seconds": 0.37343225899999766,
    "error": "HTTPError: 403 Client Error: Forbidden for url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001018724/us-gaap/PaymentsToAcquirePropertyPlantAndEquipment.json",
    "meta": {}
   },
@@ -1095,7 +1095,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.2589272440000059,
+   "seconds": 0.3273056019999956,
    "error": "HTTPError: 403 Client Error: Forbidden for url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001326801/us-gaap/PaymentsToAcquirePropertyPlantAndEquipment.json",
    "meta": {}
   },
@@ -1109,7 +1109,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.258119992999994,
+   "seconds": 0.36683248399998547,
    "error": "HTTPError: 403 Client Error: Forbidden for url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001341439/us-gaap/PaymentsToAcquirePropertyPlantAndEquipment.json",
    "meta": {}
   },
@@ -1123,7 +1123,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.2546599409999999,
+   "seconds": 0.2883328190000043,
    "error": "HTTPError: 403 Client Error: Forbidden for url: https://data.sec.gov/api/xbrl/companyconcept/CIK0000789019/us-gaap/NetCashProvidedByUsedInOperatingActivities.json",
    "meta": {}
   },
@@ -1137,7 +1137,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.2529372210000105,
+   "seconds": 0.2929047050000122,
    "error": "HTTPError: 403 Client Error: Forbidden for url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001652044/us-gaap/NetCashProvidedByUsedInOperatingActivities.json",
    "meta": {}
   },
@@ -1151,7 +1151,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.25537983099999906,
+   "seconds": 0.28733288399999424,
    "error": "HTTPError: 403 Client Error: Forbidden for url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001018724/us-gaap/NetCashProvidedByUsedInOperatingActivities.json",
    "meta": {}
   },
@@ -1165,7 +1165,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.24607596500000284,
+   "seconds": 0.286805529999981,
    "error": "HTTPError: 403 Client Error: Forbidden for url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001326801/us-gaap/NetCashProvidedByUsedInOperatingActivities.json",
    "meta": {}
   },
@@ -1179,7 +1179,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.24790963600000282,
+   "seconds": 0.3161643480000009,
    "error": "HTTPError: 403 Client Error: Forbidden for url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001341439/us-gaap/NetCashProvidedByUsedInOperatingActivities.json",
    "meta": {}
   },
@@ -1193,7 +1193,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.25269129299999804,
+   "seconds": 0.298662070000006,
    "error": "HTTPError: 403 Client Error: Forbidden for url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001287750/us-gaap/NetAssetValuePerShare.json",
    "meta": {}
   },
@@ -1207,7 +1207,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.2533659980000067,
+   "seconds": 0.31967537799999945,
    "error": "HTTPError: 403 Client Error: Forbidden for url: https://data.sec.gov/submissions/CIK0001046179.json",
    "meta": {}
   },
@@ -1221,7 +1221,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.508691314999993,
+   "seconds": 0.6429965669999831,
    "error": "HTTPError: 503 Server Error: Service Temporarily Unavailable for url: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y?format=csvdata",
    "meta": {}
   },
@@ -1235,7 +1235,7 @@
    "n_obs": 10,
    "years": 0.03559206023271732,
    "d1": true,
-   "seconds": 1.0937540289999959,
+   "seconds": 1.255593953999977,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1253,7 +1253,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.5999792660000054,
+   "seconds": 0.8213218799999993,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1272,11 +1272,11 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.2643946209999939,
+   "seconds": 0.5218920940000089,
    "error": null,
    "meta": {
     "http_status": 200,
-    "bytes": 105356,
+    "bytes": 105360,
     "passed": true,
     "detail": null
    }
@@ -1291,7 +1291,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.27517607900000485,
+   "seconds": 0.38425695099999757,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1310,7 +1310,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.3451386149999962,
+   "seconds": 0.15325304600000322,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1329,11 +1329,11 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.30007238299999983,
+   "seconds": 0.23192929499998627,
    "error": "http 403",
    "meta": {
     "http_status": 403,
-    "bytes": 401,
+    "bytes": 399,
     "passed": false,
     "detail": "http 403"
    }
@@ -1348,11 +1348,11 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.12855143900000598,
+   "seconds": 0.43263441499999544,
    "error": "http 403",
    "meta": {
     "http_status": 403,
-    "bytes": 5291,
+    "bytes": 5300,
     "passed": false,
     "detail": "http 403"
    }
@@ -1367,11 +1367,11 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.04194802499999639,
+   "seconds": 0.06642053300001294,
    "error": "http 403",
    "meta": {
     "http_status": 403,
-    "bytes": 5347,
+    "bytes": 5354,
     "passed": false,
     "detail": "http 403"
    }
@@ -1386,7 +1386,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.3439197299999961,
+   "seconds": 0.19637534799997525,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1405,11 +1405,11 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.6592451920000002,
+   "seconds": 0.5723182969999812,
    "error": null,
    "meta": {
     "http_status": 200,
-    "bytes": 155304,
+    "bytes": 156167,
     "passed": true,
     "detail": null
    }
@@ -1424,7 +1424,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.8605795130000047,
+   "seconds": 0.8026541800000189,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1443,7 +1443,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.2542896340000027,
+   "seconds": 0.3288745719999895,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1462,11 +1462,11 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 1.168982671000009,
+   "seconds": 1.2913312420000125,
    "error": null,
    "meta": {
     "http_status": 200,
-    "bytes": 678656,
+    "bytes": 678338,
     "passed": true,
     "detail": null
    }
@@ -1481,7 +1481,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.2636313029999968,
+   "seconds": 0.414995303000012,
    "error": "HTTPError: 403 Client Error: Forbidden for url: https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001045810&type=8-K&dateb=&owner=include&count=10&output=atom",
    "meta": {}
   },
@@ -1495,7 +1495,7 @@
    "n_obs": 20,
    "years": 0.15331964407939766,
    "d1": null,
-   "seconds": 0.06465199000000155,
+   "seconds": 0.0931506519999914,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1513,7 +1513,7 @@
    "n_obs": 15,
    "years": 0.03285420944558522,
    "d1": null,
-   "seconds": 0.2902279460000017,
+   "seconds": 0.5549175840000089,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1524,16 +1524,20 @@
   {
    "id": "feed_theregister_dc",
    "source": "theregister",
-   "identifier": "https://www.theregister.com/data_centre/headlines.atom",
-   "status": "error",
-   "first": null,
-   "last": null,
-   "n_obs": 0,
-   "years": 0.0,
+   "identifier": "https://www.theregister.com/on_prem/headlines.atom",
+   "status": "ok",
+   "first": "2026-08-28",
+   "last": "2026-12-08",
+   "n_obs": 50,
+   "years": 0.2792607802874743,
    "d1": null,
-   "seconds": 0.16692657499999086,
-   "error": "HTTPError: 404 Client Error: Not Found for url: https://www.theregister.com/data_centre/headlines.atom",
-   "meta": {}
+   "seconds": 0.7050058540000066,
+   "error": null,
+   "meta": {
+    "http_status": 200,
+    "items": 50,
+    "first_title": "UK hopes energy storage projects will knock billions off bills"
+   }
   },
   {
    "id": "feed_cnbc_tech",
@@ -1545,12 +1549,12 @@
    "n_obs": 30,
    "years": 0.010951403148528405,
    "d1": null,
-   "seconds": 0.05456587400000501,
+   "seconds": 0.29321361600000273,
    "error": null,
    "meta": {
     "http_status": 200,
     "items": 30,
-    "first_title": "Microsoft president says AI is 'slipping beyond our control,' calls for safety regulation"
+    "first_title": "Amazon signs content creator Kai Cenat to multiyear deal spanning Twitch and Prime Video"
    }
   },
   {
@@ -1563,7 +1567,7 @@
    "n_obs": 5,
    "years": 0.07665982203969883,
    "d1": null,
-   "seconds": 0.33576091999999846,
+   "seconds": 0.41653911199998106,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1581,7 +1585,7 @@
    "n_obs": 20,
    "years": 0.0027378507871321013,
    "d1": null,
-   "seconds": 0.1512281910000013,
+   "seconds": 0.7938133909999863,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1592,16 +1596,21 @@
   {
    "id": "feed_focustaiwan",
    "source": "focustaiwan",
-   "identifier": "https://focustaiwan.tw/rss",
-   "status": "error",
+   "identifier": "https://focustaiwan.tw/business",
+   "status": "ok",
    "first": null,
    "last": null,
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 1.859816705,
-   "error": "HTTPError: 404 Client Error: Not Found for url: https://focustaiwan.tw/rss",
-   "meta": {}
+   "seconds": 1.0088268630000243,
+   "error": null,
+   "meta": {
+    "http_status": 200,
+    "bytes": 69146,
+    "passed": true,
+    "detail": null
+   }
   },
   {
    "id": "feed_yonhap",
@@ -1613,7 +1622,7 @@
    "n_obs": 99,
    "years": 0.0027378507871321013,
    "d1": null,
-   "seconds": 1.7506430750000135,
+   "seconds": 1.5096564170000022,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1631,7 +1640,7 @@
    "n_obs": 26,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.47292991700000186,
+   "seconds": 1.351452395999985,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1642,16 +1651,20 @@
   {
    "id": "feed_trendforce",
    "source": "trendforce",
-   "identifier": "https://www.trendforce.com/feed",
-   "status": "error",
-   "first": null,
-   "last": null,
-   "n_obs": 0,
-   "years": 0.0,
+   "identifier": "https://www.trendforce.com/feed/Semiconductors.html",
+   "status": "ok",
+   "first": "2026-11-11",
+   "last": "2026-12-08",
+   "n_obs": 10,
+   "years": 0.07392197125256673,
    "d1": null,
-   "seconds": 0.7630120849999997,
-   "error": "HTTPError: 404 Client Error: Not Found for url: https://www.trendforce.com/feed",
-   "meta": {}
+   "seconds": 1.974738373000008,
+   "error": null,
+   "meta": {
+    "http_status": 200,
+    "items": 10,
+    "first_title": "AI Will Continue to Reshape the Global Tech Landscape in 2027, Says TrendForce"
+   }
   },
   {
    "id": "feed_sia",
@@ -1663,7 +1676,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 0.9151237840000022,
+   "seconds": 0.7939500729999907,
    "error": null,
    "meta": {
     "http_status": 200,
@@ -1681,7 +1694,7 @@
    "n_obs": 0,
    "years": 0.0,
    "d1": null,
-   "seconds": 13.628900989999991,
+   "seconds": 11.608613649999995,
    "error": "HTTPError: 429 Client Error: Too Many Requests for url: https://api.gdeltproject.org/api/v2/doc/doc?query=%22data+center%22+OR+semiconductor+OR+%22artificial+intelligence%22+%28domainis%3Acnbc.com+OR+domainis%3Atheregister.com+OR+domainis%3Adatacenterdynamics.com+OR+domainis%3Afocustaiwan.tw+OR+doma",
    "meta": {}
   },
@@ -1723,7 +1736,7 @@
    "n_obs": 1226,
    "years": 4.8815879534565365,
    "d1": true,
-   "seconds": 0.885301558000009,
+   "seconds": 0.9814203210000016,
    "error": null,
    "meta": {
     "avg_value_60d": 1013805561.6243235,
@@ -1743,7 +1756,7 @@
    "n_obs": 2557,
    "years": 10.171115674195756,
    "d1": true,
-   "seconds": 0.9059329899999966,
+   "seconds": 0.9574379199999896,
    "error": null,
    "meta": {
     "avg_value_60d": 874487856.5725454,
@@ -1763,7 +1776,7 @@
    "n_obs": 677,
    "years": 2.6967830253251197,
    "d1": true,
-   "seconds": 0.9146105350000084,
+   "seconds": 0.9208627010000043,
    "error": null,
    "meta": {
     "avg_value_60d": 2848775479.093933,
@@ -1783,7 +1796,7 @@
    "n_obs": 2098,
    "years": 8.347707049965777,
    "d1": true,
-   "seconds": 0.9151162790000029,
+   "seconds": 0.9687258659999998,
    "error": null,
    "meta": {
     "avg_value_60d": 1423640280.1497905,
@@ -1803,7 +1816,7 @@
    "n_obs": 13743,
    "years": 54.5160848733744,
    "d1": true,
-   "seconds": 1.4315651809999963,
+   "seconds": 1.434744386999995,
    "error": null,
    "meta": {
     "avg_value_60d": 1029643934.4710795,
@@ -1823,7 +1836,7 @@
    "n_obs": 7906,
    "years": 31.411362080766597,
    "d1": true,
-   "seconds": 1.2427895739999997,
+   "seconds": 1.1707120400000122,
    "error": null,
    "meta": {
     "avg_value_60d": 808877610.6112989,
@@ -1843,7 +1856,7 @@
    "n_obs": 1624,
    "years": 6.458590006844627,
    "d1": true,
-   "seconds": 0.9414858420000058,
+   "seconds": 0.9650010260000101,
    "error": null,
    "meta": {
     "avg_value_60d": 244910960.36970773,
@@ -1863,10 +1876,10 @@
    "n_obs": 1579,
    "years": 6.190280629705681,
    "d1": true,
-   "seconds": 0.901522982000003,
+   "seconds": 0.9357535830000074,
    "error": null,
    "meta": {
-    "avg_value_60d": 320494175.5970056,
+    "avg_value_60d": 320508458.5144141,
     "name": "Siemens Energy AG",
     "currency": "EUR",
     "name_ok": true,
@@ -1883,10 +1896,10 @@
    "n_obs": 6921,
    "years": 26.92950034223135,
    "d1": true,
-   "seconds": 1.2087039249999947,
+   "seconds": 1.1795729000000108,
    "error": null,
    "meta": {
-    "avg_value_60d": 301477674.72680485,
+    "avg_value_60d": 301480863.9064016,
     "name": "Schneider Electric S.E.",
     "currency": "EUR",
     "name_ok": true,
@@ -1903,10 +1916,10 @@
    "n_obs": 6973,
    "years": 27.45516769336071,
    "d1": true,
-   "seconds": 1.2415523860000093,
+   "seconds": 1.1408366850000107,
    "error": null,
    "meta": {
-    "avg_value_60d": 211703581.90672493,
+    "avg_value_60d": 211705704.15647534,
     "name": "ABB Ltd",
     "currency": "CHF",
     "name_ok": true,
@@ -1923,10 +1936,10 @@
    "n_obs": 5287,
    "years": 20.670773442847366,
    "d1": true,
-   "seconds": 1.0320625709999973,
+   "seconds": 1.1207614690000014,
    "error": null,
    "meta": {
-    "avg_value_60d": 87339856.17485237,
+    "avg_value_60d": 87341565.26324755,
     "name": "Legrand SA",
     "currency": "EUR",
     "name_ok": true,
@@ -1943,10 +1956,10 @@
    "n_obs": 4979,
    "years": 19.600273785078713,
    "d1": true,
-   "seconds": 1.1883140110000028,
+   "seconds": 1.2442364309999903,
    "error": null,
    "meta": {
-    "avg_value_60d": 136195291.55700225,
+    "avg_value_60d": 136197316.23772952,
     "name": "Prysmian S.p.A.",
     "currency": "EUR",
     "name_ok": true,
@@ -1963,7 +1976,7 @@
    "n_obs": 6695,
    "years": 26.926762491444215,
    "d1": true,
-   "seconds": 1.0915378970000091,
+   "seconds": 1.1531584429999953,
    "error": null,
    "meta": {
     "avg_value_60d": 20489188950.75,
@@ -1983,7 +1996,7 @@
    "n_obs": 2345,
    "years": 9.579739904175222,
    "d1": true,
-   "seconds": 0.9639525500000019,
+   "seconds": 1.0160882519999745,
    "error": null,
    "meta": {
     "avg_value_60d": 90008958521.69115,
@@ -2003,10 +2016,10 @@
    "n_obs": 6731,
    "years": 26.926762491444215,
    "d1": true,
-   "seconds": 1.1051386630000053,
+   "seconds": 1.0834667839999952,
    "error": null,
    "meta": {
-    "avg_value_60d": 100039498653.33333,
+    "avg_value_60d": 100107053456.66667,
     "name": "LS ELECTRIC Co., Ltd.",
     "currency": "KRW",
     "name_ok": true,
@@ -2023,7 +2036,7 @@
    "n_obs": 6515,
    "years": 26.099931553730322,
    "d1": true,
-   "seconds": 1.0282540679999954,
+   "seconds": 1.1038885050000147,
    "error": null,
    "meta": {
     "avg_value_60d": 161735825929.16666,
@@ -2043,7 +2056,7 @@
    "n_obs": 6717,
    "years": 26.926762491444215,
    "d1": true,
-   "seconds": 1.1830358390000129,
+   "seconds": 1.1228759939999975,
    "error": null,
    "meta": {
     "avg_value_60d": 64750676125.85205,
@@ -2063,7 +2076,7 @@
    "n_obs": 11777,
    "years": 46.724161533196444,
    "d1": true,
-   "seconds": 1.177229911000012,
+   "seconds": 1.244209144999985,
    "error": null,
    "meta": {
     "avg_value_60d": 3063019706.502533,
@@ -2083,10 +2096,10 @@
    "n_obs": 10731,
    "years": 42.5927446954141,
    "d1": true,
-   "seconds": 1.1652765430000045,
+   "seconds": 1.4328539389999833,
    "error": null,
    "meta": {
-    "avg_value_60d": 2885985980.5488334,
+    "avg_value_60d": 2885985986.314621,
     "name": "Lam Research Corporation",
     "currency": "USD",
     "name_ok": true,
@@ -2103,7 +2116,7 @@
    "n_obs": 11634,
    "years": 46.16290212183436,
    "d1": true,
-   "seconds": 1.281067931999985,
+   "seconds": 1.2515857130000256,
    "error": null,
    "meta": {
     "avg_value_60d": 1946691144.2198055,
@@ -2123,7 +2136,7 @@
    "n_obs": 11777,
    "years": 46.724161533196444,
    "d1": true,
-   "seconds": 1.276851788000016,
+   "seconds": 1.2949606599999584,
    "error": null,
    "meta": {
     "avg_value_60d": 10038241495.214855,
@@ -2143,7 +2156,7 @@
    "n_obs": 7012,
    "years": 27.874058863791923,
    "d1": true,
-   "seconds": 1.1167809149999997,
+   "seconds": 1.0821605739999995,
    "error": null,
    "meta": {
     "avg_value_60d": 36415868489.697136,
@@ -2163,7 +2176,7 @@
    "n_obs": 11777,
    "years": 46.724161533196444,
    "d1": true,
-   "seconds": 1.202786611999997,
+   "seconds": 1.130951484999997,
    "error": null,
    "meta": {
     "avg_value_60d": 15788195345.742594,
@@ -2183,7 +2196,7 @@
    "n_obs": 4361,
    "years": 17.336071184120467,
    "d1": true,
-   "seconds": 1.019539003999995,
+   "seconds": 1.0402864959999931,
    "error": null,
    "meta": {
     "avg_value_60d": 8797091100.542297,
@@ -2203,7 +2216,7 @@
    "n_obs": 6648,
    "years": 26.43668720054757,
    "d1": true,
-   "seconds": 1.2089963939999961,
+   "seconds": 1.1008428349999804,
    "error": null,
    "meta": {
     "avg_value_60d": 5134092533.916041,
@@ -2223,7 +2236,7 @@
    "n_obs": 10712,
    "years": 42.5160848733744,
    "d1": true,
-   "seconds": 1.1516640449999898,
+   "seconds": 1.2308115719999932,
    "error": null,
    "meta": {
     "avg_value_60d": 26012325682.324726,
@@ -2243,10 +2256,10 @@
    "n_obs": 7306,
    "years": 28.386036960985628,
    "d1": true,
-   "seconds": 1.271466112000013,
+   "seconds": 1.1394058650000147,
    "error": null,
    "meta": {
-    "avg_value_60d": 977357809.972054,
+    "avg_value_60d": 977416978.1429199,
     "name": "ASML Holding N.V.",
     "currency": "EUR",
     "name_ok": true,
@@ -2263,7 +2276,7 @@
    "n_obs": 7986,
    "years": 31.731690622861056,
    "d1": true,
-   "seconds": 1.1146134999999902,
+   "seconds": 1.1226419060000126,
    "error": null,
    "meta": {
     "avg_value_60d": 2590455187.4645996,
@@ -2283,10 +2296,10 @@
    "n_obs": 7184,
    "years": 27.920602327173167,
    "d1": true,
-   "seconds": 1.1086285529999884,
+   "seconds": 1.1647510039999815,
    "error": null,
    "meta": {
-    "avg_value_60d": 135731777.46982422,
+    "avg_value_60d": 135738850.40315756,
     "name": "ASM International NV",
     "currency": "EUR",
     "name_ok": true,
@@ -2303,10 +2316,10 @@
    "n_obs": 7306,
    "years": 28.386036960985628,
    "d1": true,
-   "seconds": 1.0882322840000143,
+   "seconds": 1.5740903689999755,
    "error": null,
    "meta": {
-    "avg_value_60d": 90049510.03824972,
+    "avg_value_60d": 90054018.08834025,
     "name": "BE Semiconductor Industries N.V.",
     "currency": "EUR",
     "name_ok": true,
@@ -2323,10 +2336,10 @@
    "n_obs": 6834,
    "years": 26.7378507871321,
    "d1": true,
-   "seconds": 1.1561523050000062,
+   "seconds": 1.145213386000023,
    "error": null,
    "meta": {
-    "avg_value_60d": 233086991.20445544,
+    "avg_value_60d": 233092398.7824782,
     "name": "Infineon Technologies AG",
     "currency": "EUR",
     "name_ok": true,
@@ -2343,10 +2356,10 @@
    "n_obs": 6486,
    "years": 25.2621492128679,
    "d1": true,
-   "seconds": 1.0936935010000184,
+   "seconds": 1.1507961249999994,
    "error": null,
    "meta": {
-    "avg_value_60d": 101765357.84735495,
+    "avg_value_60d": 101766125.7386261,
     "name": "STMicroelectronics N.V.",
     "currency": "EUR",
     "name_ok": true,
@@ -2363,7 +2376,7 @@
    "n_obs": 8052,
    "years": 31.99726214921287,
    "d1": true,
-   "seconds": 1.299915268999996,
+   "seconds": 1.2121772190000115,
    "error": null,
    "meta": {
     "avg_value_60d": 487723955.78487396,
@@ -2383,7 +2396,7 @@
    "n_obs": 811,
    "years": 3.2306639288158796,
    "d1": true,
-   "seconds": 0.860146904000004,
+   "seconds": 0.8810300819999952,
    "error": null,
    "meta": {
     "avg_value_60d": 1341133740.6462352,
@@ -2403,7 +2416,7 @@
    "n_obs": 4064,
    "years": 16.73100616016427,
    "d1": true,
-   "seconds": 0.9998422649999839,
+   "seconds": 1.0502869779999742,
    "error": null,
    "meta": {
     "avg_value_60d": 5153837796.099544,
@@ -2423,7 +2436,7 @@
    "n_obs": 1791,
    "years": 7.381245722108145,
    "d1": true,
-   "seconds": 0.8951988299999982,
+   "seconds": 1.0239066560000083,
    "error": null,
    "meta": {
     "avg_value_60d": 5454494725.547903,
@@ -2443,7 +2456,7 @@
    "n_obs": 5616,
    "years": 22.72416153319644,
    "d1": true,
-   "seconds": 0.9748107869999956,
+   "seconds": 1.0816136519999873,
    "error": null,
    "meta": {
     "avg_value_60d": 3968481500.369253,
@@ -2463,7 +2476,7 @@
    "n_obs": 2994,
    "years": 12.147843942505133,
    "d1": true,
-   "seconds": 0.8863968249999914,
+   "seconds": 0.9907735239999624,
    "error": null,
    "meta": {
     "avg_value_60d": 3061091115.8452992,
@@ -2483,7 +2496,7 @@
    "n_obs": 1550,
    "years": 6.38466803559206,
    "d1": true,
-   "seconds": 0.8305896349999955,
+   "seconds": 0.9314357899999663,
    "error": null,
    "meta": {
     "avg_value_60d": 10553909020.860725,
@@ -2503,7 +2516,7 @@
    "n_obs": 1047,
    "years": 4.323066392881588,
    "d1": true,
-   "seconds": 0.8689166620000037,
+   "seconds": 0.9162226299999929,
    "error": null,
    "meta": {
     "avg_value_60d": 4658879882.978392,
@@ -2523,7 +2536,7 @@
    "n_obs": 6717,
    "years": 26.926762491444215,
    "d1": true,
-   "seconds": 1.132755899000017,
+   "seconds": 1.1387159129999986,
    "error": null,
    "meta": {
     "avg_value_60d": 178632952525.51758,
@@ -2543,7 +2556,7 @@
    "n_obs": 6717,
    "years": 26.926762491444215,
    "d1": true,
-   "seconds": 1.1133529880000026,
+   "seconds": 1.1124825179999789,
    "error": null,
    "meta": {
     "avg_value_60d": 566455056333.7076,
@@ -2563,7 +2576,7 @@
    "n_obs": 6458,
    "years": 25.932922655715263,
    "d1": true,
-   "seconds": 1.0860567830000036,
+   "seconds": 1.0907388950000154,
    "error": null,
    "meta": {
     "avg_value_60d": 102411117495.76172,
@@ -2583,7 +2596,7 @@
    "n_obs": 4127,
    "years": 16.791238877481177,
    "d1": true,
-   "seconds": 1.018352440000001,
+   "seconds": 0.9800250839999762,
    "error": null,
    "meta": {
     "avg_value_60d": 189274798750.0,
@@ -2603,7 +2616,7 @@
    "n_obs": 6695,
    "years": 26.926762491444215,
    "d1": true,
-   "seconds": 1.1107950620000082,
+   "seconds": 1.1459123390000059,
    "error": null,
    "meta": {
     "avg_value_60d": 71742267351.82152,
@@ -2623,7 +2636,7 @@
    "n_obs": 7335,
    "years": 29.16084873374401,
    "d1": true,
-   "seconds": 1.1249373380000023,
+   "seconds": 1.103115833000004,
    "error": null,
    "meta": {
     "avg_value_60d": 5575960706.711171,
@@ -2643,7 +2656,7 @@
    "n_obs": 6291,
    "years": 25.377138945927445,
    "d1": true,
-   "seconds": 1.093026401000003,
+   "seconds": 1.0578032220000182,
    "error": null,
    "meta": {
     "avg_value_60d": 39594285507.25,
@@ -2663,10 +2676,10 @@
    "n_obs": 6731,
    "years": 26.926762491444215,
    "d1": true,
-   "seconds": 1.1832118549999961,
+   "seconds": 1.1095162089999917,
    "error": null,
    "meta": {
-    "avg_value_60d": 5082224622442.406,
+    "avg_value_60d": 5087426859942.406,
     "name": "SK hynix Inc.",
     "currency": "KRW",
     "name_ok": true,
@@ -2683,10 +2696,10 @@
    "n_obs": 6731,
    "years": 26.926762491444215,
    "d1": true,
-   "seconds": 1.201324913999997,
+   "seconds": 1.0999266169999942,
    "error": null,
    "meta": {
-    "avg_value_60d": 3967245243251.703,
+    "avg_value_60d": 3971301806201.703,
     "name": "Samsung Electronics Co., Ltd.",
     "currency": "KRW",
     "name_ok": true,
@@ -2703,7 +2716,7 @@
    "n_obs": 3145,
    "years": 12.503764544832306,
    "d1": true,
-   "seconds": 0.9908165109999914,
+   "seconds": 1.0032571589999861,
    "error": null,
    "meta": {
     "avg_value_60d": 1343205830.3388977,
@@ -2723,7 +2736,7 @@
    "n_obs": 9268,
    "years": 36.80492813141684,
    "d1": true,
-   "seconds": 1.2073705659999803,
+   "seconds": 1.1552744500000358,
    "error": null,
    "meta": {
     "avg_value_60d": 2124946972.473132,
@@ -2743,7 +2756,7 @@
    "n_obs": 9869,
    "years": 39.181382614647504,
    "d1": true,
-   "seconds": 1.139469460000015,
+   "seconds": 1.138224164999997,
    "error": null,
    "meta": {
     "avg_value_60d": 2097321350.3475952,
@@ -2763,7 +2776,7 @@
    "n_obs": 4955,
    "years": 19.693360711841205,
    "d1": true,
-   "seconds": 0.9993491580000011,
+   "seconds": 0.99907031500004,
    "error": null,
    "meta": {
     "avg_value_60d": 1310819806.6212146,
@@ -2783,7 +2796,7 @@
    "n_obs": 2591,
    "years": 10.30527036276523,
    "d1": true,
-   "seconds": 0.927352586000012,
+   "seconds": 1.0431197010000233,
    "error": null,
    "meta": {
     "avg_value_60d": 3636609911.939036,
@@ -2803,7 +2816,7 @@
    "n_obs": 6619,
    "years": 26.321697467488022,
    "d1": true,
-   "seconds": 1.0723799539999845,
+   "seconds": 1.092454468000028,
    "error": null,
    "meta": {
     "avg_value_60d": 640198470.4066976,
@@ -2823,7 +2836,7 @@
    "n_obs": 5561,
    "years": 22.105407255304584,
    "d1": true,
-   "seconds": 1.0562680550000039,
+   "seconds": 1.0927909000000113,
    "error": null,
    "meta": {
     "avg_value_60d": 423291181.70488995,
@@ -2843,7 +2856,7 @@
    "n_obs": 426,
    "years": 1.6947296372347707,
    "d1": true,
-   "seconds": 0.8231502520000049,
+   "seconds": 0.9291922419999992,
    "error": null,
    "meta": {
     "avg_value_60d": 3388552671.5476103,
@@ -2863,7 +2876,7 @@
    "n_obs": 10264,
    "years": 40.73921971252567,
    "d1": true,
-   "seconds": 1.1788972459999982,
+   "seconds": 1.233789253000026,
    "error": null,
    "meta": {
     "avg_value_60d": 4422034209.835383,
@@ -2883,7 +2896,7 @@
    "n_obs": 10263,
    "years": 40.73648186173853,
    "d1": true,
-   "seconds": 1.2216101220000013,
+   "seconds": 1.195409828999999,
    "error": null,
    "meta": {
     "avg_value_60d": 12831745707.20169,
@@ -2903,7 +2916,7 @@
    "n_obs": 7437,
    "years": 29.56331279945243,
    "d1": true,
-   "seconds": 1.202961823999999,
+   "seconds": 1.0339797850000139,
    "error": null,
    "meta": {
     "avg_value_60d": 11036916707.87481,
@@ -2923,7 +2936,7 @@
    "n_obs": 5611,
    "years": 22.299794661190965,
    "d1": true,
-   "seconds": 1.053142557000001,
+   "seconds": 1.0391687290000107,
    "error": null,
    "meta": {
     "avg_value_60d": 10474189737.196146,
@@ -2943,7 +2956,7 @@
    "n_obs": 3659,
    "years": 14.55441478439425,
    "d1": true,
-   "seconds": 0.9970191909999997,
+   "seconds": 1.043411318000011,
    "error": null,
    "meta": {
     "avg_value_60d": 13794688418.983255,
@@ -2963,10 +2976,10 @@
    "n_obs": 6837,
    "years": 26.92950034223135,
    "d1": true,
-   "seconds": 1.153848097000008,
+   "seconds": 1.1863538299999732,
    "error": null,
    "meta": {
-    "avg_value_60d": 145200434.33125356,
+    "avg_value_60d": 145203986.82874486,
     "name": "Nokia Oyj",
     "currency": "EUR",
     "name_ok": true,
@@ -2983,7 +2996,7 @@
    "n_obs": 8163,
    "years": 32.435318275154,
    "d1": true,
-   "seconds": 1.119346758000006,
+   "seconds": 1.4348850029999767,
    "error": null,
    "meta": {
     "avg_value_60d": 687611455.7072005,
@@ -3003,7 +3016,7 @@
    "n_obs": 534,
    "years": 2.127310061601643,
    "d1": true,
-   "seconds": 0.8008572130000005,
+   "seconds": 0.9246762429999649,
    "error": null,
    "meta": {
     "avg_value_60d": 3821614363.2738366,
@@ -3023,10 +3036,10 @@
    "n_obs": 1319,
    "years": 5.147159479808351,
    "d1": true,
-   "seconds": 0.9090197129999922,
+   "seconds": 0.9012911629999962,
    "error": null,
    "meta": {
-    "avg_value_60d": 3199731.600828632,
+    "avg_value_60d": 3199749.5074955146,
     "name": "OVH Groupe S.A.",
     "currency": "EUR",
     "name_ok": false,
@@ -3043,7 +3056,7 @@
    "n_obs": 3562,
    "years": 14.661190965092402,
    "d1": true,
-   "seconds": 0.9884804040000006,
+   "seconds": 1.010380779000002,
    "error": null,
    "meta": {
     "avg_value_60d": 21163331215.362286,
@@ -3063,7 +3076,7 @@
    "n_obs": 2615,
    "years": 10.765229295003422,
    "d1": true,
-   "seconds": 0.9228801019999935,
+   "seconds": 0.965860570000018,
    "error": null,
    "meta": {
     "avg_value_60d": 16115628931.016388,
@@ -3083,7 +3096,7 @@
    "n_obs": 2058,
    "years": 8.487337440109513,
    "d1": true,
-   "seconds": 0.9391011040000024,
+   "seconds": 0.9258748469999887,
    "error": null,
    "meta": {
     "avg_value_60d": 5253633761.093967,
@@ -3103,7 +3116,7 @@
    "n_obs": 6537,
    "years": 26.49965776865161,
    "d1": true,
-   "seconds": 1.0764501170000074,
+   "seconds": 1.2352156350000314,
    "error": null,
    "meta": {
     "avg_value_60d": 2892378398.976171,
@@ -3123,7 +3136,7 @@
    "n_obs": 6657,
    "years": 26.713210130047912,
    "d1": true,
-   "seconds": 1.103478770999999,
+   "seconds": 1.1376354689999744,
    "error": null,
    "meta": {
     "avg_value_60d": 2693638796.7778373,
@@ -3143,7 +3156,7 @@
    "n_obs": 1502,
    "years": 6.09719370294319,
    "d1": true,
-   "seconds": 0.8365276920000042,
+   "seconds": 0.9003986720000512,
    "error": null,
    "meta": {
     "avg_value_60d": 140229311.24541524,
@@ -3163,7 +3176,7 @@
    "n_obs": 2537,
    "years": 10.094455852156058,
    "d1": true,
-   "seconds": 0.9356201720000001,
+   "seconds": 0.9715657090000036,
    "error": null,
    "meta": {
     "avg_value_60d": 64482841.25357946,
@@ -3183,7 +3196,7 @@
    "n_obs": 967,
    "years": 3.9397672826830936,
    "d1": true,
-   "seconds": 0.8400873610000019,
+   "seconds": 0.9299220080000055,
    "error": null,
    "meta": {
     "avg_value_60d": 191502442.68845686,
@@ -3203,7 +3216,7 @@
    "n_obs": 1654,
    "years": 6.581793292265571,
    "d1": true,
-   "seconds": 1.0102673430000095,
+   "seconds": 0.955758440000011,
    "error": null,
    "meta": {
     "avg_value_60d": 11519469.733393988,
@@ -3223,7 +3236,7 @@
    "n_obs": 1731,
    "years": 7.0335386721423685,
    "d1": true,
-   "seconds": 0.9520002460000114,
+   "seconds": 0.9179287340000428,
    "error": null,
    "meta": {
     "avg_value_60d": 7529238800.231608,
@@ -3243,7 +3256,7 @@
    "n_obs": 3072,
    "years": 12.216290212183436,
    "d1": true,
-   "seconds": 0.9947001880000244,
+   "seconds": 0.9868565110000418,
    "error": null,
    "meta": {
     "avg_value_60d": 1021513376.9636282,
@@ -3263,7 +3276,7 @@
    "n_obs": 5552,
    "years": 22.477754962354553,
    "d1": true,
-   "seconds": 1.0481881590000057,
+   "seconds": 1.1609301539999706,
    "error": null,
    "meta": {
     "avg_value_60d": 9636632279.360504,
@@ -3283,7 +3296,7 @@
    "n_obs": 1405,
    "years": 5.711156741957564,
    "d1": true,
-   "seconds": 0.9033015810000222,
+   "seconds": 1.1625379839999823,
    "error": null,
    "meta": {
     "avg_value_60d": 1134085932.7905014,
@@ -3303,7 +3316,7 @@
    "n_obs": 5368,
    "years": 21.338809034907598,
    "d1": true,
-   "seconds": 0.9878851360000169,
+   "seconds": 2.1162921089999713,
    "error": null,
    "meta": {
     "avg_value_60d": 194783537.3791186,
@@ -3323,7 +3336,7 @@
    "n_obs": 8520,
    "years": 33.921971252566735,
    "d1": true,
-   "seconds": 1.1399114920000102,
+   "seconds": 2.091704524000022,
    "error": null,
    "meta": {
     "avg_value_60d": 9479993968.025,
@@ -3343,7 +3356,7 @@
    "n_obs": 6695,
    "years": 26.926762491444215,
    "d1": true,
-   "seconds": 1.0364809120000018,
+   "seconds": 1.082818857999996,
    "error": null,
    "meta": {
     "avg_value_60d": 3969612429.975,
@@ -3363,7 +3376,7 @@
    "n_obs": 2204,
    "years": 9.067761806981519,
    "d1": true,
-   "seconds": 0.9566669740000009,
+   "seconds": 0.9634514180000338,
    "error": null,
    "meta": {
     "avg_value_60d": 7370288021.666667,
@@ -3383,7 +3396,7 @@
    "n_obs": 5750,
    "years": 23.304585900068446,
    "d1": true,
-   "seconds": 1.1181542539999896,
+   "seconds": 1.11894049,
    "error": null,
    "meta": {
     "avg_value_60d": 5962657484.416667,
@@ -3403,7 +3416,7 @@
    "n_obs": 6717,
    "years": 26.926762491444215,
    "d1": true,
-   "seconds": 1.1435668940000028,
+   "seconds": 1.4493023919999928,
    "error": null,
    "meta": {
     "avg_value_60d": 164047078238.8501,
@@ -3423,7 +3436,7 @@
    "n_obs": 6717,
    "years": 26.926762491444215,
    "d1": true,
-   "seconds": 1.1222795529999985,
+   "seconds": 1.0941444099999558,
    "error": null,
    "meta": {
     "avg_value_60d": 321512674942.11993,
@@ -3443,10 +3456,10 @@
    "n_obs": 5996,
    "years": 24.109514031485283,
    "d1": true,
-   "seconds": 1.2192265859999907,
+   "seconds": 1.0502303659999939,
    "error": null,
    "meta": {
-    "avg_value_60d": 133159421338.33333,
+    "avg_value_60d": 133266568813.33333,
     "name": "NAVER Corporation",
     "currency": "KRW",
     "name_ok": true,
@@ -3463,7 +3476,7 @@
    "n_obs": 1554,
    "years": 6.184804928131417,
    "d1": true,
-   "seconds": 0.9340255810000002,
+   "seconds": 0.8909849860000065,
    "error": null,
    "meta": {
     "avg_value_60d": 4267135570.224406,
@@ -3483,7 +3496,7 @@
    "n_obs": 3630,
    "years": 14.439425051334702,
    "d1": true,
-   "seconds": 1.0067703089999895,
+   "seconds": 1.033290706999992,
    "error": null,
    "meta": {
     "avg_value_60d": 1853250807.0422108,
@@ -3503,7 +3516,7 @@
    "n_obs": 5651,
    "years": 22.455852156057496,
    "d1": true,
-   "seconds": 0.997105361000024,
+   "seconds": 1.0412268019999829,
    "error": null,
    "meta": {
     "avg_value_60d": 1983529277.59669,
@@ -3523,7 +3536,7 @@
    "n_obs": 10157,
    "years": 40.31759069130732,
    "d1": true,
-   "seconds": 1.1680053540000017,
+   "seconds": 1.2482593510000015,
    "error": null,
    "meta": {
     "avg_value_60d": 1039214008.6399332,
@@ -3543,10 +3556,10 @@
    "n_obs": 7336,
    "years": 28.6652977412731,
    "d1": true,
-   "seconds": 1.162173709000001,
+   "seconds": 1.1379151799999931,
    "error": null,
    "meta": {
-    "avg_value_60d": 427547343.0891182,
+    "avg_value_60d": 427556334.3127218,
     "name": "SAP SE",
     "currency": "EUR",
     "name_ok": true,
@@ -3563,7 +3576,7 @@
    "n_obs": 7857,
    "years": 31.21971252566735,
    "d1": true,
-   "seconds": 1.1222127199999932,
+   "seconds": 1.1617443319999552,
    "error": null,
    "meta": {
     "avg_value_60d": 475993987.7801768,
