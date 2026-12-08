@@ -425,6 +425,7 @@ Estimated monthly cost at list prices read on 8 December 2026:
 | Gemini 4 Carbon at USD 4 / USD 20 | 26 runs of about 22,000 and 5,000 tokens | USD 4.9 |
 | Gemini search grounding | inside the 5,000 free requests a month on the paid tier | USD 0 |
 | **Total** | | **about USD 29** |
+| Quarterly earnings register, Fable 5.2 | about 70 calls a quarter | about USD 14 |
 
 With Opus 5.5 daily the total would be about USD 19; with Sonnet 5.5 daily, about USD 13. The new views of section 12.3 add little: their numbers come from scripts, and the models only read them. The plan of 8 December gave about USD 16 because it counted 22 weekday runs; Saturday's edition brings the count to 26. The token counts are guesses, and search results returned to Claude also bill as input tokens. Phase 2 measures real use and reports it to Pau.
 
@@ -536,6 +537,13 @@ The mockup of 8 December 2026 splits these into nine tabs: Global AI, Regions, L
 | Big 5 listed | Cards for NVIDIA, Microsoft, Alphabet, Amazon and Meta: price, forward P/E against its average, capex against operating cash flow, disclosed AI revenue, insider activity, index weight, link to the company view. Private labs (OpenAI, Anthropic) stay in the Models layer | All of the above | Mixed |
 
 The Phase 0 catalog gains probes for Form 4 feeds and for issuers' holdings files when its plan is approved `[Claude]`.
+
+**Top 10 per layer and the quarterly earnings register** `[Pau]` (8 December 2026):
+
+- Each layer view shows its ten largest companies by market value with their financials over the last twelve months: revenue, revenue growth, EBITDA and EBITDA margin, net debt to EBITDA, free-cash-flow margin and forward P/E, plus the date of the last call.
+- Every company in the universe is reviewed after each earnings call, at least once a quarter. The register keeps, per quarter: revenue, growth, EBITDA, margin, capex, net debt to EBITDA, guidance (raised, kept, cut) and a short reading of the call by both models. A view lists the latest season and the calls coming up.
+- Data `[Claude]`: figures from the filings (10-Q, 10-K, 20-F and 6-K on SEC EDGAR, interim reports for non-US companies). EBITDA is not a reported line under US GAAP, so it is computed as operating income plus depreciation and amortisation, and Method says so. The call reading uses the earnings release and the prepared remarks that companies publish; full transcripts are mostly behind paid services, which Phase 0 checks.
+- Run `[Claude]`: a weekly job finds new filings and releases, and a review run reads them with Fable 5.2. About 70 companies a quarter at roughly 60,000 input and 3,000 output tokens each comes to about USD 42 a quarter, some USD 14 a month on top of the estimate in 10.5. Consensus estimates (beat or miss) are paid data and stay out.
 
 ### 12.4 Rules
 - **Readable:** red and green mean risk only; the matrix uses neutral shades; nothing moves or flashes; item counts are fixed at three and five.
