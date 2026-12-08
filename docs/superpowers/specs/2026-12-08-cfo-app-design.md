@@ -18,12 +18,12 @@ Facts about sources, prices and licence terms were read on 8 December 2026; Phas
 | Regions | US core plus one China/Taiwan block | US, Europe, China/HK, Asia ex-China (Taiwan, Korea, Japan) `[Pau]` |
 | Layers | Five metric blocks only | NVIDIA's five layers by four regions on top, ten sub-layers on drill-down; the five metric blocks keep feeding the index `[Pau]` |
 | News | Hand-kept event log | Daily news pool from allow-listed feeds, ranked by both models, with links `[Pau: links; Claude: method]` |
-| Time lens | Deltas in text | A Yesterday / Last 7 days switch drives the whole top block `[Pau]` |
+| Time lens | Deltas in text | Six windows drive the whole top block: Yesterday, 7D, 30D, QTD, YTD and Since cycle start `[Pau]` |
 | AI flow | Two analyses and a synthesis | The same, plus discovery, independent news scoring by item ID and a merge step `[Claude]` |
 | Credit series shown | ICE spreads with history | ICE spreads internal only; Fed-produced stress indices on screen `[Claude]` |
 | Repositories | One repo, made public in production | Private pipeline repo plus a public output repo that holds only the published JSON `[Claude]` |
 | Schedule | Monday to Friday, plus a weekly summary on Saturday | Monday to Saturday; Saturday's edition covers Friday's close and adds the weekly note `[Claude]` |
-| Models | `claude-fable-5-2` everywhere; "latest Gemini Pro" | Pinned IDs: Opus 5.5 daily `[Pau]`; Fable 5.2 for the weekly note and Gemini 4 Carbon `[Claude]` |
+| Models | `claude-fable-5-2` everywhere; "latest Gemini Pro" | Pinned IDs: Fable 5.2 for every Claude analysis `[Pau]`; Gemini 4 Carbon `[Claude]` |
 | Audience | A CFO and a few friends | A public tool, not a company product `[Pau]` |
 | JSON | Spanish keys, `datos.json` | English keys, `data.json`, schema 2.0 `[Claude]` |
 
@@ -31,15 +31,16 @@ Unchanged: single HTML file reading one JSON, GitHub Actions at 06:30 UTC, the A
 
 **Pau's decisions on reading this document** (8 December 2026) `[Pau]`:
 
-1. Models: Opus 5.5 for the daily editions. The estimate of about USD 19 a month is accepted, above the EUR 15 target of v1.0. D3 is closed.
+1. Models: Fable 5.2 for every Claude analysis, daily and weekly (Pau, 8 December 2026, after first choosing Opus 5.5 the same day). Estimate about USD 29 a month, above the EUR 15 target of v1.0. D3 is closed.
 2. The tool is not a company product, and it will be public. D2 is closed.
 3. Pau pays what GitHub costs.
+4. After the first mockup (8 December 2026): six time windows; region, layer and company deep dives; more articles behind a "More" button; and four new views: debt spillovers, AI weight in the main index funds, insider trading, and the five largest listed AI companies (section 12.3).
 
 **What follows from a public tool** `[Claude]`, open to correction:
 
 - Everything the tool shows is display to the public. Licences for internal or personal use do not cover that, so D1 (price data) matters more. It stays open until the Phase 0 terms check (7.3, 15).
-- GitHub Pages becomes the first choice to serve the JSON, and it serves the app itself at a web address, so the tool can be shared as a link as well as a file (4.1, 12.3).
-- Model-written text carries an "AI-generated" label, and the Method view lists the attribution each source asks for (12.3).
+- GitHub Pages becomes the first choice to serve the JSON, and it serves the app itself at a web address, so the tool can be shared as a link as well as a file (4.1, 12.4).
+- Model-written text carries an "AI-generated" label, and the Method view lists the attribution each source asks for (12.4).
 - A public site may need a legal notice and a privacy note where Pau lives. That check is his, before phase 4 (14).
 
 **Claude's calls that are new or sharper than in the approved plan.** Pau was shown this list with the proposal and asked for no change:
@@ -51,7 +52,7 @@ Unchanged: single HTML file reading one JSON, GitHub Actions at 06:30 UTC, the A
 5. Baskets are equal-weight, in local currency, at 100 on 30 November 2022 (5.3).
 6. Layer 4 (Models) shows dated entries such as funding rounds, not a price basket (5.3).
 7. News feeds are English-language only at first; free coverage of mainland China is thin (7.6).
-8. The HTML carries an embedded snapshot, so it shows dated data on its first open (12.3).
+8. The HTML carries an embedded snapshot, so it shows dated data on its first open (12.4).
 
 ## 1. Intent and why
 
@@ -71,7 +72,7 @@ The project is personal and assumed to be non-commercial, with no ads and no rev
 - An "Update" button that loads the day's analysis. No accounts or keys for the end user.
 - A **100 % automatic** daily update, with no action from Pau.
 - A composite "AI Temperature" index (0–100) with a confidence band and its history.
-- A top block that answers three questions in under a minute: is risk rising, what moved, and why. A Yesterday / Last 7 days switch drives it.
+- A top block that answers three questions in under a minute: is risk rising, what moved, and why. A window switch drives it: Yesterday, 7D, 30D, QTD, YTD and Since cycle start `[Pau]`.
 - A 5 × 4 matrix: NVIDIA's five layers by four regions, with ten sub-layers on drill-down.
 - Top developments with links: three for Yesterday, five for Last 7 days.
 - Metrics in five blocks (section 8), each with source, frequency and date.
@@ -98,7 +99,7 @@ The project is personal and assumed to be non-commercial, with no ads and no rev
 - An HTML file opened from `file://` cannot call most financial APIs (CORS) or keep secrets. **All computing and all AI happen in the pipeline**; the HTML only reads the JSON.
 - `raw.githubusercontent.com` serves with `Access-Control-Allow-Origin: *`, so the HTML can read a public JSON from `file://`. **To verify in Phase 0** in Chrome, Safari and Edge. Plan B: GitHub Pages.
 - Data sources are free, or carry a minimal, justified cost. `[Pau]`
-- AI API cost: v1.0 set a target under EUR 15 a month. On 8 December Pau chose the Opus mix and accepted its estimate of about USD 19 a month `[Pau]` (section 10.5). The estimate rests on guessed token counts; phase 2 measures them.
+- AI API cost: v1.0 set a target under EUR 15 a month. On 8 December Pau chose Fable 5.2 for every Claude analysis, estimated at about USD 29 a month `[Pau]` (section 10.5). The estimate rests on guessed token counts; phase 2 measures them.
 - The pipeline repo is private, so its runs draw on the account's included GitHub Actions usage for private repositories: USD 12 a month on GitHub Free and USD 18 on GitHub Pro, at USD 0.006 a minute on a standard Linux runner (GitHub billing documentation, read 8 December 2026). That is 2,000 minutes on the Free plan; 26 runs of ten minutes would use 260. Phase 0 measures the real run time. Pau covers what GitHub costs beyond that `[Pau]`.
 - **Licences.** No source found on 8 December 2026 offers daily prices for a global universe that is free, reliable and licensed for publication at once. The publishing rule in section 7.3 follows from this. The tool is public, so the terms that count are those for display to the public.
 - **Search grounding is not guaranteed.** In the 8 December test, none of three long Gemini answers on the alias `gemini-pro-latest` carried grounding metadata, and one said its search had returned nothing. The pipeline checks for it on every call that relies on search.
@@ -209,6 +210,8 @@ Change over the last session, change over the last five sessions, distance from 
 - **Schedule** `[Claude]`: one edition every morning from Monday to Saturday. Tuesday to Saturday each cover the previous day's sessions. Saturday's edition therefore carries Friday's close, and the weekly note is written after it, on a complete week. Monday's edition has no new session (prices stay at Friday's, already shown on Saturday) and adds the weekend's news. v1.0 ran Monday to Friday and left open what Saturday ingested.
 - **"Yesterday"** `[Claude]`: every region shows its session dated the previous calendar day (D-1), read in the order Asia → Europe → US, so the three describe the same trading date. By 06:30 UTC part of Asia has already traded day D (Taipei has closed and Hong Kong is still open, for example); those prices wait for the next run. A region with no session on D-1 (a weekend or a holiday) keeps its last session and shows its date.
 - **"Last 7 days"** `[Claude]`: the last five sessions for prices; seven calendar days up to the run for news.
+- **30D, QTD, YTD** `[Claude]`: the last 21 sessions; from the first session of the quarter; from the first session of the year. News for these windows is the ranked list of that period, built from the stored daily rankings.
+- **Since cycle start** `[Open D7]`: Claude proposes 30 November 2022 (the launch of ChatGPT, the base date of the baskets and of the dot-com panel). Pau suggested 1 January 2025. The mockup lets the reader switch between the two.
 - **News windows** `[Claude]`: Yesterday holds the items published since the previous run. The switch in the app prints the dates each window covers.
 - **Pipeline language:** Python 3.12 (pandas, numpy, requests, jsonschema, the `anthropic` and `google-genai` SDKs). `[Claude]`
 - **HTML:** one file with inline CSS and JS. One chart library (Apache ECharts or TradingView lightweight-charts) is **inlined** so the file works without a CDN. `[Claude]`
@@ -404,11 +407,11 @@ The four v1.0 prompts are translated into English and renamed in phase 2: `01-an
 
 ### 10.5 Models and cost
 
-Model IDs are pinned in configuration; no "latest" aliases. On 8 December 2026 the alias `gemini-pro-latest` resolved to `gemini-3.1-pro-preview` while `gemini-4-carbon` was available on the same key. Pau chose Opus for the daily editions on 8 December 2026 `[Pau]`; Fable 5.2 for the weekly note and Gemini 4 Carbon are Claude's calls.
+Model IDs are pinned in configuration; no "latest" aliases. On 8 December 2026 the alias `gemini-pro-latest` resolved to `gemini-3.1-pro-preview` while `gemini-4-carbon` was available on the same key. Pau chose Fable 5.2 for every Claude analysis on 8 December 2026 `[Pau]`; Gemini 4 Carbon is Claude's call.
 
 | Setting | Chosen |
 |---|---|
-| `CLAUDE_MODEL_DAILY` | `claude-opus-5-5` |
+| `CLAUDE_MODEL_DAILY` | `claude-fable-5-2` |
 | `CLAUDE_MODEL_WEEKLY` | `claude-fable-5-2` |
 | `GEMINI_MODEL` | `gemini-4-carbon` (`gemini-4-neon` as the cheaper option) |
 
@@ -416,14 +419,15 @@ Estimated monthly cost at list prices read on 8 December 2026:
 
 | Item | Assumption | Per month |
 |---|---|---|
-| Claude daily, Opus 5.5 at USD 4 in / USD 20 out per million tokens | 26 runs of about 40,000 input and 12,000 output tokens | USD 10.4 |
+| Claude daily, Fable 5.2 at USD 8 in / USD 40 out per million tokens | 26 runs of about 40,000 input and 12,000 output tokens | USD 20.8 |
 | Claude weekly note, Fable 5.2 at USD 8 / USD 40 | 4 notes of about 40,000 and 8,000 tokens | USD 2.6 |
 | Claude web search at USD 10 per 1,000 searches | up to 3 searches a run | USD 0.8 |
 | Gemini 4 Carbon at USD 4 / USD 20 | 26 runs of about 22,000 and 5,000 tokens | USD 4.9 |
 | Gemini search grounding | inside the 5,000 free requests a month on the paid tier | USD 0 |
-| **Total** | | **about USD 19** |
+| **Total** | | **about USD 29** |
+| Quarterly earnings register, Fable 5.2 | about 70 calls a quarter | about USD 14 |
 
-With Fable 5.2 every day the total is about USD 29; with Sonnet 5.5 daily, about USD 13. The plan of 8 December gave about USD 16 because it counted 22 weekday runs; Saturday's edition brings the count to 26. The token counts are guesses, and search results returned to Claude also bill as input tokens. Phase 2 measures real use and reports it to Pau.
+With Opus 5.5 daily the total would be about USD 19; with Sonnet 5.5 daily, about USD 13. The new views of section 12.3 add little: their numbers come from scripts, and the models only read them. The plan of 8 December gave about USD 16 because it counted 22 weekday runs; Saturday's edition brings the count to 26. The token counts are guesses, and search results returned to Claude also bill as input tokens. Phase 2 measures real use and reports it to Pau.
 
 ## 11. Data contract (`data.json`, summary)
 
@@ -461,7 +465,7 @@ Schema 2.0, English keys. The values below are **illustrative placeholders**, no
                  "publishable": true, "series": [["2026-01-02", 0.0]] } ],
   "cones": { "global_basket": { "d30": [-14.2, -5.1, 1.0, 6.8, 15.3], "...": 0 } },
   "analysis": { "claude": {}, "gemini": {}, "synthesis": {}, "weekly_note": {}, "prompt_version": "2.0",
-                "models": { "claude": "claude-opus-5-5", "gemini": "gemini-4-carbon" } },
+                "models": { "claude": "claude-fable-5-2", "gemini": "gemini-4-carbon" } },
   "events": [ { "date": "2026-11-20", "type": "china", "text": "…", "news_id": "…" } ],
   "financing_log": [ { "date": "…", "issuer": "…", "type": "bond | private_credit | spv | circular", "amount": "…", "source_url": "https://…" } ],
   "curated": [ { "id": "…", "layer": "models", "region": "us", "value": "…", "as_of": "…", "source": "…", "source_url": "https://…" } ],
@@ -502,7 +506,7 @@ It answers three questions in under a minute: is risk rising, what moved, and wh
 | Order | Element | What it shows |
 |---|---|---|
 | 1 | Status line | AI Temperature with its band, its change over the chosen window, the day's headline, the data date, the Update button and the status light (green = latest edition, amber = older data, red = error) |
-| 2 | Window switch | Yesterday or Last 7 days, with the dates each covers; it drives elements 3 to 6 |
+| 2 | Window switch | Yesterday, 7D, 30D, QTD, YTD or Since cycle start, with the dates each covers; it drives elements 3 to 6 |
 | 3 | Top developments | Three items for Yesterday, five for 7 days: headline, why it matters, layer and region tags, one or two links, and a mark showing whether both models ranked it |
 | 4 | Layer-by-region matrix | Twenty cells with the basket change over the window, in neutral shades; thin cells are muted and Models cells show their latest dated entry; a click opens the sub-layers |
 | 5 | Three sparklines | A Fed credit-stress index, semiconductors against the S&P 500, and the VIX: the last 60 sessions, each with its change over the window |
@@ -516,7 +520,32 @@ It answers three questions in under a minute: is risk rising, what moved, and wh
 4. **Debt and financing:** the "who holds the debt" chart, credit stress, capex against operating cash flow, and the financing log.
 5. **Method and sources:** how everything is computed, the source table with frequency and date, and the legal notice.
 
-### 12.3 Rules
+The mockup of 8 December 2026 splits these into nine tabs: Global AI, Regions, Layers, Companies, Debt & spillovers, ETF AI exposure, Insider trading, Big 5 listed, Method.
+
+- **Region deep dive** `[Pau]`: pick a region (or click its column in the matrix) to see its basket, breadth, each layer's change with best and worst name, its lead indicators and every company tracked there.
+- **Layer deep dive** `[Pau]`: pick a layer (or click its row) to see its sub-layers and every company in it across regions. The universe grows from about 30 names to about 70 `[Claude]`.
+- **Company deep dive** `[Pau]`: click any company to see its price over the window, capex against operating cash flow, forward P/E, insider activity and index weight. Pau asked for capex against operating cash flow month by month; companies report it quarterly, so the view shows the last six quarters `[Claude]`.
+- **More articles** `[Pau]`: below the top three or five developments, a "More" button opens the rest of the ranked list for the window.
+
+### 12.3 New views (8 December 2026) `[Pau]`
+
+| View | What it shows | Data | Grade |
+|---|---|---|---|
+| Debt spillovers | Channels through which data-centre debt could reach the rest of the system: banks, private credit, bond market, data-centre ABS and CMBS, GPU-backed borrowers, vendor financing, utilities, insurers and pensions; each with its gauge and a calm, watch or stress status | Fed stress indices, BDC discounts to NAV, SEC filings, curated entries | Mixed; many curated |
+| ETF AI exposure | Weight of the AI universe in the best-known index funds (MSCI World, FTSE All-World, ACWI, S&P 500, Nasdaq 100, MSCI EM, STOXX Europe 600) now, over 30 days, over a year and over time; plus fund flows, because an index fund's weight moves with prices and only flows show investors buying or selling | Issuers' daily holdings files; ICI weekly flows | B; terms to check in Phase 0 |
+| Insider trading | Form 4 sales and buys at the largest AI names, split into planned (10b5-1) and unplanned; monthly net selling against its one-year average | SEC EDGAR Form 4, free | A |
+| Big 5 listed | Cards for NVIDIA, Microsoft, Alphabet, Amazon and Meta: price, forward P/E against its average, capex against operating cash flow, disclosed AI revenue, insider activity, index weight, link to the company view. Private labs (OpenAI, Anthropic) stay in the Models layer | All of the above | Mixed |
+
+The Phase 0 catalog gains probes for Form 4 feeds and for issuers' holdings files when its plan is approved `[Claude]`.
+
+**Top 10 per layer and the quarterly earnings register** `[Pau]` (8 December 2026):
+
+- Each layer view shows its ten largest companies by market value with their financials over the last twelve months: revenue, revenue growth, EBITDA and EBITDA margin, net debt to EBITDA, free-cash-flow margin and forward P/E, plus the date of the last call.
+- Every company in the universe is reviewed after each earnings call, at least once a quarter. The register keeps, per quarter: revenue, growth, EBITDA, margin, capex, net debt to EBITDA, guidance (raised, kept, cut) and a short reading of the call by both models. A view lists the latest season and the calls coming up.
+- Data `[Claude]`: figures from the filings (10-Q, 10-K, 20-F and 6-K on SEC EDGAR, interim reports for non-US companies). EBITDA is not a reported line under US GAAP, so it is computed as operating income plus depreciation and amortisation, and Method says so. The call reading uses the earnings release and the prepared remarks that companies publish; full transcripts are mostly behind paid services, which Phase 0 checks.
+- Run `[Claude]`: a weekly job finds new filings and releases, and a review run reads them with Fable 5.2. About 70 companies a quarter at roughly 60,000 input and 3,000 output tokens each comes to about USD 42 a quarter, some USD 14 a month on top of the estimate in 10.5. Consensus estimates (beat or miss) are paid data and stay out.
+
+### 12.4 Rules
 - **Readable:** red and green mean risk only; the matrix uses neutral shades; nothing moves or flashes; item counts are fixed at three and five.
 - **Traceable:** tooltips show value, date and source; a click on a metric opens the full series with its bands.
 - **Visual:** a dark financial-terminal look with an optional light mode, monospaced figures, accessible semantic colours (cold blue, neutral grey, hot amber, extreme red), responsive, loading in under a second.
@@ -558,12 +587,13 @@ The Phase 0 plan drafted on 8 December 2026 predates v2 and was not approved; it
 |---|---|---|---|
 | D1 | Price data for a public tool | Free and official sources, publishing derived values only (a grey area where the source is unofficial); only data whose terms allow public reuse, at the cost of thinner cells; or a display licence (Tiingo quoted USD 250 a month at its startup rate) | Free sources through phases 0 to 2 with nothing published; choose before phase 4, after the Phase 0 terms check |
 | D5 | Baskets | Local tickers; or US-listed proxies | Decide after Phase 0 |
+| D7 | Since cycle start | 30 November 2022 (ChatGPT launch, base of the baskets); or 1 January 2025 (Pau's suggestion) | 30 November 2022, switchable in the app |
 | D6 | Hosting | A public output repo served by GitHub Pages, free; or the private repo publishing to GitHub Pages directly, which needs the paid GitHub Pro plan and removes the second repo and its deploy credential | Two repos, as approved; decide at phase 4 |
 
 Closed `[Pau]`:
 
 - D2 (public or gated output): public.
-- D3 (model mix): Opus 5.5 for the daily editions. Fable 5.2 writes the weekly note, as in the default mix.
+- D3 (model mix): Fable 5.2 for every Claude analysis.
 - D4 (language): English everywhere.
 
 ## 16. Left to the builder
