@@ -1,8 +1,8 @@
 # CFO App HTML5 — Design document v2.0
 
-**Date:** 2026-12-08 · **Status:** PROPOSED, awaiting Pau's approval · **Authors:** Claude with Pau · **Supersedes:** v1.0 (approved by Pau on 2026-12-08; it stays on `main` until this version is approved)
+**Date:** 2026-12-08 · **Status:** approved by Pau (2026-12-08), with his three decisions of that day folded in · **Authors:** Claude with Pau · **Supersedes:** v1.0 (approved earlier on 2026-12-08)
 
-**Where v2 comes from.** On 8 December 2026 Pau asked for global coverage, NVIDIA's layers, a daily Claude + Gemini assessment of yesterday and of the last 7 days, links to the news behind it, and everything in English. Claude researched the data sources and debated the approach with Gemini in two rounds. The result is the plan "AI Cycle Monitor: global monitoring plan" (a Claude Doc; summary in the Claude project as `claude/ai-cycle-monitor-plan-v2-summary.md`), which Pau approved the same day. This document folds that plan into the design.
+**Where v2 comes from.** On 8 December 2026 Pau asked for global coverage, NVIDIA's layers, a daily Claude + Gemini assessment of yesterday and of the last 7 days, links to the news behind it, and everything in English. Claude researched the data sources and debated the approach with Gemini in two rounds. The result is the plan "AI Cycle Monitor: global monitoring plan" (a Claude Doc; summary in the Claude project as `claude/ai-cycle-monitor-plan-v2-summary.md`), which Pau approved the same day. This document folds that plan into the design. Pau then read the proposed v2.0 and settled three points, recorded in section 0.
 
 **Who decided what.** `[Pau]` = stated or approved by Pau. `[Claude]` = Claude's call, open to correction. `[Open]` = pending decision with a working default (section 15).
 
@@ -23,12 +23,26 @@ Facts about sources, prices and licence terms were read on 8 December 2026; Phas
 | Credit series shown | ICE spreads with history | ICE spreads internal only; Fed-produced stress indices on screen `[Claude]` |
 | Repositories | One repo, made public in production | Private pipeline repo plus a public output repo that holds only the published JSON `[Claude]` |
 | Schedule | Monday to Friday, plus a weekly summary on Saturday | Monday to Saturday; Saturday's edition covers Friday's close and adds the weekly note `[Claude]` |
-| Models | `claude-fable-5-2` everywhere; "latest Gemini Pro" | Pinned IDs: Opus 5.5 daily, Fable 5.2 weekly, a Gemini 4 model `[Open D3]` |
+| Models | `claude-fable-5-2` everywhere; "latest Gemini Pro" | Pinned IDs: Opus 5.5 daily `[Pau]`; Fable 5.2 for the weekly note and Gemini 4 Carbon `[Claude]` |
+| Audience | A CFO and a few friends | A public tool, not a company product `[Pau]` |
 | JSON | Spanish keys, `datos.json` | English keys, `data.json`, schema 2.0 `[Claude]` |
 
 Unchanged: single HTML file reading one JSON, GitHub Actions at 06:30 UTC, the AI Temperature index with bands, the back-test, the dot-com panel, API keys kept in GitHub Secrets.
 
-**Claude's calls that are new or sharper than in the approved plan**, for Pau to check while reading:
+**Pau's decisions on reading this document** (8 December 2026) `[Pau]`:
+
+1. Models: Opus 5.5 for the daily editions. The estimate of about USD 19 a month is accepted, above the EUR 15 target of v1.0. D3 is closed.
+2. The tool is not a company product, and it will be public. D2 is closed.
+3. Pau pays what GitHub costs.
+
+**What follows from a public tool** `[Claude]`, open to correction:
+
+- Everything the tool shows is display to the public. Licences for internal or personal use do not cover that, so D1 (price data) matters more. It stays open until the Phase 0 terms check (7.3, 15).
+- GitHub Pages becomes the first choice to serve the JSON, and it serves the app itself at a web address, so the tool can be shared as a link as well as a file (4.1, 12.3).
+- Model-written text carries an "AI-generated" label, and the Method view lists the attribution each source asks for (12.3).
+- A public site may need a legal notice and a privacy note where Pau lives. That check is his, before phase 4 (14).
+
+**Claude's calls that are new or sharper than in the approved plan.** Pau was shown this list with the proposal and asked for no change:
 
 1. Two repositories: the pipeline stays private, a second public one holds only the published JSON (4.1).
 2. Six editions a week. Saturday's covers Friday's close, which lifts the cost estimate from about USD 16 to about USD 19 a month (6, 10.5).
@@ -38,11 +52,12 @@ Unchanged: single HTML file reading one JSON, GitHub Actions at 06:30 UTC, the A
 6. Layer 4 (Models) shows dated entries such as funding rounds, not a price basket (5.3).
 7. News feeds are English-language only at first; free coverage of mainland China is thin (7.6).
 8. The HTML carries an embedded snapshot, so it shows dated data on its first open (12.3).
-9. Working assumption: some of the friends are outside Pau's company, the stricter case for licences (15).
 
 ## 1. Intent and why
 
-Pau wants to give his company's CFO (and a few friends) a tool to **understand the AI market**: where we are in the cycle, whether it is cooling or overheating, and where it could break (data-centre debt, banks, China). The CFO must be able to use it alone, whenever he wants, without asking Pau for anything and without installing or signing in to anything. It has to be **impressive and technically sound**: the reader is a CFO and will spot any weak number. `[Pau]`
+Pau wants a tool to **understand the AI market**: where we are in the cycle, whether it is cooling or overheating, and where it could break (data-centre debt, banks, China). It began as something for a CFO and a few friends. On 8 December 2026 Pau decided that it is not a company product and that it will be public. The reader the design is written for does not change: a CFO, who must be able to use it alone, whenever he wants, without asking Pau for anything and without installing or signing in to anything. It has to be **impressive and technically sound**: that reader will spot any weak number. `[Pau]`
+
+The project is personal and assumed to be non-commercial, with no ads and no revenue `[Claude]`. Several licence terms turn on that.
 
 **Purpose decided by Pau:** understanding the market. It is not for treasury decisions or trading.
 
@@ -52,6 +67,7 @@ Pau wants to give his company's CFO (and a few friends) a tool to **understand t
 
 **Goals**
 - A single `.html` file that works by double-click (`file://`) in any modern browser, on desktop and mobile.
+- Public: the same file is also served at a web address, so the tool can be shared as a link `[Claude]`.
 - An "Update" button that loads the day's analysis. No accounts or keys for the end user.
 - A **100 % automatic** daily update, with no action from Pau.
 - A composite "AI Temperature" index (0–100) with a confidence band and its history.
@@ -65,7 +81,7 @@ Pau wants to give his company's CFO (and a few friends) a tool to **understand t
 **Non-goals**
 - No buy or sell recommendations. No portfolios or trading alerts.
 - No intraday or real-time data: daily granularity.
-- No users, login or personalisation (unless decision D2 moves the JSON behind a gate).
+- No users, login or personalisation.
 - No article text: headlines and links only.
 
 **Anti-goals (a failure even if it works)**
@@ -82,9 +98,9 @@ Pau wants to give his company's CFO (and a few friends) a tool to **understand t
 - An HTML file opened from `file://` cannot call most financial APIs (CORS) or keep secrets. **All computing and all AI happen in the pipeline**; the HTML only reads the JSON.
 - `raw.githubusercontent.com` serves with `Access-Control-Allow-Origin: *`, so the HTML can read a public JSON from `file://`. **To verify in Phase 0** in Chrome, Safari and Edge. Plan B: GitHub Pages.
 - Data sources are free, or carry a minimal, justified cost. `[Pau]`
-- AI API cost target: under EUR 15 a month `[Pau]`. The v2 estimate is about USD 19 a month with the default model mix and about USD 13 with the cheaper one (section 10.5). Both rest on guessed token counts; phase 2 measures them.
-- The pipeline repo is private, so its runs draw on the account's included GitHub Actions usage for private repositories: USD 12 a month on GitHub Free and USD 18 on GitHub Pro, at USD 0.006 a minute on a standard Linux runner (GitHub billing documentation, read 8 December 2026). That is 2,000 minutes on the Free plan; 26 runs of ten minutes would use 260. Phase 0 measures the real run time.
-- **Licences.** No source found on 8 December 2026 offers daily prices for a global universe that is free, reliable and licensed for publication at once. The publishing rule in section 7.3 follows from this.
+- AI API cost: v1.0 set a target under EUR 15 a month. On 8 December Pau chose the Opus mix and accepted its estimate of about USD 19 a month `[Pau]` (section 10.5). The estimate rests on guessed token counts; phase 2 measures them.
+- The pipeline repo is private, so its runs draw on the account's included GitHub Actions usage for private repositories: USD 12 a month on GitHub Free and USD 18 on GitHub Pro, at USD 0.006 a minute on a standard Linux runner (GitHub billing documentation, read 8 December 2026). That is 2,000 minutes on the Free plan; 26 runs of ten minutes would use 260. Phase 0 measures the real run time. Pau covers what GitHub costs beyond that `[Pau]`.
+- **Licences.** No source found on 8 December 2026 offers daily prices for a global universe that is free, reliable and licensed for publication at once. The publishing rule in section 7.3 follows from this. The tool is public, so the terms that count are those for display to the public.
 - **Search grounding is not guaranteed.** In the 8 December test, none of three long Gemini answers on the alias `gemini-pro-latest` carried grounding metadata, and one said its search had returned nothing. The pipeline checks for it on every call that relies on search.
 - English for everything a reader or builder sees. `[Pau]`
 
@@ -96,10 +112,14 @@ Pau wants to give his company's CFO (and a few friends) a tool to **understand t
 |---|---|---|---|
 | A. Scheduled task on Pau's Mac (Claude Code on his subscription) | No API cost | Depends on the Mac being on; fragile | Rejected as the final solution |
 | B. GitHub Actions + a public JSON + an HTML that reads it | 100 % automatic, reliable, free apart from the APIs, no secrets on the client | What is published is public | **Chosen by Pau** |
-| C. Private repo + a Cloudflare Worker in between | Everything private | More parts to build and maintain | Rejected in v1.0; reopened only if D2 chooses a gated page |
+| C. Private repo + a Cloudflare Worker in between | Everything private | More parts to build and maintain | Rejected in v1.0; not reopened, since Pau chose a public tool |
 | D. A GitHub token inside the HTML to read a private repo | — | Leaks the token to anyone who gets the file | Rejected (insecure) |
 
 **v2 refinement** `[Claude]`: approach B is kept, but the pipeline and the published JSON live in two repositories. `pauquevedo/cfo-app-html5` stays **private** and holds code, raw downloads and history. A second, public repository receives only `data.json` and the published history. Reason: raw vendor prices and ICE data must never be public (section 7.3), and v1.0 would have exposed `data/raw/` when the repo went public.
+
+**Serving a public tool** `[Claude]`: GitHub Pages is the first choice and `raw.githubusercontent.com` the fallback. GitHub has applied rate limits to downloads from `raw.githubusercontent.com` without sign-in since May 2025 (GitHub changelog, 8 May 2025). Pages is meant for public sites: it has a soft limit of 100 GB of traffic a month and may not be used to run a business (GitHub Pages limits, read 8 December 2026). Pages also serves the app itself at a web address. Phase 0 tests both hosts.
+
+**Variant to weigh at phase 4** `[Open D6]`: on the paid GitHub Pro plan, Pages can publish straight from the private repo. That removes the second repo and its deploy credential.
 
 ### 4.2 Where the news comes from (new)
 
@@ -238,7 +258,7 @@ Exchange rates are needed in two places only: USD/CNY in block 5 and USD/TWD for
 2. **The published JSON carries derived values only** for such data: baskets rebased to 100, percentage changes, percentiles, z-scores, and the composite index.
 3. **Every metric has a `publishable` flag.** A metric with `publishable: false` (today, the ICE spreads) stays out of the index. It is an internal cross-check: it can raise an alert to Pau, and it reaches the models as a direction only. Its value and series are stripped before publishing, and no published text may print them.
 4. **News is stored and published as ID, headline, source, URL, date and tags.** No article text is stored. The one-line reading of why an item matters is written fresh by the models.
-5. Under personal-use plans, even derived values are a grey area. Decisions D1 and D2 settle this before the output goes public.
+5. The tool is public `[Pau]`, so everything published is display to the public. Internal-use and personal-use licences do not cover that, and derived values built on unofficial or personal-plan sources are a grey area. D1 settles it before phase 4.
 
 ### 7.4 Daily prices: what was found
 
@@ -248,13 +268,13 @@ Exchange rates are needed in two places only: USD/CNY in block 5 and USD/TWD for
 | Stooq | Global | Free | Unofficial | API key behind a CAPTCHA since about March 2026; daily quota | Fallback at best |
 | Alpha Vantage, free plan | Global | Free | Personal | 25 requests a day | Too small |
 | Twelve Data, free plan | US only | Free | Evaluation, internal non-display | 800 credits a day | US only |
-| Tiingo | US and Chinese stocks, ETFs and funds | Starter free (50 requests an hour, 1,000 a day); Power USD 30 a month; Business USD 50 a month | Starter and Power for individuals; Business for internal commercial use; no display or sharing outside; display rights USD 250 a month (startup rate) | Stable API with key | Cheapest licensed route for a US-listed universe |
+| Tiingo | US and Chinese stocks, ETFs and funds | Starter free (50 requests an hour, 1,000 a day); Power USD 30 a month; Business USD 50 a month | Starter and Power for individuals; Business for internal commercial use; no display or sharing outside; display rights USD 250 a month (startup rate) | Stable API with key | Cheapest licensed route for a US-listed universe; public display needs its display licence |
 | EODHD | 60+ exchanges, local tickers | Personal USD 19.99 a month; commercial internal use USD 499 a month | Personal plans exclude business use and any display of the data to others | Stable API with key | Not usable on a personal plan |
 | J-Quants (Japan Exchange) | Japan | Free plan runs 12 weeks late; Light plan JPY 1,650 a month | Individuals only; no corporate use, no redistribution | Stable API | Not usable |
 | Korean public APIs (data.go.kr, KRX Open API) | Korea | Free | Redistribution to third parties is forbidden; the KRX key needs approval | Stable API | Compute only, never publish |
 | Financial Modeling Prep | US on entry plans | Free 250 calls a day; Starter USD 29 a month | Personal; display and redistribution only on the enterprise plan | Stable API | Not publishable |
 
-**Working default** `[Open D1]`: phases 0 to 2 run on free sources (Yahoo first, Stooq as a second source, official open data wherever it exists), publish nothing, and measure reliability. The licensed route is chosen before phase 4.
+**Working default** `[Open D1]`: phases 0 to 2 run on free sources (Yahoo first, Stooq as a second source, official open data wherever it exists), publish nothing, and measure reliability. The route for a public tool is chosen before phase 4. Phase 0 reads each source's terms for exactly this case: public display by a personal, non-commercial project.
 
 ### 7.5 No free, reliable feed: handled as curated entries
 
@@ -382,11 +402,11 @@ Each metric carries in the JSON: `value`, `as_of`, `frequency`, `source`, `perce
 ### 10.4 Prompts
 The four v1.0 prompts are translated into English and renamed in phase 2: `01-analyst-claude`, `02-counterpart-gemini`, `03-synthesis`, `04-weekly-note`. Two are new: `05-news-scoring` (shared by both models) and `06-discovery`.
 
-### 10.5 Models and cost `[Open D3]`
+### 10.5 Models and cost
 
-Model IDs are pinned in configuration; no "latest" aliases. On 8 December 2026 the alias `gemini-pro-latest` resolved to `gemini-3.1-pro-preview` while `gemini-4-carbon` was available on the same key.
+Model IDs are pinned in configuration; no "latest" aliases. On 8 December 2026 the alias `gemini-pro-latest` resolved to `gemini-3.1-pro-preview` while `gemini-4-carbon` was available on the same key. Pau chose Opus for the daily editions on 8 December 2026 `[Pau]`; Fable 5.2 for the weekly note and Gemini 4 Carbon are Claude's calls.
 
-| Setting | Working default |
+| Setting | Chosen |
 |---|---|
 | `CLAUDE_MODEL_DAILY` | `claude-opus-5-5` |
 | `CLAUDE_MODEL_WEEKLY` | `claude-fable-5-2` |
@@ -403,7 +423,7 @@ Estimated monthly cost at list prices read on 8 December 2026:
 | Gemini search grounding | inside the 5,000 free requests a month on the paid tier | USD 0 |
 | **Total** | | **about USD 19** |
 
-With Fable 5.2 every day the total is about USD 29; with Sonnet 5.5 daily, about USD 13. The plan of 8 December gave about USD 16 because it counted 22 weekday runs; Saturday's edition brings the count to 26. The token counts are guesses, and search results returned to Claude also bill as input tokens. Phase 2 measures real use before D3 is closed.
+With Fable 5.2 every day the total is about USD 29; with Sonnet 5.5 daily, about USD 13. The plan of 8 December gave about USD 16 because it counted 22 weekday runs; Saturday's edition brings the count to 26. The token counts are guesses, and search results returned to Claude also bill as input tokens. Phase 2 measures real use and reports it to Pau.
 
 ## 11. Data contract (`data.json`, summary)
 
@@ -503,17 +523,20 @@ It answers three questions in under a minute: is risk rising, what moved, and wh
 - **Offline-first:** the last valid JSON is kept in `localStorage`, so the file opens at once without a network. The file also carries an embedded snapshot from the day it was built `[Claude]`, so it shows dated data on its very first open and can be reviewed before any JSON is public.
 - **Versions:** when the app meets a `schema_version` it does not know, it shows what it can and says that a newer file is available.
 - **Export:** an "Export to PDF" button (browser print with a print style sheet).
+- **Public** `[Claude]`: the app is also served at a web address by GitHub Pages. The page and the file are the same HTML.
+- **AI label** `[Claude]`: every model-written text is marked as AI-generated and not reviewed by a person.
+- **Attribution** `[Claude]`: Method and sources lists each source with the attribution its licence asks for.
 - **Fixed notice:** "Informational tool. Not investment advice."
 
 ## 13. Phases
 
 | Phase | Deliverable | Quality gate |
 |---|---|---|
-| **0. Verification** | CORS and `localStorage` test from `file://` in Chrome, Safari and Edge, against any public raw file, since the output repo does not exist yet. Probes of every source in section 7 from GitHub Actions on three mornings, with the run time measured and a note of which sources already hold D-1 values at 06:30 UTC (some daily series are published a day later). Probes of the news feeds and of Gemini grounding. A terms check per source, with URL and date. A listing check for the baskets | A confirmed source table; every metric confirmed, curated or dropped |
+| **0. Verification** | CORS and `localStorage` test from `file://` in Chrome, Safari and Edge, against any public raw file, since the output repo does not exist yet. Probes of every source in section 7 from GitHub Actions on three mornings, with the run time measured and a note of which sources already hold D-1 values at 06:30 UTC (some daily series are published a day later). Probes of the news feeds and of Gemini grounding. A terms check per source for public display by a non-commercial project, with URL and date. A listing check for the baskets | A confirmed source table; every metric confirmed, curated or dropped |
 | **1. Data pipeline** | `ingest` + news pool + `metrics` + matrix + index + bands + back-test; `data.json` without AI | A reasonable back-test in 2000, 2008, 2020 and 2022; schema validated |
-| **2. AI layer** | Prompts 01–06 in English, validators, merge, synthesis, cost measurement | Five trial days with outputs reviewed by Pau; cost measured and D3 closed |
+| **2. AI layer** | Prompts 01–06 in English, validators, merge, synthesis, cost measurement | Five trial days with outputs reviewed by Pau; cost measured and reported |
 | **3. HTML5 app** | The complete `CFO-App.html` | Visual review on desktop and mobile; works offline and with old data; the top block reads in under a minute |
-| **4. Production** | D1 and D2 closed; public output, cron on, alert issues, a guide for the CFO | Seven days in a row without intervention |
+| **4. Production** | D1 and D6 closed; public output and web address, cron on, alert issues, a short guide for readers | Seven days in a row without intervention |
 
 The Phase 0 plan drafted on 8 December 2026 predates v2 and was not approved; it is rewritten from this document.
 
@@ -523,23 +546,25 @@ The Phase 0 plan drafted on 8 December 2026 predates v2 and was not approved; it
 3. Create the free FRED key (fred.stlouisfed.org → My Account → API Keys).
 4. Paste the keys into GitHub → repo → Settings → Secrets and variables → Actions.
 5. Approve the quarterly update of the curated figures that Claude drafts (section 7.7).
-6. Close decisions D1 and D2 before phase 4, and subscribe to a price feed if D1 chooses one.
-7. Create the public output repository at phase 4 (Claude gives the steps).
-8. Replace the Claude project's description and instructions with the English versions Claude drafts.
-9. Send the HTML to the CFO.
+6. Close decisions D1 and D6 before phase 4, and subscribe to a price feed if D1 chooses one.
+7. Create the public output repository at phase 4, or switch on GitHub Pages in the private repo if D6 goes that way (Claude gives the steps). The public address shows the GitHub username.
+8. Check what a public site needs where he lives (a legal notice, a privacy note) before phase 4.
+9. Replace the Claude project's description and instructions with the English versions Claude drafts.
+10. Share the link or the file.
 
 ## 15. Open decisions
 
 | ID | Decision | Options | Working default |
 |---|---|---|---|
-| D1 | Price data | Free unofficial sources with derived values only; a licensed US-listed universe from USD 50 a month; local-market licences at several hundred dollars a month | Free sources through phases 0 to 2; choose before phase 4 |
-| D2 | Public or gated output | A public JSON, as approved; or a gated page with sign-in by emailed code (for example Cloudflare Access; its free tier is checked at phase 3), which gives up the "no sign-in" goal | Public only while everything published is derived or open; decide at phase 3 |
-| D3 | Model mix | Opus 5.5 daily with Fable 5.2 weekly (about USD 19 a month); Fable 5.2 every day (about USD 29); Sonnet 5.5 daily (about USD 13) | Opus 5.5 daily with Fable 5.2 weekly. On these estimates it sits above the EUR 15 target and Sonnet 5.5 sits below it; phase 2 measures before the choice is final |
+| D1 | Price data for a public tool | Free and official sources, publishing derived values only (a grey area where the source is unofficial); only data whose terms allow public reuse, at the cost of thinner cells; or a display licence (Tiingo quoted USD 250 a month at its startup rate) | Free sources through phases 0 to 2 with nothing published; choose before phase 4, after the Phase 0 terms check |
 | D5 | Baskets | Local tickers; or US-listed proxies | Decide after Phase 0 |
+| D6 | Hosting | A public output repo served by GitHub Pages, free; or the private repo publishing to GitHub Pages directly, which needs the paid GitHub Pro plan and removes the second repo and its deploy credential | Two repos, as approved; decide at phase 4 |
 
-D4 (language) is closed: English everywhere `[Pau]`.
+Closed `[Pau]`:
 
-One fact shapes D1 and D2: whether the "few friends" who receive the app are inside or outside Pau's company. Inside, an internal-use licence fits. Outside, it is display to third parties. **Working assumption `[Claude]`:** at least some are outside, the stricter case. Pau corrects it if that is wrong.
+- D2 (public or gated output): public.
+- D3 (model mix): Opus 5.5 for the daily editions. Fable 5.2 writes the weekly note, as in the default mix.
+- D4 (language): English everywhere.
 
 ## 16. Left to the builder
 - The chart library (ECharts or lightweight-charts) and the detailed visual design, applying the frontend-design skill.
