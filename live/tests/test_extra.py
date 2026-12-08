@@ -333,3 +333,33 @@ def test_yahoo_profile_keeps_the_fields_needed_for_the_value_at_close(monkeypatc
     errors = []
     assert extra.yahoo_profile("EVC", errors)["info"] == {"marketCap": 9.0e8, "impliedSharesOutstanding": 92_000_000, "currentPrice": 9.65}
     assert errors == []
+
+
+def test_worst_stats_gives_the_median_and_how_many_weeks_fell():
+    idx = pd.date_range("2026-01-02", periods=6, freq="W-FRI")
+    asset = pd.Series([-8.0, -6.0, 1.0, 48.0, 22.0, -4.0], index=idx)
+    # the average of these is +8.83, which says the opposite of what usually happened
+    assert extra.worst_stats(asset, list(idx)) == {"med": -1.5, "down": 3, "n": 6}
+
+
+def test_worst_stats_skips_weeks_without_a_return_and_is_none_when_nothing_is_left():
+    idx = pd.date_range("2026-01-02", periods=4, freq="W-FRI")
+    asset = pd.Series([-2.0, 4.0], index=idx[:2])
+    assert extra.worst_stats(asset, list(idx)) == {"med": 1.0, "down": 1, "n": 2}
+    assert extra.worst_stats(asset, []) is None
+
+
+def test_asset_record_reports_the_typical_move_in_the_worst_weeks():
+    df = _frame()
+    basket_w = extra.weekly_returns(df["Close"]) * 2
+    worst = extra.worst_weeks(basket_w, 5)
+    u = {"id": "X", "sym": "X", "name": "X", "grp": "bond", "ccy": "USD", "paths": False}
+    rec = extra.asset_record(u, df, basket_w, worst, *ARGS)
+    own = sorted(extra.weekly_returns(df["Close"])[d] for d in worst)
+    assert rec["worst_med"] == round(own[2], 2) and rec["worst_dn"] == sum(1 for x in own if x < 0) and rec["worst_n"] == 5
+
+
+def test_weeks_table_lines_the_asset_up_with_the_basket_week_by_week():
+    idx = pd.date_range("2026-01-02", periods=3, freq="W-FRI")
+    basket, asset = pd.Series([-9.0, -5.0, 2.0], index=idx), pd.Series([-3.0, 40.0], index=idx[:2])
+    assert extra.weeks_table(asset, basket, [idx[0], idx[1], idx[2]]) == [["2026-01-02", -9.0, -3.0], ["2026-01-09", -5.0, 40.0], ["2026-01-16", 2.0, None]]

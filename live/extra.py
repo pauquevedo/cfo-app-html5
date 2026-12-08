@@ -84,6 +84,19 @@ def _r(x, n=2):
 
 
 # ---------- statistics against the AI basket ----------
+def worst_stats(asset: pd.Series, dates):
+    """The typical move in those weeks: the median, and how many of them were falls. An average hides a single huge week."""
+    vals = [float(asset[d]) for d in dates if d in asset.index]
+    if not vals:
+        return None
+    return {"med": _r(float(np.median(vals))), "down": sum(1 for v in vals if v < 0), "n": len(vals)}
+
+
+def weeks_table(asset: pd.Series, basket: pd.Series, dates) -> list:
+    """Week by week: the basket's return and the asset's, in the order given."""
+    return [[d.strftime("%Y-%m-%d"), _r(basket[d]), _r(asset[d]) if d in asset.index else None] for d in dates]
+
+
 def weekly_returns(s: pd.Series) -> pd.Series:
     """Week-on-week change in per cent (weeks end on Friday). A week still in progress is left out."""
     s = s.dropna()
@@ -389,6 +402,8 @@ def asset_record(u: dict, df: pd.DataFrame, basket_w: pd.Series, worst, peak: dt
            "ch": window_changes(adj, quarter_start, year_start), "ma200": vs_ma200(adj), "yld": trailing_yield(divs, float(close.iloc[-1]), today),
            "vol": annual_vol(w), "c52": s52["corr"], "b52": s52["beta"], "c104": s104["corr"], "b104": s104["beta"],
            "worst": avg_in_weeks(w, worst), "pk": change_since(adj, peak), "dd": high_low(adj)["from_hi"]}
+    ws = worst_stats(w, worst)
+    rec["worst_med"], rec["worst_dn"], rec["worst_n"] = (ws["med"], ws["down"], ws["n"]) if ws else (None, None, 0)
     if est:
         rec["est_div"] = est
     if u["paths"]:

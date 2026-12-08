@@ -180,6 +180,7 @@ def main(argv=None):
         pks = [c["pk"] for c in companies if c["pk"] is not None]
         ai = {"peak": peak.isoformat(), "since_peak": _r(sum(pks) / len(pks)) if pks else None, "worst": [[d.strftime("%Y-%m-%d"), _r(basket_w[d])] for d in worst],
               "worst_avg": _r(sum(basket_w[d] for d in worst) / len(worst)) if worst else None,
+              "worst_med": (extra.worst_stats(basket_w, worst) or {}).get("med"),
               "vol": extra.annual_vol(basket_w), "weeks": len(basket_w), "n": len(cut)}
     assets, evc = [], {}
     try:
@@ -197,6 +198,8 @@ def main(argv=None):
             errors.append(f"asset {u['id']}: {type(e).__name__}")
     if "EVC" in xp:
         evc = extra.evc_detail(xp["EVC"], today)
+        ex = xp["EVC"][xp["EVC"].index.date < today]
+        evc["worst_weeks"] = extra.weeks_table(extra.weekly_returns(ex["Adj Close"]), basket_w, worst)
         evc["profile"] = extra.yahoo_profile("EVC", errors)
         last = next((a["last"] for a in assets if a["id"] == "EVC"), None)
         evc["mcap"] = extra.value_at_close(evc["profile"].get("info", {}), last)

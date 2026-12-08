@@ -75,6 +75,9 @@ def test_main_adds_the_basket_peak_the_extra_assets_and_the_company_block(tmp_pa
     assert len(doc["companies"]) == len(baskets) and "pk" in doc["companies"][0]
     assert doc["ai"]["peak"] <= "2026-12-08" and len(doc["ai"]["worst"]) == 10 and doc["ai"]["since_peak"] is not None
     assert doc["ai"]["worst_avg"] == round(sum(w[1] for w in doc["ai"]["worst"]) / 10, 2) and doc["ai"]["worst_avg"] < 0
+    falls = sorted(w[1] for w in doc["ai"]["worst"])
+    assert doc["ai"]["worst_med"] == round((falls[4] + falls[5]) / 2, 2)
+    assert len(doc["evc"]["worst_weeks"]) == 10 and doc["evc"]["worst_weeks"][0][:2] == doc["ai"]["worst"][0]
     ids = {a["id"] for a in doc["assets"]}
     assert {"EVC", "XEON", "VHYL", "KBE"} <= ids and "TLT" not in ids
     assert "no prices: TLT" in doc["errors"] and "sec submissions: TimeoutError" in doc["errors"]
