@@ -556,7 +556,7 @@
   source: edgar
   kind: json
   params:
-    url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001018724/us-gaap/PaymentsToAcquirePropertyPlantAndEquipment.json
+    url: https://data.sec.gov/api/xbrl/companyconcept/CIK0001018724/us-gaap/PaymentsToAcquireProductiveAssets.json
     records_path:
     - units
     - USD
