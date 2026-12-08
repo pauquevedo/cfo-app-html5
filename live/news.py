@@ -57,7 +57,7 @@ TERMS = [
     (r"\btsmc\b|foundry|\bsmic\b|intel foundry|wafer|\b2nm\b|\b3nm\b|asml|lithograph|applied materials|lam research|\bkla\b|tokyo electron|chip ?equipment|semiconductor", 3, "Chips"),
     (r"data ?cent(er|re)s?|hyperscal|coreweave|nebius|oracle cloud|equinix|digital realty|colocation|neocloud|server|arista|supermicro|\bdell\b|optical|networking", 3, "Infrastructure"),
     (r"microsoft|azure|alphabet|google cloud|amazon|\baws\b|\bmeta\b|capex|capital expenditure", 2, "Infrastructure"),
-    (r"power grid|electricity|utility|utilities|nuclear|gas turbine|grid connection|interconnection|\bpjm\b|ercot|megawatt|gigawatt|\bgw\b|vertiv|ge vernova|constellation|vistra|cooling|copper|rare earth|gallium|germanium|uranium", 2, "Energy"),
+    (r"power grid|electricity|utility|utilities|nuclear|gas turbine|grid connection|interconnection|\bpjm\b|ercot|megawatt|gigawatt|\bgw\b|vertiv|ge vernova|constellation|vistra|cooling|copper|rare earth|gallium|germanium|uranium|power demand|power plant", 3, "Energy"),
     (r"openai|anthropic|\bxai\b|mistral|deepseek|foundation model|\bllm\b|large language model|frontier model|chatgpt|gemini|claude", 2, "Models"),
     (r"palantir|servicenow|salesforce|adobe|\bsap\b|copilot|ai agents?|enterprise ai|software", 1, "Applications"),
 ]
@@ -69,6 +69,8 @@ REGION = [
     (r"europe|european|\beu\b|germany|german|france|french|\buk\b|britain|british|netherlands|dutch|asml|ecb|nordic|spain|italy", "Europe"),
 ]
 REGION_BY_SOURCE = {"Yonhap": "Asia ex-CN", "Korea Times": "Asia ex-CN", "ECB": "Europe", "Nikkei Asia": "Asia ex-CN", "SCMP Tech": "China/HK", "Federal Reserve": "US"}
+TIER1 = r"^(reuters|bloomberg|financial times|ft\.com|the wall street journal|wsj|cnbc|nikkei|barron|marketwatch|the information|axios|associated press|ap news|the economist|fortune|business insider|yahoo finance|forbes|the new york times|the washington post|semafor|bbc|cnn|politico|south china morning post|scmp|data center dynamics|datacenterdynamics|the next platform|trendforce|tom's hardware|the register|techcrunch|the verge|ars technica|wired|ee times|utility dive|data center knowledge|s&p global|moody's|fitch|federal reserve|ecb|bis|yonhap|korea times|the korea herald|digitimes|caixin|quartz|investopedia|seeking alpha|morningstar|the motley fool|tipranks|benzinga|investing\.com|electrek|ieee spectrum|sec\.gov)"
+LOW = r"(coinpaper|biggo|carboncredits|startup fortune|equiti|tradingkey|coincentral|blockonomi|ad hoc news|parameter|stocktitan|marketbeat|ainvest|gurufocus|finimize|newsbreak|msn$)"
 CENTRAL_BANK_OK = r"financial stability|interest rate|monetary policy|federal open market|fomc|rate decision|credit|bank"
 
 
@@ -153,9 +155,11 @@ def collect(now, feeds=FEEDS, fetcher=fetch):
             c = classify(title, summary, name)
             if not c:
                 continue
+            src = (pub or name).lower()
+            q = 0.4 if re.search(LOW, src) else 1.0 if (not pub or re.search(TIER1, src)) else 0.7
             kept += 1
             items.append({"title": title, "link": link, "source": pub or name, "via": name if pub else None, "date": when.strftime("%Y-%m-%dT%H:%MZ"),
-                          "summary": summary, "layer": c["layer"], "region": c["region"], "fin": c["fin"], "rel": round(c["score"] * w, 2)})
+                          "summary": summary, "layer": c["layer"], "region": c["region"], "fin": c["fin"], "rel": round(c["score"] * w * q, 2), "tier": 1 if q == 1.0 else 2 if q == 0.7 else 3})
         status.append({"source": name, "ok": True, "n": len(entries), "kept": kept})
     return items, status
 

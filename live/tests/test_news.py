@@ -41,3 +41,14 @@ def test_collect_survives_a_failing_feed_and_merge_dedups():
     merged = merge([], items)
     assert len(merged) == 1 and merged[0]["link"] == "https://a/1"
     assert len(merge(merged, items)) == 1
+
+
+def test_low_quality_publishers_rank_below_known_ones():
+    feeds = [("Google News · AI debt", "x", 1.0)]
+    def fetcher(name, url):
+        return [entry("Oracle sells $18bn of bonds to fund AI data centers - Reuters", 3, "https://r/1"),
+                entry("Meta data center developer seeks $1.5bn debt for AI campus - Coinpaper", 3, "https://c/1")]
+    items, _ = collect(NOW, feeds, fetcher)
+    by = {i["source"]: i for i in items}
+    assert by["Reuters"]["tier"] == 1 and by["Coinpaper"]["tier"] == 3
+    assert by["Reuters"]["rel"] > by["Coinpaper"]["rel"]
