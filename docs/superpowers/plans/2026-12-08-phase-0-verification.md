@@ -13,9 +13,11 @@
 ## Global Constraints
 
 - English for every identifier, document and commit message.
-- Python 3.12.
 - `pauquevedo/cfo-app-html5` stays private. The only public output of Phase 0 is two test files in the disposable repo `pauquevedo/cfo-cors-test`, pushed only after Pau says so in chat.
-- No secret in any repo. `GEMINI_API_KEY` exists only as a GitHub Actions secret that Pau sets himself. No other key is needed: FRED is read through its keyless CSV download.
+- No secret in any repo. `FRED_API_KEY` and `GEMINI_API_KEY` exist only as GitHub Actions secrets that Pau sets himself; he reported the FRED one as set on 8 December. FRED is probed twice: through its API with the key, which is the route the spec names, and through its keyless CSV download.
+- A key never reaches a results file, a commit or a log line. Keys are added at request time, identifiers are recorded without them, and the results document is redacted before it is written.
+- This session cannot call GitHub's Actions API (the proxy refuses those paths), so no step depends on it: a run is started by a push or by the schedule, and its outcome is read from the commit it pushes back and from the commit's check runs (`gh api repos/pauquevedo/cfo-app-html5/commits/<sha>/check-runs`, which the proxy allows).
+- Python 3.12 in the workflow. A newer local Python is fine for running the tests.
 - Results files hold metadata only: dates, counts, timings, names and error text. No downloaded price or series value is written anywhere.
 - Never invent. A probe that fails is an `error` row. A terms cell that the provider's page does not settle is `unclear`.
 - Schedule under test: 06:30 UTC, Monday to Saturday. "D-1" is the previous business day (Monday to Friday, no holiday calendar).
@@ -32,8 +34,8 @@ Failure modes the spec implies and that are most likely to bite. Each has its ch
 1. A source answers 200 with stale or empty data. It must come out `stale` or `empty`, never `ok`. *Task 2 tests.*
 2. A source raises, hangs or rate-limits in the middle of a run. That probe becomes an `error` row, the rest still run, and the results file is written. *Task 5 tests.*
 3. GitHub starts the scheduled run late, or skips a morning. The report shows each actual start time and lists the mornings without a run. *Task 7 tests.*
-4. A phone opens the HTML from a mail attachment, where scripts may not run. Each device is recorded, and the link route is tested beside the file route. *Task 1 matrix.*
-5. A new JSON is published and the reader presses Update at once. The cache delay is measured on both hosts. *Task 1 cache test.*
+4. On the reader's side: a phone opens the HTML from a mail attachment, where scripts may not run, or the reader presses Update right after a publish. Each device is recorded, the link route is tested beside the file route, and the cache delay is measured on both hosts. *Task 1 matrix and cache test.*
+5. An error message quotes the request URL, and with it a key. The results document is redacted before it is written. *Task 3 and Task 5 tests.*
 
 ## Hypotheses under test
 
@@ -43,12 +45,13 @@ Failure modes the spec implies and that are most likely to bite. Each has its ch
 4. Some daily series are not yet at D-1 at 06:30 UTC (spec 13).
 5. `raw.githubusercontent.com` caches for some minutes and can rate-limit; GitHub Pages is the first choice (spec 4.1).
 6. Gemini 4 Carbon grounds short and long prompts alike (spec 3).
-7. The feed URLs, the TWSE field names and the tickers in this plan are recalled, not verified. The dry run in Task 6 corrects them, and each correction is committed with the evidence.
+7. The feed URLs, the TWSE field names and the tickers in this plan are recalled, not verified. The dry runs in Task 6 correct them, and each correction is committed with the evidence.
+8. FRED's API with the key and its keyless CSV download return the same dates for the same series. The pipeline will use the API.
 
 ## What Pau does
 
 1. Creates the public repo `cfo-cors-test` and switches on GitHub Pages (about 3 minutes; Claude gives the clicks).
-2. Adds the `GEMINI_API_KEY` secret to `cfo-app-html5` (about 2 minutes; Claude gives the clicks, Pau pastes the key himself).
+2. Adds the `GEMINI_API_KEY` secret to `cfo-app-html5` (about 2 minutes; Claude gives the clicks, Pau pastes the key himself). He reported the `FRED_API_KEY` secret as set on 8 December; the dry run confirms its name and value.
 3. Says yes to merging the harness into `main`, so the schedule can run.
 4. Opens the test page in the seven cases of Task 1 and pastes each result (about 20 minutes).
 5. Approves the spec changes that come out of the source table.
@@ -70,7 +73,10 @@ phase0/
   probes/catalog.py             # Task 4: loaders
   probes/run.py                 # Task 5: runs everything, writes one results file
   probes/report.py              # Task 7: aggregates the results files
-  results/YYYY-MM-DD.json       # written by the workflow
+  results/YYYY-MM-DD.json       # written by the scheduled runs
+  results/dry/YYYY-MM-DD.json   # written by dry runs
+  results/_status.log           # one line per run with the outcome of each step
+  dry-run.txt                   # Task 6: a timestamp that each dry-run commit rewrites
   tests/__init__.py
   tests/test_model.py, test_fetchers.py, test_catalog.py, test_run.py, test_report.py, test_docs.py
 .github/workflows/phase0-probes.yml   # Task 6
@@ -266,17 +272,18 @@ class Fetched:
     meta: dict
 
 def parse_csv_dates(text: str, date_col: int | str, value_col: int | str, missing: str = ".") -> list[date]
-def parse_json_dates(payload, records_path: list[str], date_field: str | None,
-                     where: dict | None = None, date_format: str | None = None) -> list[date]
+def parse_json_dates(payload, records_path: list[str], date_field: str | None, where: dict | None = None,
+                     date_format: str | None = None, value_field: str | None = None, missing: str = ".") -> list[date]
 def parse_feed(text: str) -> tuple[list[date], str | None]      # item dates and the first title
 def parse_gdelt(payload: dict) -> list[date]                     # from articles[].seendate
 def parse_grounding(payload: dict) -> dict                       # grounded, queries, sources, model
 def summarize_history(df: pd.DataFrame) -> tuple[list[date], float | None]   # dates with a Close; mean Close x Volume, last 60 rows
 def name_matches(expected: str, found: str | None) -> bool
+def redact(text: str, secrets: Iterable[str]) -> str            # every secret of 8 characters or more becomes ***
 
 def fetch_csv(url: str, date_col: int | str, value_col: int | str, missing: str = ".") -> Fetched
 def fetch_json(url: str, records_path: list[str], date_field: str | None, where: dict | None = None,
-               date_format: str | None = None) -> Fetched
+               date_format: str | None = None, value_field: str | None = None, key_env: str | None = None) -> Fetched
 def fetch_yahoo(symbol: str) -> Fetched                # meta: name, currency, avg_value_60d
 def fetch_feed(url: str) -> Fetched                    # meta: items, first_title
 def fetch_gdelt(query: str, domains: list[str]) -> Fetched      # meta: items
@@ -290,6 +297,8 @@ FETCHERS: dict[str, Callable[..., Fetched]] = {"csv": fetch_csv, "json": fetch_j
 Decisions the tests do not fix:
 - `parse_csv_dates` accepts a column position or a header name and returns `[]` for a body that is not CSV. `fetch_csv` then puts the first 80 characters of the body in `meta["body_head"]`, so a "key required" page is recorded.
 - `date_format`: `None` is ISO `YYYY-MM-DD`; `"roc_yyymm"` and `"roc_yyymmdd"` are Taiwan calendar dates (year + 1911), and a month maps to its first day. When `date_field` is `None` the records are date strings.
+- `value_field`: a record whose value equals `missing` is not an observation. FRED's API sends `"."` for a day without a value.
+- `key_env` names an environment variable. Its value is sent as the query parameter `api_key` at request time and is stored nowhere; when the variable is unset, `fetch_json` raises `MissingKey`.
 - `name_matches`: the first word of three letters or more in `expected` appears in `found`, ignoring case.
 - `fetch_gdelt` calls `https://api.gdeltproject.org/api/v2/doc/doc` with `mode=artlist`, `format=json`, `maxrecords=250`, `timespan=24h`, `sort=datedesc`, and the query followed by `(domainis:a OR domainis:b ...)`.
 - `fetch_gemini` posts to `https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent` with the header `x-goog-api-key` from the environment variable `GEMINI_API_KEY` and the body `{"contents": [{"parts": [{"text": prompt}]}], "tools": [{"google_search": {}}]}`. `passed` is the `grounded` flag.
@@ -302,8 +311,8 @@ Decisions the tests do not fix:
 from datetime import date
 import pandas as pd
 import pytest
-from phase0.probes.fetchers import (MissingKey, fetch_gemini, name_matches, parse_csv_dates, parse_feed,
-                                    parse_gdelt, parse_grounding, parse_json_dates, summarize_history)
+from phase0.probes.fetchers import (MissingKey, fetch_gemini, fetch_json, name_matches, parse_csv_dates, parse_feed,
+                                    parse_gdelt, parse_grounding, parse_json_dates, redact, summarize_history)
 
 def test_csv_by_position_skips_missing_values():
     text = "observation_date,VIXCLS\n2026-12-07,16.1\n2026-12-08,.\n2026-12-09,15.4\n"
@@ -350,10 +359,20 @@ def test_history_summary_and_name_check():
     assert not name_matches("Disco", "Tokyo Electron Limited")
     assert not name_matches("Disco", None)
 
-def test_gemini_without_a_key_raises(monkeypatch):
+def test_json_skips_missing_values_and_redact_hides_keys():
+    obs = {"observations": [{"date": "2026-12-08", "value": "."}, {"date": "2026-12-09", "value": "15.4"}]}
+    assert parse_json_dates(obs, ["observations"], "date", value_field="value") == [date(2026, 12, 9)]
+    assert redact("400 for url: https://x/y?api_key=abcd1234efgh", ["abcd1234efgh", ""]) == "400 for url: https://x/y?api_key=***"
+    assert redact("short ab stays", ["ab"]) == "short ab stays"
+
+def test_a_missing_key_raises(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("FRED_API_KEY", raising=False)
     with pytest.raises(MissingKey):
         fetch_gemini("gemini-4-carbon", "hello")
+    with pytest.raises(MissingKey):
+        fetch_json("https://api.stlouisfed.org/fred/series/observations?series_id=VIXCLS&file_type=json",
+                   ["observations"], "date", value_field="value", key_env="FRED_API_KEY")
 ```
 
 - [ ] **Step 2: Run them and see them fail.**
@@ -366,7 +385,7 @@ Expected: FAIL, `ModuleNotFoundError: No module named 'phase0.probes.fetchers'`
 - [ ] **Step 4: Run them and see them pass.**
 
 Run: `pytest phase0/tests/test_fetchers.py -q`
-Expected: 8 passed
+Expected: 9 passed
 
 - [ ] **Step 5: Commit.**
 
@@ -402,6 +421,7 @@ def load_baskets(path: Path) -> list[Basket]
 **Catalog content.** `params` are the keyword arguments of the entry's fetcher. URL patterns:
 
 - FRED, kind `csv`: `https://fred.stlouisfed.org/graph/fredgraph.csv?id=<SERIES>`, columns 0 and 1.
+- FRED API, kind `json`: `https://api.stlouisfed.org/fred/series/observations?series_id=<SERIES>&file_type=json`, path `observations`, date field `date`, value field `value`, `key_env` `FRED_API_KEY`. Every FRED row in the table below has a twin through this route, with the id `fredapi_<series>` and the same metric, frequency and `min_years`.
 - Stooq, kind `csv`: `https://stooq.com/q/d/l/?s=<symbol>&i=d`, columns 0 and 4.
 - ECB, kind `csv`: `https://data-api.ecb.europa.eu/service/data/<FLOW>/<KEY>?format=csvdata`, columns `TIME_PERIOD` and `OBS_VALUE`.
 - EDGAR concept, kind `json`: `https://data.sec.gov/api/xbrl/companyconcept/CIK<10 digits>/us-gaap/<Tag>.json`, path `units` then `USD` (`USD/shares` for a per-share tag), date field `end`.
@@ -586,11 +606,14 @@ git add phase0 && git commit -m "phase 0: probe catalog and basket candidates"
 ```python
 def run_all(catalog: list[Entry], baskets: list[Basket], *, run_date: date, fetchers: dict = FETCHERS,
             timeout_s: float = 30, budget_s: float = 1200) -> dict
-def write_results(doc: dict, out_dir: Path) -> Path      # out_dir/<run_date>.json
-def main(argv: list[str] | None = None) -> int           # python -m phase0.probes.run [--out phase0/results] [--only PREFIX]
+def write_results(doc: dict, out_dir: Path, secrets: Iterable[str] | None = None) -> Path
+    # writes out_dir/<run_date>.json; secrets default to the values of FRED_API_KEY and GEMINI_API_KEY
+def main(argv: list[str] | None = None) -> int
+    # python -m phase0.probes.run [--out phase0/results] [--only PREFIX]
+    #                             [--catalog phase0/catalog.yaml] [--baskets phase0/baskets.yaml]
 ```
 
-The returned document is `{"schema": "phase0-1", "run_date", "started_at", "finished_at", "seconds", "runner", "results": [...]}`, with UTC ISO times, `runner` taken from `GITHUB_RUN_ID` or `"local"`, and each result a `ProbeResult` as a dict with ISO dates.
+The returned document is `{"schema": "phase0-1", "run_date", "started_at", "finished_at", "seconds", "runner", "fatal", "results": [...]}`, with UTC ISO times, `runner` taken from `GITHUB_RUN_ID` or `"local"`, `fatal` null, and each result a `ProbeResult` as a dict with ISO dates.
 
 Decisions the tests do not fix:
 - Each fetch runs in a worker thread and is abandoned after `timeout_s` (120 for kind `gemini`); its error text is then exactly `timeout`. An exception gives its own text, and `MissingKey` gives `skipped`.
@@ -598,16 +621,18 @@ Decisions the tests do not fix:
 - Kinds `page` and `gemini` become `check_result(passed=meta["passed"], ...)`; the other kinds go through `evaluate`.
 - Each basket symbol, `local` and `us`, becomes a result with id `basket:<symbol>`, source `yahoo`, frequency `daily` and `min_years` 0, and `meta["name_ok"] = name_matches(basket.name, meta["name"])`. A symbol that is also a catalog entry is fetched once and reported under both ids.
 - Once `budget_s` has passed, every remaining probe is an error with the text `budget exceeded`.
-- `main` uses today's UTC date and returns 0 whenever the file is written.
+- `write_results` runs `redact` over the serialized document before it writes the file.
+- `main` uses today's UTC date. It catches any exception raised outside a probe, such as a catalog that does not load, and then writes a document whose `fatal` holds the error text and whose `results` is empty. It returns 0 whenever a file is written, and prints one line of counts by status.
 
 - [ ] **Step 1: Write the failing tests.**
 
 ```python
+import json
 import time
 from datetime import date
 from phase0.probes.catalog import Basket, Entry
 from phase0.probes.fetchers import Fetched, MissingKey
-from phase0.probes.run import run_all, write_results
+from phase0.probes.run import main, run_all, write_results
 
 RUN = date(2026, 12, 10)
 
@@ -661,6 +686,19 @@ def test_page_checks_and_metadata_only():
     assert set(by["b"]) == {"id", "source", "identifier", "status", "first", "last", "n_obs", "years",
                             "d1", "seconds", "error", "meta"}
     assert by["b"]["last"] == "2026-12-09" and doc["run_date"] == "2026-12-10" and doc["schema"] == "phase0-1"
+
+def test_keys_never_reach_the_results_file(tmp_path, monkeypatch):
+    monkeypatch.setenv("FRED_API_KEY", "abcd1234efgh")
+    def leaky(**_):
+        raise RuntimeError("400 Client Error for url: https://api.stlouisfed.org/x?api_key=abcd1234efgh")
+    doc = run_all([entry("a", "leaky")], [], run_date=RUN, fetchers={"leaky": leaky})
+    text = write_results(doc, tmp_path).read_text()
+    assert "abcd1234efgh" not in text and "api_key=***" in text
+
+def test_a_fatal_error_still_writes_a_file(tmp_path):
+    assert main(["--out", str(tmp_path), "--catalog", str(tmp_path / "missing.yaml")]) == 0
+    doc = json.loads(next(tmp_path.glob("*.json")).read_text())
+    assert "missing.yaml" in doc["fatal"] and doc["results"] == []
 ```
 
 - [ ] **Step 2: Run them and see them fail.**
@@ -673,7 +711,7 @@ Expected: FAIL, `ModuleNotFoundError: No module named 'phase0.probes.run'`
 - [ ] **Step 4: Run the whole suite.**
 
 Run: `pytest phase0/tests -q`
-Expected: 24 passed
+Expected: 27 passed
 
 - [ ] **Step 5: Commit.**
 
@@ -683,14 +721,16 @@ git add phase0 && git commit -m "phase 0: probe runner with timeouts and one res
 
 ---
 
-### Task 6: Workflow, dry run and merge
+### Task 6: Workflow, dry runs and the schedule
 
 **Files:**
-- Create: `.github/workflows/phase0-probes.yml`
+- Create: `.github/workflows/phase0-probes.yml`, `phase0/dry-run.txt`
 
 **Interfaces:**
-- Consumes: `python -m phase0.probes.run --out phase0/results` (Task 5).
-- Produces: one commit a morning on `main` that adds `phase0/results/YYYY-MM-DD.json`.
+- Consumes: `python -m phase0.probes.run --out <dir>` (Task 5).
+- Produces: a bot commit after every probe run. A scheduled run adds `phase0/results/YYYY-MM-DD.json` on `main`; a dry run adds `phase0/results/dry/YYYY-MM-DD.json` on the branch it ran from. Every probe run appends a line to `phase0/results/_status.log`.
+
+How runs start, since this session cannot call the Actions API: a push that touches `phase0/` runs the tests; when the last commit of the push has `[dry-run]` in its message, it also runs the probes, on that branch; the schedule runs the probes from `main`; Pau can press "Run workflow" in the Actions tab. Pushes made by the workflow's own token start no new run.
 
 - [ ] **Step 1: Write the workflow.** Use the current major tag of each action.
 
@@ -714,26 +754,37 @@ jobs:
       - run: pip install -r phase0/requirements.txt
       - run: pytest phase0/tests -q
   probe:
-    if: github.event_name != 'push'
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[dry-run]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions: {contents: write}
     env:
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      OUT: ${{ github.event_name == 'schedule' && 'phase0/results' || 'phase0/results/dry' }}
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -r phase0/requirements.txt
-      - run: python -m phase0.probes.run --out phase0/results
-      - name: Commit results
+      - id: install
+        continue-on-error: true
+        run: pip install -r phase0/requirements.txt
+      - id: probes
+        if: steps.install.outcome == 'success'
+        continue-on-error: true
+        run: python -m phase0.probes.run --out "$OUT"
+      - name: Commit results and status
+        if: always()
         run: |
+          mkdir -p phase0/results
+          echo "$(date -u +%FT%TZ) ${{ github.event_name }} ${{ github.sha }} install=${{ steps.install.outcome }} probes=${{ steps.probes.outcome }}" >> phase0/results/_status.log
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add phase0/results
-          git commit -m "phase 0: probe results $(date -u +%F)" || exit 0
-          git pull --rebase
-          git push
+          git commit -m "phase 0: probe run $(date -u +%F), ${{ github.event_name }}"
+          git pull --rebase origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"
 ```
 
 - [ ] **Step 2: Check that it parses.**
@@ -741,24 +792,33 @@ jobs:
 Run: `python -c "import yaml; print(sorted(yaml.safe_load(open('.github/workflows/phase0-probes.yml'))['jobs']))"`
 Expected: `['probe', 'test']`
 
-- [ ] **Step 3: Commit and push the branch.**
+- [ ] **Step 3: Push and see the tests pass on GitHub.**
 
 ```bash
-git add .github && git commit -m "phase 0: scheduled probe workflow" && git push -u origin phase-0
+git add .github && git commit -m "phase 0: probe workflow" && git push -u origin phase-0
 ```
 
-- [ ] **Step 4: Pau adds the `GEMINI_API_KEY` secret** (Settings → Secrets and variables → Actions). Claude gives the clicks; Pau pastes the key.
+Run, a few minutes later: `gh api repos/pauquevedo/cfo-app-html5/commits/$(git rev-parse HEAD)/check-runs --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv'`
+Expected: `test	completed	success`. A failure shows here without its log; reproduce it locally.
 
-- [ ] **Step 5: With Pau's go-ahead, merge `phase-0` into `main` and push.**
+- [ ] **Step 4: Pau adds the `GEMINI_API_KEY` secret** (Settings → Secrets and variables → Actions → New repository secret). Claude gives the clicks; Pau pastes the key. A key made only for this repo is better than the one the Gemini skill uses, so that either can be revoked alone. He reported `FRED_API_KEY` as set on 8 December.
 
-- [ ] **Step 6: Dry run.** Start the workflow by hand: `gh api -X POST repos/pauquevedo/cfo-app-html5/actions/workflows/phase0-probes.yml/dispatches -f ref=main`. If that call is refused, Pau presses "Run workflow" in the Actions tab.
+- [ ] **Step 5: First dry run, on `phase-0`.**
 
-Run: `git pull origin main && python -c "import json,glob; d=json.load(open(sorted(glob.glob('phase0/results/*.json'))[-1])); print(d['seconds'], sorted({r['status'] for r in d['results']}))"`
-Expected: a results file for today, under 1200 seconds.
+```bash
+date -u +%FT%TZ > phase0/dry-run.txt
+git add phase0/dry-run.txt && git commit -m "phase 0: dry run 1 [dry-run]" && git push
+```
 
-- [ ] **Step 7: Correct what was recalled wrongly.** For every `error` or `empty` row, read the error and decide: a wrong identifier, URL, field name or ticker is corrected in `catalog.yaml` or `baskets.yaml` (find the right one on the provider's own site, and say in the commit message what changed and why); a real block, rate limit or missing key is left as it is, because that is the finding. Repeat Step 6 until only real failures remain, and at most three times.
+Wait for the bot's commit: poll `git fetch origin phase-0` once a minute, for up to 30 minutes, and then `git pull`.
+Run: `tail -1 phase0/results/_status.log && python -c "import json,glob; d=json.load(open(sorted(glob.glob('phase0/results/dry/*.json'))[-1])); print(round(d['seconds']), d['fatal'], sorted({r['status'] for r in d['results']}))"`
+Expected: `install=success probes=success`, under 1200 seconds, `None`, and the set of statuses. If no bot commit comes back within 30 minutes, read the commit's check runs as in Step 3 and ask Pau to paste the error from the Actions tab.
 
-- [ ] **Step 8: Let the schedule run** on at least three mornings. No action on those days.
+- [ ] **Step 6: Correct what was recalled wrongly.** For every `error`, `empty` or `skipped` row, read the error and decide. A wrong identifier, URL, field name or ticker is corrected in `catalog.yaml` or `baskets.yaml`: find the right one on the provider's own site, and say in the commit message what changed and why. A `skipped` row means the run did not see a key: check the secret's name with Pau. A real block or rate limit stays as it is, because that is the finding. Each correction commit rewrites `phase0/dry-run.txt`, carries `[dry-run]` and is read as in Step 5. At most three rounds.
+
+- [ ] **Step 7: With Pau's go-ahead, merge `phase-0` into `main` and push.** From then on the schedule runs at 06:30 UTC, Monday to Saturday.
+
+- [ ] **Step 8: Let the schedule run on at least three mornings.** Each day, check that a bot commit for that morning arrived on `main`; a morning without one is recorded as missed.
 
 ---
 
@@ -774,14 +834,14 @@ Expected: a results file for today, under 1200 seconds.
 - Produces:
 
 ```python
-def load_results(results_dir: Path) -> list[dict]          # sorted by run_date
+def load_results(results_dir: Path) -> list[dict]          # top-level *.json only, so dry runs do not count; sorted by run_date
 def summarize(runs: list[dict]) -> list[dict]              # one row per probe id
 def missing_mornings(runs: list[dict]) -> list[str]        # Monday-to-Saturday dates between the first and last run with no file
 def render_markdown(rows: list[dict], runs: list[dict]) -> str
 def main(argv: list[str] | None = None) -> int             # python -m phase0.probes.report --results phase0/results --out docs/phase0/probe-report.md
 ```
 
-A row holds `id`, `source`, `identifier`, `days_ok`, `days_run`, `statuses` (in run order), `first` (earliest seen), `years` (largest seen), `d1_days`, `median_seconds`, `last_error` (the most recent error text seen) and the latest `meta`. The run log uses whole minutes. The markdown has six parts: a run log (`| date | start, UTC | minutes after 06:30 | run minutes |`), mornings without a run, series, basket listings (symbol, name, name check, currency, first date, average traded value), feeds and pages, and the Gemini grounding count.
+A row holds `id`, `source`, `identifier`, `days_ok`, `days_run`, `statuses` (in run order), `first` (earliest seen), `years` (largest seen), `d1_days`, `median_seconds`, `last_error` (the most recent error text seen) and the latest `meta`. The run log uses whole minutes. The markdown has six parts: a run log (`| date | start, UTC | minutes after 06:30 | run minutes |`), mornings without a run and runs that stopped with `fatal` (read with `.get`), series, basket listings (symbol, name, name check, currency, first date, average traded value), feeds and pages, and the Gemini grounding count.
 
 - [ ] **Step 1: Write the failing tests.**
 
@@ -926,7 +986,7 @@ git add docs/phase0/terms.md phase0/tests/test_docs.py && git commit -m "phase 0
 - [ ] **Step 3: Run the document tests.**
 
 Run: `pytest phase0/tests -q`
-Expected: 29 passed
+Expected: 32 passed
 
 - [ ] **Step 4: Commit, push, and send both documents to Pau** with the proposed spec changes in the message.
 
