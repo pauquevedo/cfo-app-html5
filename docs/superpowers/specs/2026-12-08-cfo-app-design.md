@@ -1,219 +1,528 @@
-# CFO App HTML5 — Documento de diseño
+# CFO App HTML5 — Design document v2.0
 
-**Fecha:** 2026-12-08 · **Estado:** aprobado por Pau (2026-12-08) · **Autor:** Claude con Pau
+**Date:** 2026-12-08 · **Status:** PROPOSED, awaiting Pau's approval · **Authors:** Claude with Pau · **Supersedes:** v1.0 (approved by Pau on 2026-12-08; it stays on `main` until this version is approved)
+
+**Where v2 comes from.** On 8 December 2026 Pau asked for global coverage, NVIDIA's layers, a daily Claude + Gemini assessment of yesterday and of the last 7 days, links to the news behind it, and everything in English. Claude researched the data sources and debated the approach with Gemini in two rounds. The result is the plan "AI Cycle Monitor: global monitoring plan" (a Claude Doc; summary in the Claude project as `claude/ai-cycle-monitor-plan-v2-summary.md`), which Pau approved the same day. This document folds that plan into the design.
+
+**Who decided what.** `[Pau]` = stated or approved by Pau. `[Claude]` = Claude's call, open to correction. `[Open]` = pending decision with a working default (section 15).
+
+Facts about sources, prices and licence terms were read on 8 December 2026; Phase 0 re-checks them. Readings of licence terms are not legal advice.
 
 ---
 
-## 1. Intención y porqué
+## 0. What changed from v1.0
 
-Pau quiere dar a su CFO (y a algunos amigos) una herramienta para **entender el mercado de la IA**: en qué punto del ciclo estamos, si se está enfriando o recalentando y por dónde podría romperse (deuda de data centers, bancos, China). El CFO debe poder usarla solo, cuando quiera, sin volver a pedirle nada a Pau y sin instalar ni iniciar sesión en nada. Tiene que ser **realmente impactante y técnicamente sólida**, porque el lector es un CFO y va a detectar cualquier dato flojo.
+| Area | v1.0 | v2.0 |
+|---|---|---|
+| Language | Spanish | English everywhere: app, prompts, analysis, identifiers `[Pau]` |
+| Regions | US core plus one China/Taiwan block | US, Europe, China/HK, Asia ex-China (Taiwan, Korea, Japan) `[Pau]` |
+| Layers | Five metric blocks only | NVIDIA's five layers by four regions on top, ten sub-layers on drill-down; the five metric blocks keep feeding the index `[Pau]` |
+| News | Hand-kept event log | Daily news pool from allow-listed feeds, ranked by both models, with links `[Pau: links; Claude: method]` |
+| Time lens | Deltas in text | A Yesterday / Last 7 days switch drives the whole top block `[Pau]` |
+| AI flow | Two analyses and a synthesis | The same, plus discovery, independent news scoring by item ID and a merge step `[Claude]` |
+| Credit series shown | ICE spreads with history | ICE spreads internal only; Fed-produced stress indices on screen `[Claude]` |
+| Repositories | One repo, made public in production | Private pipeline repo plus a public output repo that holds only the published JSON `[Claude]` |
+| Models | `claude-fable-5-2` everywhere; "latest Gemini Pro" | Pinned IDs: Opus 5.5 daily, Fable 5.2 weekly, a Gemini 4 model `[Open D3]` |
+| JSON | Spanish keys, `datos.json` | English keys, `data.json`, schema 2.0 `[Claude]` |
 
-**Propósito decidido por Pau:** entender el mercado. No sirve para tomar decisiones de tesorería ni para hacer trading.
+Unchanged: single HTML file reading one JSON, GitHub Actions at 06:30 UTC, the AI Temperature index with bands, the back-test, the dot-com panel, API keys kept in GitHub Secrets.
 
-## 2. Objetivos, no objetivos y anti-objetivos
+## 1. Intent and why
 
-**Objetivos**
-- Un único archivo `.html` que funciona con doble clic (`file://`) en cualquier navegador moderno, en escritorio y móvil.
-- Un botón «Actualizar» que carga el análisis del día. Sin cuentas ni claves para el usuario final.
-- Actualización diaria **100 % automática**, sin intervención de Pau.
-- Un índice compuesto «Temperatura IA» (0–100) con banda de confianza y su evolución histórica.
-- Métricas en 5 bloques (sección 6), cada una con fuente, frecuencia y fecha.
-- Análisis diario de Claude Fable y de Gemini por separado, más una síntesis de acuerdos y desacuerdos.
-- Comparación con la burbuja puntocom (1995–2002).
+Pau wants to give his company's CFO (and a few friends) a tool to **understand the AI market**: where we are in the cycle, whether it is cooling or overheating, and where it could break (data-centre debt, banks, China). The CFO must be able to use it alone, whenever he wants, without asking Pau for anything and without installing or signing in to anything. It has to be **impressive and technically sound**: the reader is a CFO and will spot any weak number. `[Pau]`
 
-**No objetivos**
-- No recomienda comprar ni vender. No hay carteras ni alertas de trading.
-- No hay datos intradía ni en tiempo real: la granularidad es diaria.
-- No hay usuarios, login ni personalización.
+**Purpose decided by Pau:** understanding the market. It is not for treasury decisions or trading.
 
-**Anti-objetivos (sería un fracaso aunque funcionara)**
-- Presentar datos inventados, desfasados o trimestrales como si fueran de hoy.
-- Un tono sensacionalista («¡viene el crash!») que haga perder credibilidad ante un CFO.
-- Exponer claves de API en el HTML o en el repositorio.
-- Que un día sin datos deje la app rota o en blanco.
+**New in v2** `[Pau]`: the monitor covers AI in stock markets worldwide, reads it by NVIDIA's layers, opens with a daily block showing what mattered yesterday and over the last 7 days as judged jointly by Claude and Gemini, links to the most relevant news from credible free sources, and stays rich without being overwhelming.
 
-## 3. Restricciones
+## 2. Goals, non-goals and anti-goals
 
-- Un HTML abierto desde `file://` no puede llamar a la mayoría de APIs financieras (CORS) ni guardar secretos. Por eso **todo el cálculo y la IA ocurren en el pipeline**, y el HTML solo lee el JSON.
-- `raw.githubusercontent.com` sirve con `Access-Control-Allow-Origin: *`, así que el HTML puede leer el JSON del repo público desde `file://`. **Hay que verificarlo en la fase 0** en Chrome, Safari y Edge. Plan B: GitHub Pages, que también sirve con CORS abierto.
-- Fuentes de datos gratuitas, o con un coste mínimo justificado.
-- Coste de API de IA: objetivo por debajo de 15 €/mes.
+**Goals**
+- A single `.html` file that works by double-click (`file://`) in any modern browser, on desktop and mobile.
+- An "Update" button that loads the day's analysis. No accounts or keys for the end user.
+- A **100 % automatic** daily update, with no action from Pau.
+- A composite "AI Temperature" index (0–100) with a confidence band and its history.
+- A top block that answers three questions in under a minute: is risk rising, what moved, and why. A Yesterday / Last 7 days switch drives it.
+- A 5 × 4 matrix: NVIDIA's five layers by four regions, with ten sub-layers on drill-down.
+- Top developments with links: three for Yesterday, five for Last 7 days.
+- Metrics in five blocks (section 8), each with source, frequency and date.
+- Daily analysis by Claude and by Gemini separately, plus a synthesis of agreements and disagreements.
+- Comparison with the dot-com bubble (1995–2002).
 
-## 4. Enfoques considerados
+**Non-goals**
+- No buy or sell recommendations. No portfolios or trading alerts.
+- No intraday or real-time data: daily granularity.
+- No users, login or personalisation (unless decision D2 moves the JSON behind a gate).
+- No article text: headlines and links only.
 
-| Enfoque | Ventajas | Desventajas | Decisión |
+**Anti-goals (a failure even if it works)**
+- Invented, stale or quarterly data presented as today's.
+- A sensational tone ("the crash is coming!") that loses a CFO's trust.
+- API keys exposed in the HTML or in a repository.
+- A day without data leaving the app broken or blank.
+- New in v2: a number or a link invented by a model.
+- New in v2: publishing data that a source's licence forbids.
+- New in v2: a page so dense that the CFO stops reading it.
+
+## 3. Constraints
+
+- An HTML file opened from `file://` cannot call most financial APIs (CORS) or keep secrets. **All computing and all AI happen in the pipeline**; the HTML only reads the JSON.
+- `raw.githubusercontent.com` serves with `Access-Control-Allow-Origin: *`, so the HTML can read a public JSON from `file://`. **To verify in Phase 0** in Chrome, Safari and Edge. Plan B: GitHub Pages.
+- Data sources are free, or carry a minimal, justified cost. `[Pau]`
+- AI API cost target: under EUR 15 a month. The v2 estimate is about USD 16 a month with the default model mix (section 10.5); phase 2 measures it.
+- **Licences.** No source found on 8 December 2026 offers daily prices for a global universe that is free, reliable and licensed for publication at once. The publishing rule in section 7.3 follows from this.
+- **Search grounding is not guaranteed.** In the 8 December test, none of three long Gemini answers on the alias `gemini-pro-latest` carried grounding metadata, and one said its search had returned nothing. The pipeline checks for it on every call that relies on search.
+- English for everything a reader or builder sees. `[Pau]`
+
+## 4. Approaches considered
+
+### 4.1 Delivery (decided in v1.0)
+
+| Approach | Pros | Cons | Decision |
 |---|---|---|---|
-| **A. Tarea programada en el Mac de Pau** (Claude Code con su suscripción) | Sin coste de API | Depende de que el Mac esté encendido; frágil | Descartado como solución final |
-| **B. GitHub Actions + repo público + HTML que lee el JSON** | 100 % automático, fiable, gratis salvo la API, sin secretos en el cliente | El JSON y el código son públicos (no contienen nada sensible) | **Elegido por Pau** |
-| C. Repo privado + Cloudflare Worker como intermediario | Todo privado | Más piezas para montar y mantener, a cambio de poco | Descartado |
-| D. Token de GitHub dentro del HTML para leer un repo privado | — | Filtraría el token a cualquiera que reciba el archivo | Descartado (inseguro) |
+| A. Scheduled task on Pau's Mac (Claude Code on his subscription) | No API cost | Depends on the Mac being on; fragile | Rejected as the final solution |
+| B. GitHub Actions + a public JSON + an HTML that reads it | 100 % automatic, reliable, free apart from the APIs, no secrets on the client | What is published is public | **Chosen by Pau** |
+| C. Private repo + a Cloudflare Worker in between | Everything private | More parts to build and maintain | Rejected in v1.0; reopened only if D2 chooses a gated page |
+| D. A GitHub token inside the HTML to read a private repo | — | Leaks the token to anyone who gets the file | Rejected (insecure) |
 
-**Repositorio:** `pauquevedo/cfo-app-html5`. Arranca **privado** mientras solo contiene documentación y se hace **público** al entrar en producción (fase 3). Nunca contiene secretos.
+**v2 refinement** `[Claude]`: approach B is kept, but the pipeline and the published JSON live in two repositories. `pauquevedo/cfo-app-html5` stays **private** and holds code, raw downloads and history. A second, public repository receives only `data.json` and the published history. Reason: raw vendor prices and ICE data must never be public (section 7.3), and v1.0 would have exposed `data/raw/` when the repo went public.
 
-## 5. Arquitectura
+### 4.2 Where the news comes from (new)
+
+| Approach | Pros | Cons | Decision |
+|---|---|---|---|
+| A. Hand-kept event log (v1.0) | Simple; no link risk | Needs a person; no daily view | Superseded |
+| B. The models search the web freely; a script validates quotes afterwards | Wide discovery | Fragile against paywalls and bot blocks; invented or dead links are possible | Rejected |
+| C. A deterministic news pool from allow-listed feeds; both models rank items by ID; search only proposes "missed stories" that must pass checks | A link cannot be invented; both models judge the same evidence; auditable | Coverage is limited to the allow-list; feeds need upkeep | **Chosen** `[Claude]`; Gemini accepted it in the debate; approved with the plan |
+
+### 4.3 How the AI step runs
+
+| Approach | Pros | Cons | Decision |
+|---|---|---|---|
+| A. API keys in the pipeline, fixed versioned prompts | Same procedure every day; strict validation | A monthly bill | **Chosen** (as in v1.0) |
+| B. Claude Code GitHub Action with a subscription token | No extra cost; can search and read sources | Anthropic sizes plan limits for ordinary individual use and points developers of products and services to API keys; less uniform output | Not chosen |
+| C. Claude cloud scheduled task | Fastest to start; can reuse the Gemini skill | Least uniform output; depends on plan limits | Not chosen for the daily run |
+
+### 4.4 Regional prices `[Open D5]`
+
+Local tickers (SK Hynix in Seoul, Tokyo Electron in Tokyo) give the cleanest regional read but need a source for every exchange. US-listed proxies (ADRs and country or sector ETFs) need one US source, one currency and one calendar, but miss names without a liquid US listing. Phase 0 shows which sources hold up; the decision follows.
+
+## 5. Framework: layers and regions (new)
+
+### 5.1 The matrix
+
+The monitor reads the AI trade as a 5 × 4 matrix. Rows are the five layers Jensen Huang set out at Davos in January 2026 and in the NVIDIA post "AI Is a 5-Layer Cake" (10 March 2026, https://blogs.nvidia.com/blog/ai-5-layer-cake). Columns are four regions. The project's ten sub-layers sit inside the five layers.
+
+| NVIDIA layer | Sub-layers (IDs) |
+|---|---|
+| 1 Energy | `raw_materials` (copper, rare earths, gallium, germanium, lithium, uranium, gas, electricity); `power_cooling` |
+| 2 Chips | `equipment`; `foundry`; `design_memory` |
+| 3 Infrastructure | `network_servers` (networking, optics, servers); `datacenters_neoclouds`; `hyperscalers` |
+| 4 Models | `model_labs` |
+| 5 Applications | `applications` |
+
+Regions: `us`, `europe`, `china_hk`, `asia_ex_china` (Taiwan, Korea, Japan).
+
+Debt and financing is a lens across layers 1 to 3, not a sixth layer. It has its own view (section 12) and its own block of metrics (section 8).
+
+### 5.2 Candidate baskets
+
+Names are candidates. Phase 0 confirms tickers, listing status, liquidity and data availability.
+
+| Layer | United States | Europe | China / HK | Asia ex-China |
+|---|---|---|---|---|
+| 1 Energy | Constellation, Vistra, GE Vernova, Vertiv, Eaton; Freeport-McMoRan, MP Materials | Siemens Energy, Schneider Electric, ABB, Legrand, Prysmian | Thin | Delta Electronics; HD Hyundai Electric, LS Electric, Doosan Enerbility; Hitachi |
+| 2 Chips | Applied Materials, Lam Research, KLA; Intel; NVIDIA, AMD, Broadcom, Marvell, Micron | ASML, ASM International, BE Semiconductor; Infineon, STMicroelectronics; Arm | NAURA, AMEC; SMIC, Hua Hong; Cambricon, Hygon | Tokyo Electron, Advantest, Disco, Lasertec; TSMC, MediaTek; SK Hynix, Samsung |
+| 3 Infrastructure | Arista, Cisco, Coherent, Supermicro, Dell; Equinix, Digital Realty, CoreWeave, Oracle; Microsoft, Amazon, Alphabet, Meta | Nokia; Nebius, OVHcloud; no hyperscaler | Innolight, Eoptolink, Foxconn Industrial Internet, Inspur, Lenovo; GDS, Kingsoft Cloud; Alibaba, Tencent, Baidu | Hon Hai, Quanta, Wiwynn, Wistron; Fujikura; SoftBank, Naver |
+| 4 Models | Labs such as OpenAI and Anthropic, tracked as dated entries (funding, revenue, cash burn) | Mistral, as dated entries | Labs as dated entries (Alibaba, Tencent and Baidu sit in layer 3) | Thin |
+| 5 Applications | Palantir, ServiceNow, Salesforce, Adobe | SAP | Thin | Thin |
+
+### 5.3 Basket rules `[Claude]`
+
+- Each cell and each sub-layer is an **equal-weight basket** of its constituents.
+- Baskets are computed in USD and **rebased to 100 on 2022-11-30** (the launch of ChatGPT, the same start the dot-com panel uses).
+- A name belongs to one sub-layer only, by primary exposure. Membership lives in a versioned file, `config/baskets.yaml`, reviewed quarterly.
+- A cell with fewer than three constituents is flagged `thin`. The app shows it in a muted style and never ranks it as best or worst.
+- Layer 4 (Models) is thin by design, because most labs are not listed. Its cells show dated entries (funding rounds, reported revenue, cash burn) instead of a price change, unless Phase 0 confirms at least three listed pure plays in a region.
+- The "global AI basket" of v1.0 (SMH, SOXX, AIQ, BOTZ, NVDA, AVGO, AMD, TSM, MSFT, GOOGL, AMZN, META, ORCL, CRWV, PLTR) is kept as the headline series for the index and the dot-com panel.
+
+### 5.4 What each cell carries
+
+Change over the last session, change over the last five sessions, distance from the 200-day average, breadth (share of constituents above their 200-day average), and drawdown from the 52-week high. A rotation strip shows the best and the worst sub-layer over the chosen window.
+
+## 6. Architecture
 
 ```
-┌──────────────── GitHub Actions (cron diario 06:30 UTC, L–V; sábado resumen semanal) ────────────────┐
-│ 1. ingest/      Descarga datos (Yahoo/Stooq, FRED, ECB, datos curados)  →  data/raw/AAAA-MM-DD/      │
-│ 2. metrics/     Normaliza, calcula métricas, percentiles, índice y bandas →  data/metrics.json      │
-│ 3. ai/          Fable (analista) ─┐                                                                  │
-│                 Gemini (contraparte) ─┴→ Fable (síntesis y acuerdos)      →  data/analysis.json     │
-│ 4. publish/     Valida el esquema, ensambla y hace commit                 →  data/datos.json        │
-│                                                                           +  data/history/AAAA-MM-DD.json │
-└─────────────────────────────────────────────────────────────────────────────────────────────────────┘
-                                   │  HTTPS (raw.githubusercontent.com o GitHub Pages)
+┌──────── GitHub Actions in the private repo (cron 06:30 UTC, Mon–Fri; Saturday weekly note) ────────┐
+│ 1. ingest/   Prices, macro, official indicators            →  data/raw/YYYY-MM-DD/   (private)    │
+│ 2. news/     Allow-listed feeds + GDELT, de-duplicated     →  data/news/pool.json    (private)    │
+│ 3. metrics/  Metrics, percentiles, matrix, index and bands →  data/metrics.json      (private)    │
+│ 4. ai/       Discovery → independent scoring (Claude, Gemini) → merge → 7-day list                 │
+│              → analyst (Claude) and counterpart (Gemini) → synthesis (Claude)                      │
+│                                                            →  data/analysis.json     (private)    │
+│ 5. publish/  Validate schema and content, strip what is not publishable, assemble                  │
+│              and push to the public output repo            →  data.json + history/YYYY-MM-DD.json  │
+└────────────────────────────────────────────────────────────────────────────────────────────────────┘
+                                   │  HTTPS (raw.githubusercontent.com or GitHub Pages)
                                    ▼
-                      CFO-App.html (un solo archivo, offline-first)
-                      · botón «Actualizar» → fetch datos.json
-                      · guarda el último JSON válido en localStorage
-                      · gráficas, índice, debate, metodología
+                      CFO-App.html (single file, offline-first)
+                      · "Update" button → fetch data.json
+                      · keeps the last valid JSON in localStorage
+                      · top block, matrix, views, debate, methodology
 ```
 
-- **Lenguaje del pipeline:** Python 3.12 (pandas, numpy, yfinance o pandas-datareader, requests, jsonschema, SDK `anthropic` y `google-genai`). *Decisión de Claude: es el ecosistema estándar para datos financieros.*
-- **HTML:** un único archivo con CSS y JS en línea. Para gráficas, una librería incrustada (Apache ECharts o lightweight-charts de TradingView) **inlineada dentro del HTML** para que funcione sin CDN. *Decisión de Claude.*
-- **Secretos:** `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` y `FRED_API_KEY` en GitHub Secrets.
-- **Fallos:** si un paso falla, el workflow no sobrescribe `datos.json`, abre un issue automático (que le llega a Pau por email) y el HTML sigue mostrando el último dato válido con el aviso «Datos del DD/MM».
-- **Datos sin IA:** si fallan las APIs de IA pero los datos están bien, se publican las métricas con el análisis marcado como «no disponible hoy».
+- **"Yesterday"** `[Claude]`: the last completed session in each region before the run. At 06:30 UTC on a Tuesday that is Monday's close in Asia, Europe and the US. Monday's run covers Friday. A market closed for a holiday keeps its last value and is marked stale.
+- **"Last 7 days"** `[Claude]`: the last five sessions for prices; seven calendar days up to the run for news.
+- **News windows** `[Claude]`: Yesterday holds items published since the previous run.
+- **Saturday** `[Claude]`: the weekly note only, written on Friday's data. No new data run.
+- **Pipeline language:** Python 3.12 (pandas, numpy, requests, jsonschema, the `anthropic` and `google-genai` SDKs). `[Claude]`
+- **HTML:** one file with inline CSS and JS. One chart library (Apache ECharts or TradingView lightweight-charts) is **inlined** so the file works without a CDN. `[Claude]`
+- **Price sources sit behind one interface** so a source can be swapped without touching the rest. `[Claude]`
+- **Secrets:** `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `FRED_API_KEY`, a deploy credential for the output repo, and a price-vendor key if D1 chooses one. All in GitHub Secrets.
+- **Failures:** if a step fails, the workflow does not overwrite `data.json`, opens an issue (which reaches Pau by email), and the HTML keeps showing the last valid data with a "Data as of DD/MM" notice.
+- **Data without AI:** if the AI APIs fail but the data is fine, metrics are published with the analysis marked "not available today". The matrix, sparklines and outliers still show; the top-developments list is hidden for that day.
+- **Partial states** (new): `news_unavailable` (the pool could not be built) and `gemini_ungrounded` (discovery skipped) are published as flags, not as failures.
 
-## 6. Métricas (5 bloques)
+## 7. Data sources
 
-Cada métrica lleva en el JSON: `valor`, `fecha_dato`, `frecuencia`, `fuente`, `percentil_10a` (percentil frente a su histórico de 10 años, o el máximo disponible) y `señal` (frío, neutral o caliente).
+### 7.1 Grades
 
-### Bloque 1 — Precio y momentum (diario)
-- **Cesta IA:** SMH, SOXX, AIQ, BOTZ, NVDA, AVGO, AMD, TSM, MSFT, GOOGL, AMZN, META, ORCL, CRWV (CoreWeave), PLTR.
-- Rendimiento relativo de la cesta frente al S&P 500 (SPY) y al equiponderado (RSP).
-- Distancia a la media de 200 sesiones (en %) y su z-score.
-- **Amplitud:** % de la cesta por encima de su MM200.
-- **Concentración:** peso del top 10 en el S&P 500 (aproximado con los pesos de SPY frente a RSP). Fuente: datos de holdings del emisor o cálculo propio. Frecuencia: semanal.
-- Drawdown desde máximos de 52 semanas.
+**A** = primary or official source with stable access and an open licence. **B** = stable but restricted by licence, lag or format. **Curated** = read by hand each quarter from a cited report, stored with source and date.
 
-### Bloque 2 — Valoración y fundamentales (diario o trimestral)
-- PER adelantado de SMH y de NVDA frente a su histórico. Si no hay fuente gratuita fiable, se usa un dato **curado trimestral**.
-- **Brecha capex/ingresos IA:** capex agregado de los hiperescaladores (MSFT, GOOGL, AMZN, META, ORCL) frente a ingresos atribuibles a IA. Fuente: resultados trimestrales. **Curado trimestral.**
-- Ratio precio/ventas de la cesta.
+### 7.2 Sources by data family
 
-### Bloque 3 — Crédito y financiación de data centers (diario o trimestral)
-- **Diario (FRED):** OAS high yield EE. UU. (`BAMLH0A0HYM2`), OAS investment grade (`BAMLC0A0CM`) y bono a 10 años (`DGS10`).
-- **Private credit:** BIZD (ETF de BDCs) y ARCC; su descuento o prima sobre valor liquidativo es un proxy de estrés en crédito privado. Diario.
-- **Bonos de emisores IA:** diferencial de los bonos de Oracle y CoreWeave frente al Treasury, si hay fuente gratuita. Si no, se usa como proxy el precio de las acciones y del ETF de HY (HYG) con su correlación.
-- **Exposición bancaria (curado trimestral, citado):** financiación de data centers y de IA en bancos de EE. UU. (JPM, MS, MUFG…) y europeos, según informes trimestrales, informes de la Fed y del BCE, y prensa financiera de referencia. Incluye un gráfico «quién tiene la deuda»: bancos, private credit, mercado de bonos y vehículos fuera de balance (SPV, como el de Meta–Blue Owl).
-- **Bancos:** índice bancario europeo (SX7E o su ETF equivalente) y KBE/KRE en EE. UU., más su correlación móvil de 60 días con la cesta IA. Si la correlación sube, hay más riesgo de contagio.
+| Data family | Source | Access | Limits and lag | What can be published | Grade |
+|---|---|---|---|---|---|
+| Fundamentals of US and foreign filers (capex, cash flow, debt) | SEC EDGAR APIs, `data.sec.gov` | JSON, no key | 10 requests a second; real time; forms 10-K, 10-Q, 8-K, 20-F, 40-F, 6-K | Public filings | A |
+| Fundamentals of other non-US companies | Company investor pages, exchange filings | By hand | Quarterly | Figures with source and date | Curated |
+| US rates, VIX, financial-conditions indices | FRED API | JSON, free key | Daily or weekly | Depends on the owner of each series | A |
+| US credit spreads (ICE BofA OAS: `BAMLH0A0HYM2`, `BAMLC0A0CM`) | FRED | JSON, free key | Daily; 3 years of history only since April 2026 | Nothing without ICE's written permission: internal signals only | B |
+| Credit stress that can be shown | Chicago Fed NFCI credit sub-index (`NFCICREDIT`, weekly, from 1971); New York Fed CMDI (weekly values, from 2005) | FRED; file download | Weekly | Fed-produced; reuse terms to confirm in Phase 0 | A |
+| Euro-area rates, yield curve, bank and securities statistics | ECB Data Portal API (`data-api.ecb.europa.eu`) | SDMX REST | Daily to monthly | Reuse terms to confirm in Phase 0 | A |
+| TSMC monthly revenue | TSMC investor page; Form 6-K on EDGAR; TWSE open dataset 18420 | Web page; JSON | Monthly, around the 10th | Open Government Data License (TWSE); public filing (EDGAR) | A |
+| Taiwan daily prices and indices | TWSE OpenAPI (`openapi.twse.com.tw`) | JSON | Daily, free | Open Government Data License 1.0 | A |
+| Global chip sales | SIA monthly release of WSTS data | Web page | Monthly, about five weeks late; three-month average | Headline figures with source | B |
+| Korean chip exports | Korea Customs Service releases for days 1–10 and 1–20, and the monthly figure | Web page (via Yonhap, The Korea Times) | Three releases a month | Headline figures with source | B |
+| Memory prices (DRAM, NAND, HBM direction) | TrendForce press centre, with RSS | RSS | Quarterly direction is free; price sheets are paid | Headline and link | B |
+| GPU rental prices | Silicon Data SDH100RT public page; getdeploying.com weekly dataset | Web page; file | The public page lags; the free dataset is weekly | Terms to check in Phase 0 | B |
+| Margin debt | FINRA margin statistics | Web page, no feed | Monthly, in the third week of the next month | Figures with source | B |
+| ETF flows | ICI weekly estimated ETF net issuance | Web page and spreadsheet | Weekly, aggregate only | Figures with source | B |
+| US corporate-bond market activity | FINRA fixed income data | Web; API with a free account | Daily aggregates | Free for non-commercial use, with attribution | B |
+| US grid interconnection queue | Berkeley Lab "Queued Up" | Excel file | Annual; generation requests only, no data-centre load | CC BY 4.0 | B |
+| News discovery | GDELT DOC 2.0 API | JSON, no key | One request every 5 seconds; 250 results a query | Headlines and links | B |
+| Daily prices, global | See 7.4 | | | Derived values only | — |
 
-### Bloque 4 — Estrés y sentimiento (diario)
-- VIX (FRED `VIXCLS`), volatilidad realizada a 30 días de NVDA y SMH, y la distancia entre ambas.
-- Ratio put/call. Si no hay fuente gratuita, se descarta.
-- Skew de la cesta (opcional, fase 2+).
+Candidates added by Gemini, to probe in Phase 0: the ENTSO-E Transparency Platform API (European power prices and load), the Hong Kong Monetary Authority API (HIBOR and offshore-yuan liquidity) and the Eurostat API.
 
-### Bloque 5 — Geopolítica y China (diario)
-- KWEB, FXI, TSM frente a SMH y el diferencial de TSMC.
+### 7.3 Publishing rule `[Claude]`
+
+1. **Raw vendor data never leaves the private repo.** That covers prices from any commercial or unofficial source and the ICE spread series.
+2. **The published JSON carries derived values only** for such data: baskets rebased to 100, percentage changes, percentiles, z-scores, and the composite index.
+3. **Every metric has a `publishable` flag.** A metric with `publishable: false` feeds the index and the risk flags, but its value and series are stripped before publishing, and no published text may print it.
+4. **News is stored and published as ID, headline, source, URL, date and tags.** No article text is stored. The one-line reading of why an item matters is written fresh by the models.
+5. Under personal-use plans, even derived values are a grey area. Decisions D1 and D2 settle this before the output goes public.
+
+### 7.4 Daily prices: what was found
+
+| Source | Coverage | Cost | Licence | In an unattended run | Verdict |
+|---|---|---|---|---|---|
+| Yahoo Finance through `yfinance` | Global, local tickers | Free | Unofficial; no right to republish | Rate-limit errors are common | Prototype only |
+| Stooq | Global | Free | Unofficial | API key behind a CAPTCHA since about March 2026; daily quota | Fallback at best |
+| Alpha Vantage, free plan | Global | Free | Personal | 25 requests a day | Too small |
+| Twelve Data, free plan | US only | Free | Evaluation, internal non-display | 800 credits a day | US only |
+| Tiingo | US and Chinese stocks, ETFs and funds | Starter free (50 requests an hour, 1,000 a day); Power USD 30 a month; Business USD 50 a month | Starter and Power for individuals; Business for internal commercial use; no display or sharing outside; display rights USD 250 a month (startup rate) | Stable API with key | Cheapest licensed route for a US-listed universe |
+| EODHD | 60+ exchanges, local tickers | Personal USD 19.99 a month; commercial internal use USD 499 a month | Personal plans exclude business use and any display of the data to others | Stable API with key | Not usable on a personal plan |
+| J-Quants (Japan Exchange) | Japan | Free plan runs 12 weeks late; Light plan JPY 1,650 a month | Individuals only; no corporate use, no redistribution | Stable API | Not usable |
+| Korean public APIs (data.go.kr, KRX Open API) | Korea | Free | Redistribution to third parties is forbidden; the KRX key needs approval | Stable API | Compute only, never publish |
+| Financial Modeling Prep | US on entry plans | Free 250 calls a day; Starter USD 29 a month | Personal; display and redistribution only on the enterprise plan | Stable API | Not publishable |
+
+**Working default** `[Open D1]`: phases 0 to 2 run on free sources (Yahoo first, Stooq as a second source, official open data wherever it exists), publish nothing, and measure reliability. The licensed route is chosen before phase 4.
+
+### 7.5 No free, reliable feed: handled as curated entries
+
+| Item | Substitute |
+|---|---|
+| Single-name CDS (Oracle, CoreWeave) | Dated entries from cited press and reports; a daily proxy from bond funds and FINRA aggregates |
+| Forward P/E history | Curated quarterly |
+| HBM contract prices, AI-server lead times, CoWoS utilisation | TrendForce releases and company calls, as dated entries |
+| Semiconductor-equipment book-to-bill | None: SEMI ended it after December 2016 and stopped its free monthly billings release in February 2022 |
+| Data-centre load in grid queues | No public series; dated entries from utility filings |
+| Fund-level ETF flows | ICI weekly aggregates only |
+
+### 7.6 News pool: initial allow-list `[Claude]`
+
+Candidates; Phase 0 probes each feed and its terms.
+
+| Group | Feeds |
+|---|---|
+| Official and primary | SEC EDGAR 8-K feeds for the tracked companies; company newsrooms and investor pages (TSMC monthly revenue among them); Fed, ECB and BIS releases; Hong Kong exchange filings |
+| Industry | TrendForce press centre; SIA releases |
+| Free news | CNBC, The Register, Data Center Dynamics, Focus Taiwan (CNA), Yonhap, The Korea Times |
+| Discovery | GDELT DOC 2.0, queries limited to the allow-listed domains |
+
+Metered or paid outlets (Reuters, Bloomberg, Financial Times, Wall Street Journal, Nikkei Asia, South China Morning Post, Caixin, DigiTimes) are linked only when they are the original source of a story. Reuters has run a metered paywall at USD 1 a week since October 2024. Free English coverage of mainland China is thin; the app says so.
+
+Two limits `[Claude]`: the first version of the pool takes English-language feeds only, so every headline can be shown as published; non-English official sources are a later extension. The pool handed to the models is capped at 150 new items a run, newest and best-tagged first, to bound cost.
+
+### 7.7 Curated entries: how they are kept `[Claude]`
+
+Curated figures live in the private repo as versioned files (`curated/*.yaml`), each with value, date, source and source URL. A reminder issue opens each quarter after the hyperscalers report. Claude drafts the update in a session and Pau approves it. Between updates the app shows each entry's date, and an older entry widens the confidence band (section 9). The daily run itself never waits for a person.
+
+## 8. Metrics (five blocks)
+
+Each metric carries in the JSON: `value`, `as_of`, `frequency`, `source`, `percentile_10y` (percentile against its 10-year history, or the longest available), `signal` (cold, neutral or hot) and `publishable`.
+
+### Block 1 — Price and momentum (daily)
+- The matrix baskets of section 5 and the global AI basket.
+- Relative performance of the global basket against the S&P 500 (SPY) and its equal-weight version (RSP).
+- Distance from the 200-day average (in %) and its z-score.
+- **Breadth:** share of the basket above its 200-day average.
+- **Concentration:** weight of the top 10 in the S&P 500 (approximated with SPY against RSP, or from issuer holdings files). Weekly.
+- Drawdown from the 52-week high.
+
+### Block 2 — Valuation and fundamentals (daily or quarterly)
+- Forward P/E of SMH and NVDA against their history. Without a reliable free source, a **curated quarterly** figure.
+- **Capex against operating cash flow** for Microsoft, Alphabet, Amazon, Meta and Oracle, from SEC EDGAR XBRL (the exact tags are confirmed per company in phase 1). Quarterly.
+- **Capex against AI revenue:** aggregate hyperscaler capex against revenue attributable to AI. **Curated quarterly** from results.
+- Price-to-sales ratio of the global basket.
+
+### Block 3 — Credit and data-centre financing (daily, weekly or quarterly)
+- **Shown:** Chicago Fed NFCI credit sub-index, New York Fed CMDI, and the 10-year Treasury yield (`DGS10`).
+- **Internal only** (`publishable: false`): ICE high-yield and investment-grade spreads from FRED. They feed the block score and the flags.
+- **Private credit:** BIZD (an ETF of business development companies) and ARCC; their discount or premium to net asset value is a proxy for stress in private credit.
+- **Bonds of AI issuers:** the spread of Oracle and CoreWeave bonds over Treasuries if FINRA data supports it. Otherwise a proxy from the shares and a high-yield bond ETF.
+- **Bank exposure (curated quarterly, cited):** financing of data centres and AI at US, European and Japanese banks, from quarterly reports, Fed and ECB publications and the financial press. It includes a "who holds the debt" chart: banks, private credit, the bond market, and off-balance-sheet vehicles.
+- **Banks:** a European bank index or ETF and KBE/KRE in the US, with their 60-day rolling correlation to the global AI basket. A rising correlation means more contagion risk.
+- **Financing log** (new, curated): dated entries for bond issues, private-credit deals, off-balance-sheet vehicles and circular financing (suppliers that invest in their own customers), each with a source link.
+- **GPU depreciation against useful life** (curated quarterly, cited).
+
+### Block 4 — Stress and sentiment (daily to monthly)
+- VIX (`VIXCLS`), 30-day realised volatility of NVDA and SMH, and the gap between them.
+- Margin debt (FINRA, monthly) and ETF flows (ICI, weekly).
+- Put/call ratio if a free source exists; otherwise dropped.
+- Skew of the basket (optional, phase 2 or later).
+
+### Block 5 — Geopolitics and regions (daily to monthly)
+- KWEB, FXI, TSM against SMH.
 - USD/CNY.
-- **Registro de eventos curado:** controles de exportación, aranceles, tensiones en Taiwán. Es una lista fechada que se anota sobre las gráficas.
+- **Regional lead indicators** (new): TSMC monthly revenue, Korean chip exports, SIA global chip sales, TrendForce memory-price direction, and the GPU rental index.
+- **Event log:** export controls, tariffs, Taiwan tensions. It is now fed by tagged items from the news pool and annotated on the charts.
 
-### Panel especial — «Analogía puntocom»
-- Nasdaq 100 entre 1995 y 2002 alineado (día 0 = inicio del rally) frente a la cesta IA desde noviembre de 2022 (lanzamiento de ChatGPT). Con un aviso claro: «una analogía no es una predicción».
+### Special panel — the dot-com analogy
+- Nasdaq 100 from 1995 to 2002, aligned (day 0 = the start of the rally) against the global AI basket since November 2022. With a clear notice: "an analogy is not a forecast".
 
-## 7. Índice «Temperatura IA» y bandas de confianza
+## 9. The AI Temperature index and its confidence bands
 
-**Construcción**
-1. Cada métrica se convierte en un **percentil frente a su histórico**, orientado para que 100 signifique «más caliente o arriesgado».
-2. Puntuación por bloque = media de sus métricas.
-3. **Índice = media ponderada de los bloques.** Pesos iniciales: Precio 25 %, Valoración 20 %, Crédito 25 %, Estrés 15 %, Geopolítica 15 %.
-4. Zonas: 0–30 frío · 30–60 normal · 60–80 caliente · 80–100 extremo.
+**Construction**
+1. Each metric becomes a **percentile against its own history**, oriented so that 100 means "hotter or riskier".
+2. Block score = the mean of its metrics.
+3. **Index = the weighted mean of the blocks.** Starting weights: Price 25 %, Valuation 20 %, Credit 25 %, Stress 15 %, Geopolitics 15 %.
+4. Zones: 0–30 cold · 30–60 normal · 60–80 hot · 80–100 extreme.
 
-**Banda de confianza del índice (P10–P90)**
-- Se calcula con un Monte Carlo de 1.000 simulaciones que perturba los pesos (Dirichlet centrado en los pesos base) y aplica bootstrap sobre la ventana histórica usada para los percentiles. Resultado: índice central más banda.
-- Las métricas curadas o antiguas reciben un peso de incertidumbre mayor: cuanto más viejo el dato, más ancha la banda.
+**Confidence band of the index (P10–P90)**
+- A Monte Carlo of 1,000 runs perturbs the weights (Dirichlet centred on the base weights) and bootstraps the historical window used for the percentiles. Result: a central index and a band.
+- Curated or old metrics get more uncertainty: the older the figure, the wider the band.
 
-**Bandas en las series de precio**
-- Bandas de ±1σ y ±2σ sobre la MM200, con volatilidad móvil de 60 días.
-- **Cono de escenarios a 30, 60 y 90 días:** percentiles P5, P25, P50, P75 y P95 obtenidos por bootstrap de rendimientos históricos (bloques de 20 días) de la cesta. Se presenta como «rango plausible», no como previsión.
+**Bands on price series**
+- Bands of ±1σ and ±2σ around the 200-day average, with 60-day rolling volatility.
+- **Scenario cone at 30, 60 and 90 days:** percentiles P5, P25, P50, P75 and P95 from a bootstrap of historical returns (20-day blocks) of the global basket. Presented as a "plausible range", not a forecast.
 
-**Backtest:** el índice se recalcula hacia atrás tanto como permitan los datos, y la app muestra cómo se habría comportado en 2000, 2008, 2020 y 2022. *Es la prueba de credibilidad ante el CFO.*
+**Back-test:** the index is recomputed backwards as far as the data allow, and the app shows how it would have behaved in 2000, 2008, 2020 and 2022. *This is the credibility test for the CFO.* It needs long history: the NFCI credit sub-index reaches back to 1971, the ICE spreads on FRED only three years. The back-test therefore uses the long series; Phase 0 lists which metrics can be back-tested and from when.
 
-## 8. Análisis con IA (debate Claude contra Gemini)
+**Note on internal-only inputs** `[Claude]`: the composite index is published; the non-publishable series that feed it are not. Whether a composite built partly on ICE data may be published is settled with D1; the fallback is to drop the ICE series from the index and rely on the Fed stress indices.
 
-**Flujo diario**
-1. **Fable, analista principal** (`prompts/01-analista-fable.md`). Recibe `metrics.json` y los cambios frente a ayer y frente a hace una semana. Devuelve un JSON estructurado: tesis, diagnóstico por bloque, probabilidades de escenario, señales a vigilar y confianza.
-2. **Gemini, contraparte** (`prompts/02-contraparte-gemini.md`). Recibe **los mismos datos y no ve el análisis de Fable**, para que la opinión sea independiente. Mismo formato de salida.
-3. **Fable, síntesis** (`prompts/03-sintesis.md`). Recibe ambos análisis y produce: puntos de acuerdo, desacuerdos con el argumento de cada uno, un veredicto conjunto, el «dato del día» y un titular.
-4. **Resumen semanal** (sábados, `prompts/04-resumen-semanal.md`): un análisis en profundidad de la semana, con más extensión y razonamiento extendido.
+## 10. AI analysis: the daily two-model protocol
 
-**Reglas**
-- Las IAs solo pueden citar números presentes en los datos de entrada. La validación posterior comprueba que cada cifra citada existe en `metrics.json` (con tolerancia de redondeo). Si no existe, se reintenta una vez; si vuelve a fallar, se marca.
-- Las probabilidades de escenario de cada modelo deben sumar 100.
-- Temperatura baja y salida JSON validada contra un esquema.
-- Se guardan los prompts versionados y su `prompt_version` dentro del JSON.
+### 10.1 Daily flow
 
-**Escenarios estándar (iguales cada día, para poder compararlos):**
-- **Expansión continúa:** el índice sube y el crédito está estable.
-- **Corrección ordenada:** caída de la cesta del 15–25 % sin estrés de crédito.
-- **Desapalancamiento:** caída superior al 30 % con ampliación de spreads o estrés en private credit.
-- **Shock geopolítico:** evento Taiwán o China domina.
+1. **Discovery.** Each model proposes up to three missed stories by search (Claude with the web search tool, Gemini with Google Search grounding). A story enters the pool only after its redirect is resolved, its domain is on the allow-list, the page answers, and the title matches. A Gemini answer counts only when it carries grounding metadata; otherwise one retry, then the step is skipped and flagged.
+2. **Independent news scoring** (`prompts/05`, new). Each model receives the pool (ID, headline, source, date, tags) and the market tape (matrix moves, outliers, scheduled releases). It scores items by ID: importance 1–5, layer, region, direction of risk, the metric it relates to, and one line of reasoning. Gemini does not see Claude's scores, and no search runs in this step.
+3. **Merge** (script). Scores are averaged and duplicates grouped. The top three form the Yesterday list. Where the two scores differ by two points or more on a candidate, each model sees the other's one-line reasoning and may revise once.
+4. **Seven-day list** (script, then Claude). Each past item keeps its merged score multiplied by 0.85 per day of age; today's winners join; duplicates merge. In the synthesis step Claude may keep, merge, promote or demote an item by one rank, with a one-line reason. The top five are shown. `[Claude: the 0.85 factor is a starting value]`
+5. **Metric analysis.** Claude as lead analyst (`prompts/01`) and Gemini as independent counterpart (`prompts/02`) each receive `metrics.json`, the changes against yesterday and a week ago, and the merged top developments. Gemini **does not see Claude's analysis**. Each returns structured JSON: thesis, reading by block, scenario probabilities, signals to watch, confidence.
+6. **Synthesis** (`prompts/03`, Claude). Agreements, disagreements with each side's argument, a joint verdict, the "data point of the day", a headline of at most 14 words, and one line of "why it matters" for each top development.
+7. **Validation** (script, section 10.3).
+8. **Weekly note** (Saturdays, `prompts/04`): a longer analysis of the week with extended reasoning.
 
-## 9. Contrato de datos (`data/datos.json`, resumen)
+### 10.2 Standard scenarios (the same every day, so they can be compared)
+- **Expansion continues:** the index rises and credit is stable.
+- **Orderly correction:** the basket falls 15–25 % without credit stress.
+- **Deleveraging:** a fall of more than 30 % with wider spreads or stress in private credit.
+- **Geopolitical shock:** a Taiwan or China event dominates.
+
+### 10.3 Rules and checks
+- The models may cite **only numbers present in their input**. The validator checks every cited figure against `metrics.json` (with rounding tolerance). On a miss: one retry; on a second miss the analysis is marked.
+- The models refer to news **only by pool ID**. The script attaches headline and URL. A model never writes a URL.
+- A metric with `publishable: false` reaches the models flagged as internal. They may describe its direction but not print its value; the validator enforces this.
+- A Gemini search answer counts as grounded only when its grounding metadata holds at least one search query and one source. Claude's web search is capped at three searches a run.
+- Each model's scenario probabilities add up to 100.
+- Low temperature, and JSON output validated against a schema.
+- Every prompt receives the run date and the date of the sessions it covers.
+- Every call has an output cap, because reasoning tokens bill as output.
+- Prompts are versioned and their `prompt_version` is written into the JSON.
+
+### 10.4 Prompts
+The four v1.0 prompts are translated into English and renamed in phase 2: `01-analyst-claude`, `02-counterpart-gemini`, `03-synthesis`, `04-weekly-note`. Two are new: `05-news-scoring` (shared by both models) and `06-discovery`.
+
+### 10.5 Models and cost `[Open D3]`
+
+Model IDs are pinned in configuration; no "latest" aliases. On 8 December 2026 the alias `gemini-pro-latest` resolved to `gemini-3.1-pro-preview` while `gemini-4-carbon` was available on the same key.
+
+| Setting | Working default |
+|---|---|
+| `CLAUDE_MODEL_DAILY` | `claude-opus-5-5` |
+| `CLAUDE_MODEL_WEEKLY` | `claude-fable-5-2` |
+| `GEMINI_MODEL` | `gemini-4-carbon` (`gemini-4-neon` as the cheaper option) |
+
+Estimated monthly cost at list prices read on 8 December 2026:
+
+| Item | Assumption | Per month |
+|---|---|---|
+| Claude daily, Opus 5.5 at USD 4 in / USD 20 out per million tokens | 22 runs of about 40,000 input and 12,000 output tokens | about USD 9 |
+| Claude weekly note, Fable 5.2 at USD 8 / USD 40 | 4 runs of about 40,000 and 8,000 tokens | about USD 3 |
+| Claude web search at USD 10 per 1,000 searches | up to 3 searches a run | under USD 1 |
+| Gemini 4 Carbon at USD 4 / USD 20 | 22 runs of about 22,000 and 5,000 tokens | about USD 4 |
+| Gemini search grounding | inside the 5,000 free requests a month on the paid tier | USD 0 |
+| **Total** | | **about USD 16** |
+
+With Fable 5.2 every day the total is about USD 25; with Sonnet 5.5 daily, about USD 12. The token counts are estimates; phase 2 measures them.
+
+## 11. Data contract (`data.json`, summary)
+
+Schema 2.0, English keys. The values below are **illustrative placeholders**, not data.
 
 ```json
 {
-  "schema_version": "1.0",
-  "generado": "2026-12-09T06:52:00Z",
-  "estado": "ok | parcial | ia_no_disponible",
-  "indice": { "valor": 72.4, "p10": 66.1, "p90": 78.0, "zona": "caliente",
-              "delta_1d": 1.2, "delta_1s": -3.4, "bloques": { "precio": 81, "...": 0 },
-              "historico": [["2026-12-08", 71.2, 65.0, 77.1]] },
-  "metricas": [ { "id": "hy_oas", "bloque": "credito", "nombre": "OAS High Yield EE. UU.",
-                  "valor": 3.12, "unidad": "%", "fecha_dato": "2026-12-08",
-                  "frecuencia": "diaria", "fuente": "FRED BAMLH0A0HYM2",
-                  "percentil_10a": 18, "senal": "frio", "serie": [["2026-01-02", 3.4]] } ],
-  "conos": { "cesta_ia": { "h30": [-14.2, -5.1, 1.0, 6.8, 15.3], "...": 0 } },
-  "analisis": { "claude": {}, "gemini": {}, "sintesis": {}, "prompt_version": "1.0" },
-  "eventos": [ { "fecha": "2026-11-20", "tipo": "china", "texto": "..." } ],
-  "puntocom": { "nasdaq_1995": [], "cesta_2022": [] },
-  "metodologia_version": "1.0"
+  "schema_version": "2.0",
+  "generated": "2026-12-09T06:52:00Z",
+  "sessions": { "us": "2026-12-08", "europe": "2026-12-08", "china_hk": "2026-12-08", "asia_ex_china": "2026-12-08" },
+  "status": "ok | partial | ai_unavailable",
+  "flags": ["news_unavailable", "gemini_ungrounded"],
+  "index": { "value": 72.4, "p10": 66.1, "p90": 78.0, "zone": "hot",
+             "delta_1d": 1.2, "delta_7d": -3.4, "blocks": { "price": 81, "...": 0 },
+             "history": [["2026-12-08", 71.2, 65.0, 77.1]] },
+  "matrix": { "layers": ["energy", "chips", "infrastructure", "models", "applications"],
+              "regions": ["us", "europe", "china_hk", "asia_ex_china"],
+              "cells": [ { "layer": "chips", "region": "us", "thin": false, "n": 9,
+                           "chg_1d": -1.8, "chg_7d": 2.4, "dist_200d": 14.2, "breadth": 78, "drawdown": -6.0,
+                           "sublayers": [ { "id": "equipment", "chg_1d": -2.1, "chg_7d": 1.0 } ] } ],
+              "rotation": { "yesterday": { "best": "design_memory", "worst": "applications" }, "last_7d": {} } },
+  "top": {
+    "yesterday": [ { "id": "n-20261208-014", "headline": "…", "why": "…",
+                     "layer": "chips", "region": "asia_ex_china", "risk": "up | down | neutral",
+                     "score": { "claude": 4, "gemini": 5 }, "agreed": true,
+                     "links": [ { "source": "…", "url": "https://…", "date": "2026-12-08" } ] } ],
+    "last_7d": [ { "...": "same shape, plus first_seen and reason" } ] },
+  "sparklines": { "credit_stress": [], "semis_vs_spx": [], "vix": [] },
+  "outliers": { "yesterday": [ { "name": "…", "layer": "chips", "region": "us", "chg": -6.1, "sigma": -2.4 } ], "last_7d": [] },
+  "risk_flags": [ { "metric_id": "…", "threshold": "…", "since": "2026-12-08" } ],
+  "metrics": [ { "id": "nfci_credit", "block": "credit", "name": "Chicago Fed NFCI credit sub-index",
+                 "value": 0.0, "unit": "index", "as_of": "2026-12-04", "frequency": "weekly",
+                 "source": "FRED NFCICREDIT", "percentile_10y": 18, "signal": "cold",
+                 "publishable": true, "series": [["2026-01-02", 0.0]] } ],
+  "cones": { "global_basket": { "d30": [-14.2, -5.1, 1.0, 6.8, 15.3], "...": 0 } },
+  "analysis": { "claude": {}, "gemini": {}, "synthesis": {}, "prompt_version": "2.0",
+                "models": { "claude": "claude-opus-5-5", "gemini": "gemini-4-carbon" } },
+  "events": [ { "date": "2026-11-20", "type": "china", "text": "…", "news_id": "…" } ],
+  "financing_log": [ { "date": "…", "issuer": "…", "type": "bond | private_credit | spv | circular", "amount": "…", "source_url": "https://…" } ],
+  "curated": [ { "id": "…", "value": "…", "as_of": "…", "source": "…", "source_url": "https://…" } ],
+  "dotcom": { "nasdaq_1995": [], "basket_2022": [] },
+  "methodology_version": "2.0"
 }
 ```
 
-El esquema JSON completo (`schema/datos.schema.json`) lo define el builder en la fase 1. El HTML debe tolerar campos ausentes.
+The builder defines the full JSON schema (`schema/data.schema.json`) in phase 1. The HTML must tolerate missing fields. Metrics with `publishable: false` never appear in the published file.
 
-## 10. La app HTML5 (experiencia del CFO)
+## 12. The HTML5 app (the CFO's experience)
 
-**Estructura (una sola página, de arriba abajo)**
-1. **Cabecera:** título, fecha y hora del dato, botón «Actualizar» y estado (verde = hoy, ámbar = dato antiguo, rojo = error).
-2. **Hero:** termómetro o gauge de la «Temperatura IA» con banda P10–P90, variación diaria y semanal, y el **titular del día** de la síntesis.
-3. **Veredicto dual:** dos columnas, «Claude (Fable)» y «Gemini», con su tesis y las probabilidades de los 4 escenarios. Debajo, una franja de **acuerdos** y otra de **desacuerdos**.
-4. **Histórico del índice** con banda y marcas de eventos.
-5. **Cinco bloques en pestañas o secciones:** cada uno con un mini-índice, sus gráficas y la lectura de la IA.
-6. **Mapa «¿quién tiene la deuda?»:** un sankey o barras apiladas de bancos EE. UU., bancos UE, private credit, bonos y SPV.
-7. **Analogía puntocom.**
-8. **Cono de escenarios a 30, 60 y 90 días.**
-9. **Metodología y fuentes:** cómo se calcula todo, tabla de fuentes con frecuencia y aviso legal.
+### 12.1 Top block
 
-**Interacción:** tooltips con valor, fecha y fuente; clic en una métrica para ver la serie completa con sus bandas; botón «Exportar a PDF» (impresión del navegador con hoja de estilos de impresión).
+It answers three questions in under a minute: is risk rising, what moved, and why.
 
-**Visual:** terminal financiera oscura con modo claro opcional, tipografía mono para cifras, colores semánticos accesibles (frío azul, neutral gris, caliente ámbar, extremo rojo), diseño responsive y carga en menos de 1 s.
+```
+┌────────────────────────────────────────────────────────────────────────────┐
+│ AI Temperature  72  (66–78)  hot  ▲ +1.2        [ Yesterday | Last 7 days ] │
+│ Headline of the day, one sentence                    Data as of 8 Dec 2026  │
+├────────────────────────────────────────────────────────────────────────────┤
+│ TOP DEVELOPMENTS                                                            │
+│ 1  Headline · Chips · Asia ex-China · both models                           │
+│    Why it matters, in one line.                       Source A ↗  Source B ↗│
+│ 2  …                                                                        │
+│ 3  …                                                                        │
+├─────────────────────────────────────────┬──────────────────────────────────┤
+│ LAYER × REGION       US   EU   CN   AS  │ Credit stress        ∿∿∿∿∿∿      │
+│ Energy               ▪    ▪    ░    ▪   │ Semis vs S&P 500     ∿∿∿∿∿∿      │
+│ Chips                ▪    ▪    ▪    ▪   │ VIX                  ∿∿∿∿∿∿      │
+│ Infrastructure       ▪    ▪    ▪    ▪   ├──────────────────────────────────┤
+│ Models               ▪    ░    ▪    ░   │ Outliers: NAME −6.1 %, NAME +5.4 %│
+│ Applications         ▪    ▪    ░    ░   │ Flags: none                       │
+└─────────────────────────────────────────┴──────────────────────────────────┘
+  ░ = thin cell. Values are illustrative.
+```
 
-**Offline-first:** el último JSON válido se guarda en `localStorage`, así que el archivo abre al instante aunque no haya red.
-
-**Aviso fijo:** «Herramienta informativa. No constituye asesoramiento de inversión.»
-
-## 11. Fases
-
-| Fase | Entregable | Puerta de calidad |
+| Order | Element | What it shows |
 |---|---|---|
-| **0. Verificación** | Prueba de CORS desde `file://` en Chrome, Safari y Edge; inventario real de fuentes (qué es gratis y fiable) | Tabla de fuentes confirmada; si alguna métrica no tiene fuente, se marca curada o se descarta |
-| **1. Pipeline de datos** | `ingest` + `metrics` + índice + bandas + backtest; `datos.json` sin IA | Backtest razonable en 2000, 2008, 2020 y 2022; esquema validado |
-| **2. Capa de IA** | Prompts 01–04, validación de cifras, síntesis | 5 días de prueba con salidas revisadas por Pau |
-| **3. App HTML5** | `CFO-App.html` completa | Revisión visual en escritorio y móvil; funciona offline y con dato antiguo |
-| **4. Producción** | Repo público, cron activo, issues de alerta, guía para el CFO | 7 días seguidos sin intervención |
+| 1 | Status line | AI Temperature with its band, its change over the chosen window, the day's headline, the data date and the status light (green = today, amber = older data, red = error) |
+| 2 | Window switch | Yesterday or Last 7 days; it drives elements 3 to 6 |
+| 3 | Top developments | Three items for Yesterday, five for 7 days: headline, why it matters, layer and region tags, one or two links, and a mark showing whether both models ranked it |
+| 4 | Layer-by-region matrix | Twenty cells with the basket change over the window, in neutral shades; a click opens the sub-layers |
+| 5 | Three sparklines | A credit-stress index, semiconductors against the S&P 500, and the VIX |
+| 6 | Outliers and flags | Up to four names that moved more than two standard deviations, and any risk threshold breached |
 
-## 12. Pasos que solo puede hacer Pau
-1. Crear la clave de API de Anthropic (console.anthropic.com) y la de Gemini (aistudio.google.com).
-2. Crear la clave gratuita de FRED (fred.stlouisfed.org → My Account → API Keys).
-3. Pegar las tres en GitHub → repo → Settings → Secrets and variables → Actions.
-4. Hacer público el repo al llegar a la fase 4.
-5. Enviar el HTML al CFO.
+### 12.2 Views below the top block
 
-## 13. Lo que queda a criterio del builder
-- La librería de gráficas concreta (ECharts o lightweight-charts) y el diseño visual detallado, aplicando la skill de diseño frontend.
-- La fuente exacta para cada serie, tras la verificación de la fase 0.
-- El esquema JSON completo y la estructura de carpetas del pipeline.
-- El ajuste fino de los pesos del índice, justificado con el backtest y documentado en Metodología.
+1. **Global AI:** the index history with band and event marks; the dual verdict (Claude and Gemini in two columns, with thesis and the four scenario probabilities, then agreements and disagreements); the scenario cone; the dot-com panel.
+2. **By region:** for each of the four regions, its baskets, its lead indicators (TSMC revenue, Korean exports, ECB data) and its news.
+3. **By layer:** the five layers and ten sub-layers, with bellwethers, lead indicators and news.
+4. **Debt and financing:** the "who holds the debt" chart, credit stress, capex against operating cash flow, and the financing log.
+5. **Method and sources:** how everything is computed, the source table with frequency and date, and the legal notice.
+
+### 12.3 Rules
+- **Readable:** red and green mean risk only; the matrix uses neutral shades; nothing moves or flashes; item counts are fixed at three and five.
+- **Traceable:** tooltips show value, date and source; a click on a metric opens the full series with its bands.
+- **Visual:** a dark financial-terminal look with an optional light mode, monospaced figures, accessible semantic colours (cold blue, neutral grey, hot amber, extreme red), responsive, loading in under a second.
+- **Offline-first:** the last valid JSON is kept in `localStorage`, so the file opens at once without a network.
+- **Export:** an "Export to PDF" button (browser print with a print style sheet).
+- **Fixed notice:** "Informational tool. Not investment advice."
+
+## 13. Phases
+
+| Phase | Deliverable | Quality gate |
+|---|---|---|
+| **0. Verification** | CORS test from `file://` in Chrome, Safari and Edge. Probes of every source in section 7 from GitHub Actions on three mornings. Probes of the news feeds and of Gemini grounding. A terms check per source, with URL and date. A listing check for the baskets | A confirmed source table; every metric confirmed, curated or dropped |
+| **1. Data pipeline** | `ingest` + news pool + `metrics` + matrix + index + bands + back-test; `data.json` without AI | A reasonable back-test in 2000, 2008, 2020 and 2022; schema validated |
+| **2. AI layer** | Prompts 01–06 in English, validators, merge, synthesis, cost measurement | Five trial days with outputs reviewed by Pau; cost within target |
+| **3. HTML5 app** | The complete `CFO-App.html` | Visual review on desktop and mobile; works offline and with old data; the top block reads in under a minute |
+| **4. Production** | D1 and D2 closed; public output, cron on, alert issues, a guide for the CFO | Seven days in a row without intervention |
+
+The Phase 0 plan drafted on 8 December 2026 predates v2 and was not approved; it is rewritten from this document.
+
+## 14. Steps only Pau can do
+1. Create the Anthropic API key (platform.claude.com) and the Gemini API key (aistudio.google.com). The Gemini key must be on the paid tier: search grounding is not offered on the free tier.
+2. Create the free FRED key (fred.stlouisfed.org → My Account → API Keys).
+3. Paste the keys into GitHub → repo → Settings → Secrets and variables → Actions.
+4. Close decisions D1 and D2 before phase 4, and subscribe to a price feed if D1 chooses one.
+5. Create the public output repository at phase 4 (Claude gives the steps).
+6. Replace the Claude project's description and instructions with the English versions Claude drafts.
+7. Send the HTML to the CFO.
+
+## 15. Open decisions
+
+| ID | Decision | Options | Working default |
+|---|---|---|---|
+| D1 | Price data | Free unofficial sources with derived values only; a licensed US-listed universe from USD 50 a month; local-market licences at several hundred dollars a month | Free sources through phases 0 to 2; choose before phase 4 |
+| D2 | Public or gated output | A public JSON, as approved; or a gated page (for example Cloudflare Access, free for teams under 50 users, sign-in by emailed code) | Public only while everything published is derived or open; decide at phase 3 |
+| D3 | Model mix | Opus 5.5 daily with Fable 5.2 weekly (about USD 16 a month); Fable 5.2 every day (about USD 25); Sonnet 5.5 daily (about USD 12) | Opus 5.5 daily with Fable 5.2 weekly |
+| D5 | Baskets | Local tickers; or US-listed proxies | Decide after Phase 0 |
+
+D4 (language) is closed: English everywhere `[Pau]`.
+
+One question shapes D1 and D2: whether the "few friends" who receive the app are inside or outside Pau's company. Inside, an internal-use licence fits. Outside, it is display to third parties.
+
+## 16. Left to the builder
+- The chart library (ECharts or lightweight-charts) and the detailed visual design, applying the frontend-design skill.
+- The exact source for each series, after the Phase 0 verification.
+- The full JSON schema and the folder layout of the pipeline.
+- The fine-tuning of the index weights, justified by the back-test and documented in Method.
+- The duplicate-grouping method for news, the decay factor of the seven-day list, and the outlier and risk-flag thresholds, each documented in Method.
+- The exact feeds on the allow-list, after the Phase 0 probes.
