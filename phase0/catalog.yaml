@@ -831,7 +831,7 @@
   source: theregister
   kind: feed
   params:
-    url: https://www.theregister.com/data_centre/headlines.atom
+    url: https://www.theregister.com/on_prem/headlines.atom
   frequency: news
   min_years: 0
 - id: feed_cnbc_tech
@@ -861,10 +861,11 @@
 - id: feed_focustaiwan
   metric: news.feeds
   source: focustaiwan
-  kind: feed
+  kind: page
   params:
-    url: https://focustaiwan.tw/rss
-  frequency: news
+    url: https://focustaiwan.tw/business
+    marker: CNA
+  frequency: none
   min_years: 0
 - id: feed_yonhap
   metric: news.feeds
@@ -887,7 +888,7 @@
   source: trendforce
   kind: feed
   params:
-    url: https://www.trendforce.com/feed
+    url: https://www.trendforce.com/feed/Semiconductors.html
   frequency: news
   min_years: 0
 - id: feed_sia
