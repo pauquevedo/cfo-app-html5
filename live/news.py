@@ -149,7 +149,9 @@ def collect(now, feeds=FEEDS, fetcher=fetch):
             link = e.get("link") or ""
             if not title or not link.startswith("http"):
                 continue
-            summary = clean(e.get("summary") or e.get("description"))
+            if re.match(r"(?i)sponsored\b", title):
+                continue
+            summary = re.sub(r"\s*The post .* appeared first on .*$", "", clean(e.get("summary") or e.get("description"), 400))[:220]
             if name.startswith("Google News"):
                 summary = ""  # Google News summaries repeat the title
             c = classify(title, summary, name)
