@@ -2,13 +2,14 @@ from pathlib import Path
 from phase0.probes.catalog import load_baskets, load_catalog
 from phase0.probes.fetchers import FETCHERS
 
+# stress.etf_flows y energy.grid_queue salen del spec: sus fuentes (ICI, LBNL) dan 403 y se descartan.
 REQUIRED_METRICS = {
     "price.global_basket", "price.benchmarks", "price.concentration", "prices.stooq", "prices.twse",
     "valuation.capex_ocf", "credit.nfci_credit", "credit.cmdi", "credit.dgs10", "credit.ice_oas",
     "credit.baa10y", "credit.private_credit", "credit.issuer_bonds", "credit.banks", "credit.euro_yield",
-    "stress.vix", "stress.margin_debt", "stress.etf_flows", "geo.china_etfs", "geo.tsmc_differential",
+    "stress.vix", "stress.margin_debt", "geo.china_etfs", "geo.tsmc_differential",
     "geo.usdcny", "geo.tsmc_revenue", "geo.korea_exports", "geo.sia_sales", "geo.memory_prices",
-    "geo.gpu_rental", "geo.hk_liquidity", "energy.grid_queue", "energy.eu_power_price",
+    "geo.gpu_rental", "geo.hk_liquidity", "energy.eu_power_price",
     "dotcom.nasdaq100", "news.feeds", "news.discovery", "ai.gemini_grounding"}
 
 def test_catalog_is_well_formed():

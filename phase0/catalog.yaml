@@ -730,33 +730,6 @@
     marker: Debit Balances
   frequency: none
   min_years: 0
-- id: ici_etf_flows
-  metric: stress.etf_flows
-  source: ici
-  kind: page
-  params:
-    url: https://www.ici.org/research/stats/etf_flows
-    marker: ETF
-  frequency: none
-  min_years: 0
-- id: lbnl_queues
-  metric: energy.grid_queue
-  source: lbnl
-  kind: page
-  params:
-    url: https://emp.lbl.gov/queues
-    marker: Queued Up
-  frequency: none
-  min_years: 0
-- id: tsmc_revenue_page
-  metric: geo.tsmc_revenue
-  source: tsmc
-  kind: page
-  params:
-    url: https://pr.tsmc.com/english/news/3349
-    marker: Revenue
-  frequency: none
-  min_years: 0
 - id: sia_sales_page
   metric: geo.sia_sales
   source: sia
