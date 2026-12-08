@@ -1,0 +1,30 @@
+name: live-snapshot
+on:
+  workflow_dispatch:
+  push:
+    branches: [live-data]
+    paths: ["live/**", ".github/workflows/live-snapshot.yml"]
+concurrency: live-snapshot
+jobs:
+  snapshot:
+    if: "!contains(github.event.head_commit.message, '[bot]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {contents: write}
+    env:
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r phase0/requirements.txt
+      - run: pytest live/tests -q
+      - run: python -m live.snapshot live/out/latest.json
+      - name: Commit snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live/out/latest.json
+          git commit -m "live: snapshot $(date -u +%FT%TZ) [bot]"
+          git pull --rebase origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"
