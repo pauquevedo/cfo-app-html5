@@ -1,0 +1,41 @@
+import json
+from pathlib import Path
+
+from live.reading import checked, facts, parse, run
+
+D = json.loads(Path("live/out/latest.json").read_text())
+F = facts(D)
+
+
+def test_facts_are_public_market_figures_only():
+    s = json.dumps(F).lower()
+    for word in ("allocation", "tranche", "smadex", "entravision", "evc", "cash_eur"):
+        assert word not in s
+    assert set(F["layer_change_pct"]) == {"energy", "chips", "infra", "apps"}
+
+
+def test_a_text_with_a_number_not_in_the_facts_is_dropped():
+    vix = F["vix"]["last"]
+    good = {"vix": f"The VIX at {vix} says fear is elevated but not extreme."}
+    bad = {"vix": "The VIX at 87.3 says panic."}
+    assert checked(good, F)[0] == {"vix": good["vix"]}
+    assert checked(bad, F)[0] == {} and "vix" in checked(bad, F)[1]
+
+
+def test_advice_is_dropped():
+    out, dropped = checked({"lead": "Investors should buy chips now."}, F)
+    assert out == {} and "lead" in dropped
+
+
+def test_parse_reads_fenced_json_and_rejects_garbage():
+    assert parse('```json\n{"lead": "x"}\n```') == {"lead": "x"}
+    assert parse("no json here") is None
+
+
+def test_run_never_raises_and_records_missing_keys_and_errors():
+    def boom(prompt, key): raise RuntimeError("down")
+    def fine(prompt, key): return json.dumps({"lead": "Chips led the fall while credit stayed calm."}), {"in": 10, "out": 5}
+    doc = run(D, {"a": ("m1", fine, "k"), "b": ("m2", boom, "k"), "c": ("m3", fine, None)})
+    assert doc["models"]["a"]["ok"] and doc["models"]["a"]["texts"]["lead"].startswith("Chips")
+    assert doc["models"]["b"] == {"model": "m2", "ok": False, "err": "RuntimeError"}
+    assert doc["models"]["c"]["err"] == "no key"
