@@ -98,7 +98,7 @@ def call_gemini(prompt, key, timeout=90):
 
 
 def allowed_numbers(f):
-    out = set(range(0, 13))  # small counts ("three signals", "two weeks")
+    out = set(range(0, 13)) | {20, 50, 100, 200, 500} | set(range(2020, 2031))  # small counts, index and moving-average labels, years
     def walk(x):
         if isinstance(x, bool) or x is None:
             return
@@ -119,7 +119,7 @@ def allowed_numbers(f):
     return out
 
 
-NUM = re.compile(r"(?<![\w.])\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?")
+NUM = re.compile(r"(?<![\w.])\d+(?:,\d{3})*(?:\.\d+)?")
 
 
 def numbers_ok(text, allowed):

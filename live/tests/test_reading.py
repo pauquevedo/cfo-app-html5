@@ -39,3 +39,8 @@ def test_run_never_raises_and_records_missing_keys_and_errors():
     assert doc["models"]["a"]["ok"] and doc["models"]["a"]["texts"]["lead"].startswith("Chips")
     assert doc["models"]["b"] == {"model": "m2", "ok": False, "err": "RuntimeError"}
     assert doc["models"]["c"]["err"] == "no key"
+
+
+def test_labels_and_years_are_not_mistaken_for_figures():
+    t = "Chips trail the S&P 500 and few stocks hold their 50-day or 200-day averages in 2026."
+    assert checked({"semis": t}, F)[0] == {"semis": t}
