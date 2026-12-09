@@ -362,3 +362,18 @@ def test_build_writes_nothing_json_cannot_hold():
     b, _ = build()
     text = json.dumps(b)
     assert "NaN" not in text and "Infinity" not in text
+
+
+# ---------- found on the first real run (9 Dec 2026) ----------
+def test_a_company_that_also_reports_trailing_twelve_months_keeps_true_single_quarters():
+    # Amazon's cash-flow statement carries three-month, year-to-date and trailing-twelve-month columns
+    extra = [fact("2025-10-01", "2026-09-30", 140.0), fact("2026-07-01", "2026-09-30", 40.0), fact("2026-04-01", "2026-06-30", 35.0),
+             fact("2025-07-01", "2026-06-30", 130.0), fact("2025-04-01", "2026-03-31", 125.0)]
+    t = F.ttm(CAL + extra)
+    assert t["ttm"] == 140.0 and t["period"] == "2026-09-30"
+    assert t["q"] == [["2025-09-30", 30.0], ["2025-12-31", 35.0], ["2026-03-31", 30.0], ["2026-06-30", 35.0], ["2026-09-30", 40.0]]
+
+
+def test_bund_values_dated_on_the_run_day_are_left_out_like_every_other_series():
+    b, _ = build(bund_get=lambda k: s([("2026-12-08", 3.04), ("2026-12-09", 3.02)]))
+    assert b["euro"]["bund2"] == 3.04 and b["euro"]["bund_date"] == "2026-12-08"

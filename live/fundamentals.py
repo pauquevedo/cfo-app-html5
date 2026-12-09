@@ -123,11 +123,14 @@ def ttm(facts):
         total = year["val"] + cur["val"] - prior["val"]
 
     def single(end):
-        f = ytd[end]
-        if _days(f["start"], end) <= 100:
-            return f["val"]
-        prev = [g for (a, b), g in best.items() if abs(_days(a, f["start"])) <= 6 and 80 <= _days(b, end) <= 100]
-        return f["val"] - max(prev, key=lambda g: g["end"])["val"] if prev else None
+        here = sorted((f for (a, b), f in best.items() if b == end), key=lambda f: _days(f["start"], end))
+        if here and _days(here[0]["start"], end) <= 100:
+            return here[0]["val"]               # the company reports the quarter on its own
+        for f in reversed(here):                # otherwise a cumulative figure minus the one a quarter earlier with the same start
+            prev = [g for (a, b), g in best.items() if abs(_days(a, f["start"])) <= 6 and 80 <= _days(b, end) <= 100]
+            if prev:
+                return f["val"] - max(prev, key=lambda g: g["end"])["val"]
+        return None
     q = [[e, single(e)] for e in ends]
     q = [[e, float(v)] for e, v in q if v is not None][-5:]
     return {"period": cur["end"], "ttm": float(total), "q": q}
@@ -287,7 +290,8 @@ def build(fred: dict, fred_get, sec_get, info_get, cash_get, bund_get, today: dt
     bund = {}
     for k in BUND:
         try:
-            bund[k] = bund_get(k)
+            b = bund_get(k)
+            bund[k] = b[b.index.date < today] if b is not None else None
         except Exception as e:
             _note(errors, f"bundesbank {k}", e)
     out["euro"] = euro_block(fred, bund.get("bund2"), bund.get("bund10"))
