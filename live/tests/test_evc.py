@@ -151,3 +151,11 @@ def test_a_missing_or_malformed_reference_gives_none(tmp_path, content):
     p.write_text(content)
     assert V.erp_reference(p) is None
     assert V.erp_reference(tmp_path / "absent.json") is None and V.erp_reference(None) is None
+
+
+# ---------- review of phase 3 ----------
+def test_cohort_never_gives_a_last_results_date_after_the_run():
+    # once a company confirms its date, Yahoo's earningsTimestamp can point at the coming results, not the last ones
+    rows = V.cohort({"APP": {"earningsTimestampStart": TS("2027-02-10T21:00:00"), "isEarningsDateEstimate": False, "earningsTimestamp": TS("2027-02-10T21:00:00")}},
+                    ("APP",), dt.date(2026, 12, 9))
+    assert rows == [{"sym": "APP", "next": "2027-02-10", "est": False, "last": None}]

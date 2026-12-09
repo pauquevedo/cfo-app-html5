@@ -424,7 +424,9 @@ def yahoo_info(sym: str, keys: tuple, errors: list) -> dict:
     import yfinance as yf
     try:
         info = yf.Ticker(sym).info or {}
-        return {k: info[k] for k in keys if isinstance(info.get(k), (int, float)) and not isinstance(info.get(k), bool)}
+        def keep(k, v):            # numbers; true/false only for Yahoo's "is…" flags, so a stray boolean never passes for 1 or 0
+            return isinstance(v, bool) if k.startswith("is") else isinstance(v, (int, float)) and not isinstance(v, bool)
+        return {k: info[k] for k in keys if keep(k, info.get(k))}
     except Exception as e:
         errors.append(f"yahoo info {sym}: {type(e).__name__}")
         return {}

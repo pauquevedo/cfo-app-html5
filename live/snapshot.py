@@ -263,6 +263,8 @@ def main(argv=None, now=None):
                 if not tmp:
                     break
             errors.extend(tmp)
+            if not tmp and not any(k in info_c[s] for k in ("earningsTimestampStart", "earningsTimestamp")):
+                errors.append(f"yahoo info {s}: no results dates")    # Yahoo can answer with nothing instead of an error
         evc["cohort"] = evc_mod.cohort(info_c, evc_mod.COHORT, today)
     gauges = {}
     if "^SOX" in px and "^GSPC" in px:
@@ -324,6 +326,8 @@ def main(argv=None, now=None):
                   "sleeves": {k: adj(v) for k, v in SLEEVES.items() if adj(v) is not None},
                   "spy_pe": pe, "spy_close": None if spy is None else spy["Close"].dropna(),
                   "erp_ref": evc_ref(os.environ.get("REF_FILE"))}
+        if os.environ.get("REF_FILE") and inputs["erp_ref"] is None:
+            errors.append("dated research: the premium reference could not be read")
         lights = reentry.run(inputs, today, out_path.parent / "reentry_history.json")
         layers = {c["sym"]: c["layer"] for c in companies}
         ins = internals.build(cut, layers, dict(inputs, smh=before_today(px.get("SMH"))), start, today)

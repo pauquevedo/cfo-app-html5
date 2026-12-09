@@ -650,3 +650,14 @@ def test_premium_leg_counts_a_reference_exactly_100_days_old():
 
 def test_a_reference_without_its_own_premium_does_not_count():
     assert _with_ref({"median": 1.0, "date": "2026-09-30"})["legs"]["broad"]["premium"] is None
+
+
+def test_premium_leg_ignores_a_reference_dated_after_the_week():
+    # a reference for a later month was not known at that weekly close
+    assert _with_ref({"now": 2.0, "median": 1.0, "date": "2026-12-31"})["legs"]["broad"]["premium"] is None
+
+
+def test_a_rebuilt_week_never_uses_the_reference():
+    d = _inputs(); d["erp_ref"] = {"now": 2.0, "median": 1.0, "date": "2026-09-30"}
+    row = R.evaluate(d, FRI, rebuilt=True)
+    assert row["legs"]["broad"]["premium"] is None and row["r"]["broad"]["erp_median"] is None and row["r"]["broad"]["erp_ref_now"] is None

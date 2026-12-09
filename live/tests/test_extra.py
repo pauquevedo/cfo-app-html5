@@ -422,3 +422,15 @@ def test_asset_record_measures_the_change_since_the_sell_off_began_and_dates_its
     assert rec["so"] == round((close.iloc[-1] / close[:"2026-11-13"].iloc[-1] - 1) * 100, 2)
     assert rec["hi_date"] == close[close.index > close.index[-1] - pd.Timedelta(days=365)].idxmax().strftime("%Y-%m-%d")
     assert extra.asset_record(u, df, extra.weekly_returns(df["Close"]), [], *ARGS)["so"] is None
+
+
+def test_yahoo_info_keeps_the_estimate_flag_but_no_other_true_or_false(monkeypatch):
+    import yfinance
+
+    class Fake:
+        info = {"isEarningsDateEstimate": False, "earningsTimestampStart": 1802293200, "trailingPE": True, "longName": "text"}
+
+    monkeypatch.setattr(yfinance, "Ticker", lambda sym: Fake())
+    errors = []
+    got = extra.yahoo_info("APP", ("isEarningsDateEstimate", "earningsTimestampStart", "trailingPE", "longName"), errors)
+    assert got == {"isEarningsDateEstimate": False, "earningsTimestampStart": 1802293200} and errors == []

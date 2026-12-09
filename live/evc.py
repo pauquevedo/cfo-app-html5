@@ -162,7 +162,10 @@ def cohort(info: dict, syms, today: dt.date) -> list:
         if nxt and nxt < today.isoformat():
             nxt = None
         est = i.get("isEarningsDateEstimate")
-        rows.append({"sym": s, "next": nxt, "est": (est if isinstance(est, bool) else True) if nxt else None, "last": _day(i.get("earningsTimestamp"))})
+        last = _day(i.get("earningsTimestamp"))
+        if last and last > today.isoformat():   # once a date is confirmed Yahoo can point this at the coming results
+            last = None
+        rows.append({"sym": s, "next": nxt, "est": (est if isinstance(est, bool) else True) if nxt else None, "last": last})
     return rows
 
 

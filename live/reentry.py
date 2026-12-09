@@ -376,7 +376,9 @@ def evaluate(d: dict, friday: dt.date, rebuilt: bool = False) -> dict:
     # The premium leg compares like with like: the reference's own premium against its own 10-year median, both on the
     # same earnings basis (the live figure above uses Yahoo's trailing P/E, which has no history to take a median of).
     ref = g("erp_ref") or {}
-    fresh = bool(ref.get("date")) and (friday - dt.date.fromisoformat(ref["date"])).days <= 100
+    # Only a reference dated in the 100 days up to the week counts, and never in a rebuilt week: when a past week is
+    # read again, the reference on file was not known at that weekly close.
+    fresh = not rebuilt and bool(ref.get("date")) and 0 <= (friday - dt.date.fromisoformat(ref["date"])).days <= 100
     med = ref.get("median") if fresh else None
     now = ref.get("now") if fresh else None
     put("broad", light_broad(dw["dd"] if dw else None, rot["on"] if rot else None, now, med if now is not None else None),

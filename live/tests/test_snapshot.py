@@ -229,6 +229,7 @@ def test_main_adds_the_phase_three_blocks(tmp_path, monkeypatch):
     b = doc["reentry"]["signals"][0]
     assert b["r"]["erp_median"] == 1.63 and b["r"]["erp_ref_now"] == -1.14 and b["legs"]["premium"] is False
     assert sum(1 for u in asked if "companyfacts" in u) == 1
+    assert not any(x.startswith("dated research") for x in doc["errors"]) and not any(x.startswith("yahoo info") for x in doc["errors"])
     assert "NaN" not in out.read_text() and "person@example.org" not in out.read_text()
 
 
@@ -249,7 +250,8 @@ def test_main_survives_a_broken_short_record_and_a_failing_sec(tmp_path, monkeyp
     monkeypatch.setattr(extra, "sec_get", no_sec)
     monkeypatch.setenv("SEC_USER_AGENT", "Example Person person@example.org")
     monkeypatch.delenv("FRED_API_KEY", raising=False)
-    monkeypatch.delenv("REF_FILE", raising=False)
+    (tmp_path / "analysis.json").write_text("")
+    monkeypatch.setenv("REF_FILE", str(tmp_path / "analysis.json"))
     monkeypatch.setattr(extra, "yahoo_info", lambda sym, keys, errors: {})
     monkeypatch.setattr(fundamentals, "yahoo_fields", lambda sym: {})
     monkeypatch.setattr(fundamentals, "yahoo_cash", lambda sym: {})
@@ -262,3 +264,5 @@ def test_main_survives_a_broken_short_record_and_a_failing_sec(tmp_path, monkeyp
     assert any(x.startswith("sec evc facts") for x in doc["errors"]) and any(x.startswith("short record") for x in doc["errors"])
     assert (tmp_path / "evc_short_history.json").read_text() == "{broken"
     assert doc["reentry"]["signals"][0]["r"]["erp_median"] is None and doc["companies"]
+    assert any(x.startswith("dated research") for x in doc["errors"])
+    assert sorted(x.split(":")[0] for x in doc["errors"] if x.startswith("yahoo info") and "results dates" in x) == ["yahoo info " + s for s in sorted(("APP", "META", "TTD", "U", "CRTO"))]
