@@ -77,23 +77,24 @@ Figures:
 def call_claude(prompt, key, timeout=90):
     r = requests.post("https://api.anthropic.com/v1/messages", timeout=timeout,
                       headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-                      json={"model": CLAUDE_MODEL, "max_tokens": 1500, "messages": [{"role": "user", "content": prompt}]})
+                      json={"model": CLAUDE_MODEL, "max_tokens": 4000, "messages": [{"role": "user", "content": prompt}]})
     r.raise_for_status()
     j = r.json()
     text = "".join(b.get("text", "") for b in j.get("content", []) if b.get("type") == "text")
     u = j.get("usage") or {}
-    return text, {"in": u.get("input_tokens"), "out": u.get("output_tokens")}
+    return text, {"in": u.get("input_tokens"), "out": u.get("output_tokens"), "stop": j.get("stop_reason")}
 
 
 def call_gemini(prompt, key, timeout=90):
     r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent", timeout=timeout,
                       headers={"x-goog-api-key": key, "content-type": "application/json"},
-                      json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": 1500}})
+                      json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": 8000}})
     r.raise_for_status()
     j = r.json()
     text = "".join(p.get("text", "") for c in j.get("candidates", [])[:1] for p in (c.get("content") or {}).get("parts", []))
     u = j.get("usageMetadata") or {}
-    return text, {"in": u.get("promptTokenCount"), "out": u.get("candidatesTokenCount")}
+    fin = (j.get("candidates") or [{}])[0].get("finishReason")
+    return text, {"in": u.get("promptTokenCount"), "out": u.get("candidatesTokenCount"), "think": u.get("thoughtsTokenCount"), "stop": fin}
 
 
 def allowed_numbers(f):
@@ -150,8 +151,12 @@ def checked(raw, f):
         if not isinstance(v, str) or not v.strip():
             dropped.append(k); continue
         v = " ".join(v.split())
-        if len(v.split()) > 110 or ADVICE.search(v) or not numbers_ok(v, allowed):
-            dropped.append(k); continue
+        if len(v.split()) > 110:
+            dropped.append(k + ":long"); continue
+        if ADVICE.search(v):
+            dropped.append(k + ":advice"); continue
+        if not numbers_ok(v, allowed):
+            dropped.append(k + ":numbers " + ",".join(x for x in NUM.findall(v) if not any(abs(float(x.replace(",", "")) - a) < 1e-9 for a in allowed))[:80]); continue
         out[k] = v
     return out, dropped
 
@@ -165,8 +170,9 @@ def run(d, callers, now=None):
             doc["models"][name] = {"model": model, "ok": False, "err": "no key"}; continue
         try:
             text, usage = fn(prompt, key)
-            texts, dropped = checked(parse(text), f)
-            doc["models"][name] = {"model": model, "ok": bool(texts), "texts": texts, "dropped": dropped, "usage": usage}
+            raw = parse(text)
+            texts, dropped = checked(raw, f)
+            doc["models"][name] = {"model": model, "ok": bool(texts), "texts": texts, "dropped": dropped, "usage": usage, "parsed": raw is not None, "chars": len(text)}
         except Exception as e:
             doc["models"][name] = {"model": model, "ok": False, "err": type(e).__name__}
     return doc

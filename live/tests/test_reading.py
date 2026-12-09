@@ -19,12 +19,12 @@ def test_a_text_with_a_number_not_in_the_facts_is_dropped():
     good = {"vix": f"The VIX at {vix} says fear is elevated but not extreme."}
     bad = {"vix": "The VIX at 87.3 says panic."}
     assert checked(good, F)[0] == {"vix": good["vix"]}
-    assert checked(bad, F)[0] == {} and "vix" in checked(bad, F)[1]
+    assert checked(bad, F)[0] == {} and any(x.startswith("vix") for x in checked(bad, F)[1])
 
 
 def test_advice_is_dropped():
     out, dropped = checked({"lead": "Investors should buy chips now."}, F)
-    assert out == {} and "lead" in dropped
+    assert out == {} and any(x.startswith("lead") for x in dropped)
 
 
 def test_parse_reads_fenced_json_and_rejects_garbage():
