@@ -1,8 +1,6 @@
 name: phase0-probes
 on:
-  schedule:
-    - cron: "30 6 * * 1-6"
-  workflow_dispatch:
+  workflow_dispatch:      # manual only: the daily job is daily-refresh
   push:
     paths: ["phase0/**", ".github/workflows/phase0-probes.yml"]
 concurrency: phase0-probes
