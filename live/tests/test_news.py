@@ -99,3 +99,47 @@ def test_main_writes_no_publisher_summaries_even_from_an_older_archive(tmp_path,
     for name in ("news.json", "news_archive.json", "evc_news_archive.json"):
         assert "summary" not in (tmp_path / name).read_text() and "teaser" not in (tmp_path / name).read_text()
     assert json.loads((tmp_path / "news.json").read_text())["items"][0]["title"].startswith("Oracle raises")
+
+
+def test_feed_image_is_kept_from_media_tags_enclosures_or_summary():
+    from live.news import feed_image
+    assert feed_image({"media_content": [{"url": "https://a.com/x.jpg", "medium": "image"}]}) == "https://a.com/x.jpg"
+    assert feed_image({"media_thumbnail": [{"url": "https://a.com/t.jpg"}]}) == "https://a.com/t.jpg"
+    assert feed_image({"enclosures": [{"href": "https://a.com/e.png", "type": "image/png"}]}) == "https://a.com/e.png"
+    assert feed_image({"summary": '<p><img src="https://a.com/s.webp" width="600"></p>'}) == "https://a.com/s.webp"
+    assert feed_image({"summary": '<img src="http://insecure.com/s.jpg">'}) is None  # only https images load on an https page
+    assert feed_image({"enclosures": [{"href": "https://a.com/a.mp3", "type": "audio/mpeg"}]}) is None
+    assert feed_image({}) is None
+
+
+def test_og_image_is_read_from_the_article_head():
+    from live.news import og_image
+    html = '<html><head><meta property="og:image" content="https://cdn.site.com/pic.jpg"/></head></html>'
+    assert og_image(html) == "https://cdn.site.com/pic.jpg"
+    assert og_image('<meta content="https://cdn.site.com/b.jpg" name="twitter:image">') == "https://cdn.site.com/b.jpg"
+    assert og_image('<html>no image</html>') is None
+
+
+def test_collect_keeps_the_feed_image_on_the_item():
+    def fetcher(name, url):
+        e = entry("Nvidia GPU data center capex rises", 2, "https://cnbc.com/a")
+        e["media_content"] = [{"url": "https://cnbc.com/a.jpg", "medium": "image"}]
+        return [e]
+    items, _ = collect(NOW, [("CNBC Technology", "y", 1.0)], fetcher)
+    assert items and items[0]["img"] == "https://cnbc.com/a.jpg"
+
+
+def test_add_images_fills_missing_ones_from_the_article_but_skips_google_redirects_and_caps_requests():
+    from live.news import add_images
+    items = [{"link": "https://news.google.com/rss/articles/x"}, {"link": "https://site.com/a"}, {"link": "https://site.com/b", "img": "https://site.com/b.jpg"}, {"link": "https://site.com/c"}]
+    asked = []
+    def getter(url):
+        asked.append(url)
+        if url.endswith("/c"): raise TimeoutError()
+        return '<meta property="og:image" content="https://site.com/a.jpg">'
+    add_images(items, getter, limit=5)
+    assert asked == ["https://site.com/a", "https://site.com/c"]
+    assert items[1]["img"] == "https://site.com/a.jpg" and "img" not in items[0] and "img" not in items[3]
+    asked.clear(); items2 = [{"link": f"https://s.com/{i}"} for i in range(10)]
+    add_images(items2, getter, limit=3)
+    assert len(asked) == 3

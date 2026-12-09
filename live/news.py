@@ -139,6 +139,70 @@ def similar(a, b):
     return bool(sa and sb) and len(sa & sb) / min(len(sa), len(sb)) >= 0.6
 
 
+IMG_RE = re.compile(r"<img[^>]+src=[\"'](https://[^\"']+)[\"']", re.I)
+
+
+def feed_image(e):
+    """The picture a feed entry carries (media tags, an image enclosure or an <img> in the summary); https only, else None."""
+    def ok(u):
+        return u if isinstance(u, str) and u.startswith("https://") else None
+    for m in e.get("media_content") or []:
+        if (m.get("medium") in (None, "image") or str(m.get("type", "")).startswith("image")) and ok(m.get("url")):
+            return m["url"]
+    for m in e.get("media_thumbnail") or []:
+        if ok(m.get("url")):
+            return m["url"]
+    for m in e.get("enclosures") or []:
+        if str(m.get("type", "")).startswith("image") and ok(m.get("href") or m.get("url")):
+            return m.get("href") or m.get("url")
+    for k in ("summary", "description"):
+        mm = IMG_RE.search(e.get(k) or "")
+        if mm:
+            return mm.group(1)
+    for c in e.get("content") or []:
+        mm = IMG_RE.search(c.get("value") or "")
+        if mm:
+            return mm.group(1)
+    return None
+
+
+OG_RE = [re.compile(r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\'][^>]*content=["\'](https://[^"\']+)', re.I),
+         re.compile(r'<meta[^>]+content=["\'](https://[^"\']+)["\'][^>]*(?:property|name)=["\'](?:og:image|twitter:image)', re.I)]
+
+
+def og_image(html):
+    """The share picture an article page declares in its head (og:image or twitter:image), or None."""
+    head = html[:200000]
+    for r in OG_RE:
+        m = r.search(head)
+        if m:
+            return m.group(1).replace("&amp;", "&")
+    return None
+
+
+def page_get(url):
+    r = requests.get(url, headers={"User-Agent": UA, "Accept": "text/html"}, timeout=8)
+    r.raise_for_status()
+    return r.text
+
+
+def add_images(items, getter=page_get, limit=60):
+    """Fill a missing picture from the article's own page, for at most `limit` articles; Google News redirects are skipped."""
+    asked = 0
+    for it in items:
+        if it.get("img") or "news.google.com" in it.get("link", ""):
+            continue
+        if asked >= limit:
+            break
+        asked += 1
+        try:
+            u = og_image(getter(it["link"]))
+        except Exception:
+            u = None
+        if u:
+            it["img"] = u
+
+
 def fetch(name, url):
     r = requests.get(url, headers={"User-Agent": UA, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"}, timeout=30)
     r.raise_for_status()
@@ -174,6 +238,8 @@ def collect(now, feeds=FEEDS, fetcher=fetch):
             kept += 1
             items.append({"title": title, "link": link, "source": pub or name, "via": name if pub else None, "date": when.strftime("%Y-%m-%dT%H:%MZ"),
                           "layer": c["layer"], "region": c["region"], "fin": c["fin"], "rel": round(c["score"] * w * q, 2), "tier": 1 if q == 1.0 else 2 if q == 0.7 else 3})
+            if feed_image(e):
+                items[-1]["img"] = feed_image(e)
         status.append({"source": name, "ok": True, "n": len(entries), "kept": kept})
     return items, status
 
@@ -224,6 +290,7 @@ def main(argv=None):
     old = json.loads(arch_path.read_text()) if arch_path.exists() else []
     new, status = collect(now)
     items = [i for i in merge(old, new) if i["date"] >= (now - dt.timedelta(days=400)).strftime("%Y-%m-%d")]
+    add_images(items[:120])  # newest first: the page shows recent articles, so only those get a picture looked up
     for i in items:
         i.pop("summary", None)  # entries archived before this rule carried the publisher's teaser; it is not passed on
     out_dir.mkdir(parents=True, exist_ok=True)
