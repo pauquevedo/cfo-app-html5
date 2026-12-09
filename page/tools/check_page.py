@@ -236,6 +236,25 @@ async def phase_two(p):
     allt = tv + tc + tl + te
     ok('no broken text in the four new toggles and no page errors', have and not BAD.search(allt) and not errs, (BAD.findall(allt)[:3], errs[:2]))
     await b.close()
+    # ---- found by the independent review of phase 2
+    b, pg, errs = await open_with(p)
+    tv = await open_tog(pg, 'reentry:val'); tc = await open_tog(pg, 'reentry:capex'); await tab(pg, 'cash'); tl = await open_tog(pg, 'cash:liq'); te = await open_tog(pg, 'cash:euro')
+    r0 = DATA['reentry']['signals'][0]['r']; y10d = DATA['macro']['y10']['date']
+    def dm(iso): return str(int(iso[8:10])) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][int(iso[5:7]) - 1]
+    ok('the valuation toggle gives the premium the light read at the weekly close as a separate figure, and dates the 10-year', hu(r0['erp'], 2) in tv and 'weekly close' in tv and dm(y10d) in tv, tv[:500])
+    ok('forward P/E is not said to cover the next twelve months; the note says fiscal years differ', 'next twelve months' not in tv and 'fiscal year' in tv and 'not strictly comparable' in tv, tv[-500:])
+    ok('liquidity and the two-year gap are described as gauges, without causal claims', not re.search(r'money behind the market|holds the dollar up|left in the banking system|drains support', tl + te) and 'tend to' in tl and 'reserves' in tl, (tl[-400:], te[:300]))
+    ok('the capex headline does not date all companies by the first one', 'latest twelve months' in tc.split('\n')[1].lower() + tc.split('\n')[2].lower(), tc[:300])
+    amzn = next(r for r in DATA['capex']['rows'] if r['sym'] == 'AMZN')
+    ok('a row with no second source says it was not cross-checked', amzn['check_pct'] is not None or 'not cross-checked' in tc.lower(), tc[-500:])
+    ok('the two-year gap shows both yields of the day it is measured on, and the deposit rate has its date', bool(RT) and hu(RT['de2'], 2) + '%' in te.split('US two-year yield')[1] and (not EU.get('dfr_date') or dm(EU['dfr_date']) in te.split('ECB deposit rate')[1][:40]), te[-500:])
+    await b.close()
+    def odd(V):
+        R = V['capex']['rows']; R[0].update(ocf=-5.0, ratio=None, nm='negative', fcf=-140.9, fcf_yield=-4.0); R[1].update(ocf=0.04, ratio=None, nm='tiny')
+    b, pg, errs = await open_with(p, odd)
+    tc = await open_tog(pg, 'reentry:capex')
+    ok('a company with negative or near-zero operating cash flow leads the reading with the reason, not a dash', 'Microsoft' in tc.split('\n')[1] + tc.split('\n')[2] and 'negative' in tc and 'too small' in tc and not BAD.search(tc) and not errs, tc[:500])
+    await b.close()
     # the foot names the new sources and words their failures in plain English
     def errs2(V):
         V['errors'] = ['sec facts AMZN: no twelve-month figure', 'liquidity: ValueError', 'bundesbank bund2: Timeout', 'yahoo cash flow META: KeyError', 'phase-two blocks: X']
