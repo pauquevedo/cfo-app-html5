@@ -1,2 +1,8 @@
 .DS_Store
 .env
+__pycache__/
+.pytest_cache/
+.superpowers/
+page/node_modules/
+page/dist/
+export/out/

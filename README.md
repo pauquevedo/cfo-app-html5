@@ -1,7 +1,15 @@
 # CFO App HTML5 — Monitor del ciclo IA
 
 Monitor diario del ciclo de la IA en bolsa, entregado como un único archivo HTML5 para un CFO.
-**Estado:** diseño v2.0 aprobado por Pau (2026-12-08, en inglés). Siguiente paso: plan de la fase 0. Todavía no hay código.
+**Estado (2026-12-09):** la página está publicada como artefacto privado en claude.ai y se alimenta de un job diario. En curso: el Re-Entry Cockpit (fase 1).
+
+## Cómo está montado
+| Rama | Qué lleva |
+|---|---|
+| `main` | El workflow diario (`.github/workflows/daily-refresh.yml`), el código de la página (`page/`), el export estático (`export/`) y los documentos |
+| `live-data` | El pipeline (`live/`), sus pruebas y los datos que genera cada día (`live/out/`) |
+
+Un solo job al día (04:30 UTC) ejecuta el pipeline en `live-data`. Una tarea programada de Claude copia `latest.json` y `news.json` a la página.
 
 ## Archivos
 | Archivo | Para qué |
@@ -10,6 +18,8 @@ Monitor diario del ciclo de la IA en bolsa, entregado como un único archivo HTM
 | [`02-INSTRUCCIONES-PROYECTO.md`](02-INSTRUCCIONES-PROYECTO.md) | Texto para el campo «Instrucciones» del proyecto en Claude |
 | [`docs/superpowers/specs/2026-12-08-cfo-app-design.md`](docs/superpowers/specs/2026-12-08-cfo-app-design.md) | Documento de diseño completo (fuente de verdad) |
 | [`prompts/`](prompts/) | Prompts del análisis diario: Fable (analista), Gemini (contraparte), síntesis y resumen semanal |
+| [`page/`](page/) | Código de la página (HTML5 de un solo archivo con ECharts); ver [`page/README.md`](page/README.md) |
+| [`export/`](export/) | Export estático sin scripts, para leerlo una persona o un modelo, y sus comprobaciones |
 
 ## Cómo seguir en otro ordenador
 ```bash

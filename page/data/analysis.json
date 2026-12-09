@@ -1,0 +1,734 @@
+{
+ "asof": "2026-12-08",
+ "author": "Claude Fable 5.2",
+ "method": "Figures are taken from the public sources listed, each with its date; several are press reports of a primary source, named in the link. Readings are analysis written on the date above from those figures and from the live data on the page. A separate automated review re-checked a sample of the figures at their sources on 8 Dec 2026. Not reviewed by a person. Not investment advice.",
+ "evc": {
+  "report": {
+   "period": "Q3 2026",
+   "date": "2026-11-05",
+   "src": "evc-q3"
+  },
+  "quarters": [
+   {
+    "q": "Q3 2025",
+    "ats": 76.1,
+    "media": 44.5,
+    "atsOp": 9.8,
+    "src": "evc-q3"
+   },
+   {
+    "q": "Q4 2025",
+    "ats": 88.6,
+    "media": 45.8,
+    "atsOp": 12.3,
+    "src": "evc-q4"
+   },
+   {
+    "q": "Q1 2026",
+    "ats": 154.6,
+    "media": 42.4,
+    "atsOp": 34.3,
+    "src": "evc-q1"
+   },
+   {
+    "q": "Q2 2026",
+    "ats": 182.8,
+    "media": 45.1,
+    "atsOp": 40.0,
+    "src": "evc-ew"
+   },
+   {
+    "q": "Q3 2026",
+    "ats": 177.2,
+    "media": 49.1,
+    "atsOp": 35.2,
+    "src": "evc-q3"
+   }
+  ],
+  "kpis": [
+   {
+    "l": "Revenue, Q3 2026",
+    "v": "$226.3m",
+    "s": "+88% on a year earlier"
+   },
+   {
+    "l": "Ad tech revenue",
+    "v": "$177.2m",
+    "s": "+133% on the year, −3% on Q2"
+   },
+   {
+    "l": "Ad tech operating profit",
+    "v": "$35.2m",
+    "s": "20% margin; $40.0m in Q2"
+   },
+   {
+    "l": "Operating income",
+    "v": "$28.3m",
+    "s": "a $9.1m loss a year earlier"
+   },
+   {
+    "l": "Earnings per share, diluted",
+    "v": "$0.18",
+    "s": "a $0.11 loss a year earlier"
+   },
+   {
+    "l": "Cash and securities",
+    "v": "$89.7m",
+    "s": "30 Sep 2026"
+   },
+   {
+    "l": "Debt",
+    "v": "$152.3m",
+    "s": "$167.1m at the end of 2025"
+   },
+   {
+    "l": "Dividend",
+    "v": "$0.05 a quarter",
+    "s": "record 17 Dec, paid 31 Dec 2026"
+   }
+  ],
+  "guidance": "Management expects ad tech revenue in Q4 2026 to grow more than 100% on a year earlier (Q3 call, 5 Nov 2026).",
+  "dates": [
+   {
+    "d": "2026-12-09",
+    "e": "Federal Reserve decision",
+    "n": "On 3 Dec futures priced a rise of at least a quarter point; it moves the cost of floating-rate debt",
+    "src": "fomc"
+   },
+   {
+    "d": "2026-12-17",
+    "e": "Record date for the $0.05 dividend",
+    "n": "Shares trade without the dividend from this date",
+    "src": "evc-q3"
+   },
+   {
+    "d": "2026-12-31",
+    "e": "Dividend paid",
+    "n": "",
+    "src": "evc-q3"
+   },
+   {
+    "d": "2027-03-31",
+    "e": "Univision affiliation extension ends",
+    "n": "The company is exploring alternatives for its TV business without the affiliation",
+    "src": "evc-call"
+   },
+   {
+    "d": "early 2027",
+    "e": "Capital-allocation review",
+    "n": "To be shared on the Q4 call; today the order is debt reduction, then dividends",
+    "src": "evc-call"
+   },
+   {
+    "d": "pending",
+    "e": "Sale of the Tampa TV stations for $30m",
+    "n": "Agreed for $30m; buyer and closing date not given in the call summary",
+    "src": "evc-call"
+   }
+  ],
+  "lastCall": "Last year the company announced its Q4 date on 23 Feb and reported on 5 Mar 2026.",
+  "channels": [
+   {
+    "ch": "Advertising budgets",
+    "how": "Ad spending follows the economy. A correction that cuts wealth and confidence reaches performance and app-install budgets first, and ad tech is 78% of Entravision's revenue.",
+    "ev": "Dentsu expects global ad spending to grow 6.3% in 2027; WPP Media calls AI investment a key driver of 2026 ad growth.",
+    "dir": "Risk",
+    "tone": "alarm",
+    "size": "High",
+    "src": [
+     "dentsu",
+     "wpp"
+    ]
+   },
+   {
+    "ch": "AI inside the product",
+    "how": "The bidding platform competes on its models. Better models raise advertisers' returns; larger rivals are spending more on the same thing.",
+    "ev": "The company credits the AI capabilities of its platform for ad tech growth and says it keeps investing in them.",
+    "dir": "Support",
+    "tone": "cool",
+    "size": "High",
+    "src": [
+     "evc-q4",
+     "evc-call"
+    ]
+   },
+   {
+    "ch": "Cloud and compute costs",
+    "how": "The platform runs on rented cloud capacity. AI demand keeps that capacity dear; a build-out glut would make it cheaper.",
+    "ev": "Ad tech operating expenses rose 72% on the year in Q3. Cloud computing for more client transactions was a significant driver, with sales commissions and performance pay; a multi-cloud migration added temporary cost.",
+    "dir": "Mixed",
+    "tone": "warm",
+    "size": "Medium",
+    "src": [
+     "evc-call"
+    ]
+   },
+   {
+    "ch": "AI companies as advertisers",
+    "how": "AI apps buy installs like any other app. A funding squeeze at AI labs would cut that demand.",
+    "ev": "Generative-AI apps spent $1.7bn on user acquisition in 2026, up 51% and about 1.7% of the $102.0bn total. Entravision does not disclose advertiser categories; management says swings by large customers can move a quarter.",
+    "dir": "Small risk",
+    "tone": "mute",
+    "size": "Low",
+    "src": [
+     "appsflyer",
+     "evc-call"
+    ]
+   },
+   {
+    "ch": "Cost of debt",
+    "how": "Higher long yields and wider spreads raise the cost of refinancing.",
+    "ev": "Debt of $152.3m against $89.7m of cash at 30 Sep 2026; the bank loan is being repaid at $5m a quarter.",
+    "dir": "Small risk",
+    "tone": "mute",
+    "size": "Low",
+    "src": [
+     "evc-q3"
+    ]
+   },
+   {
+    "ch": "Not AI, and larger: the TV business",
+    "how": "Political revenue falls away in 2027 and the Univision affiliation is extended only to 31 Mar 2027. These move the share price whatever AI stocks do.",
+    "ev": "Political revenue of about $25m in 2026, at the low end of the company's range; $34m in 2024.",
+    "dir": "Risk",
+    "tone": "alarm",
+    "size": "High",
+    "src": [
+     "evc-call"
+    ]
+   }
+  ]
+ },
+ "spill": {
+  "trigger": "What set it off: doubts about the payoff from AI spending, fear of Federal Reserve rate rises, turmoil at Nvidia and a midterm result that makes data-centre building harder. The Nasdaq had its worst November since 2008.",
+  "triggerSrc": [
+   "reuters-nov",
+   "msci-selloff"
+  ],
+  "channels": [
+   {
+    "id": "idx",
+    "ch": "Index funds",
+    "who": "Anyone holding a world or US index fund",
+    "facts": [
+     [
+      "Nine companies, ten share lines, are 27.85% of the MSCI World at 30 Sep 2026; Nvidia alone is 5.81%.",
+      "msci-top10"
+     ],
+     [
+      "In MSCI's measure AI stocks fell 14% in the sell-off to early November while its low-AI industry baskets rose 5% to 8%.",
+      "msci-selloff"
+     ]
+    ],
+    "live": [
+     "SPY",
+     "RSP",
+     "QQQ",
+     "URTH",
+     "WLD"
+    ],
+    "read": "The damage sits in a handful of very large companies: the S&P 500 is down while its equal-weight version is up. A euro investor in a world fund has lost less than the dollar figure, because the dollar rose against the euro over the same weeks.",
+    "tone": "alarm"
+   },
+   {
+    "id": "bank",
+    "ch": "Banks that arrange and hold AI debt",
+    "who": "Wall Street dealmakers and data-centre lenders",
+    "facts": [
+     [
+      "Banks have lent about $800bn to the physical AI build-out (Columbia estimate, Sep 2026).",
+      "ambanker"
+     ],
+     [
+      "At JPMorgan the loan category that includes data centres stood at $29bn at the end of Q3, 12% of its commercial real-estate book, up from 8% three years ago.",
+      "reuters-banks"
+     ],
+     [
+      "Some banks are reluctant to add exposure even with guarantees from large tech companies.",
+      "reuters-banks"
+     ]
+    ],
+    "live": [
+     "GS",
+     "MS",
+     "C",
+     "KBE"
+    ],
+    "macro": [
+     "sloos"
+    ],
+    "read": "Since the sell-off began the dealmaking banks have fallen more than the S&P 500 and far less than AI stocks. Most of their fall since June came over the summer, before AI stocks turned, so it cannot be put down to AI alone. Fees from AI bonds, loans and listings are the first income at risk; loan losses would come later.",
+    "tone": "alarm",
+    "since_peak": [
+     "GS",
+     "MS",
+     "C"
+    ]
+   },
+   {
+    "id": "nonbank",
+    "ch": "Private credit, and the banks behind it",
+    "who": "Private-credit funds, their investors and the banks that lend to them",
+    "facts": [
+     [
+      "Blue Owl is financing Meta's Hyperion campus in a deal of about $30bn, agreed in late 2025.",
+      "axios-pc"
+     ],
+     [
+      "Software is about 20% of private-credit portfolios (BNP Paribas); UBS puts 25% to 35% of them at heightened risk from AI disruption.",
+      "bnp-ubs",
+      "ubs-pc"
+     ]
+    ],
+    "live": [
+     "OWL",
+     "APO",
+     "BIZD"
+    ],
+    "macro": [
+     "ndfi",
+     "ndfi_yoy",
+     "ccc"
+    ],
+    "read": "Private credit is exposed twice: it lends to AI builders and to the software companies AI threatens, and banks fund it in turn. The listed managers have not fallen in this sell-off; their losses came earlier in the year. The weakest borrowers already pay much more: the CCC spread is near its three-year high.",
+    "tone": "warm",
+    "ytd": [
+     "OWL",
+     "APO",
+     "KKR",
+     "BX",
+     "ARES"
+    ]
+   },
+   {
+    "id": "bond",
+    "ch": "Corporate bond funds",
+    "who": "Holders of investment-grade bond funds, in dollars and in euros",
+    "facts": [
+     [
+      "Hyperscalers sold more than $370.7bn of bonds in 2026 to 4 Nov, about a fifth of a record $1.88tn of US investment-grade issuance.",
+      "reuters-ig"
+     ],
+     [
+      "Spreads on 10-year hyperscaler bonds widened about 50 bp this year against about 20 bp for non-AI industrials.",
+      "reuters-banks"
+     ],
+     [
+      "Goldman Sachs projects $420bn of hyperscaler debt issuance in 2027.",
+      "reuters-banks"
+     ]
+    ],
+    "live": [
+     "LQD",
+     "ECRP",
+     "HYG"
+    ],
+    "macro": [
+     "ig",
+     "bbb",
+     "hy"
+    ],
+    "read": "Investment-grade bond funds rose during the sell-off as government yields fell, and their spreads have widened only a little. With about a fifth of this year's issuance, AI builders are a growing part of what a corporate bond fund holds: supply is the pressure point, more than price so far.",
+    "tone": "warm"
+   },
+   {
+    "id": "ins",
+    "ch": "Life insurers and pensions",
+    "who": "Policyholders and pension savers, through private placements",
+    "facts": [
+     [
+      "US life insurers held about $85.2bn linked to the AI ecosystem, 2.1% of their fixed income, up from 1.7% (Moody's, Q2 2026).",
+      "moodys-ins"
+     ]
+    ],
+    "live": [
+     "KIE"
+    ],
+    "read": "Small today and rising. The link runs through private placements and private credit rather than listed bonds, so it is slow to show.",
+    "tone": "mute"
+   },
+   {
+    "id": "capex",
+    "ch": "The capex supply chain",
+    "who": "Builders, electrical equipment, industrials and copper",
+    "facts": [
+     [
+      "AI investment added 0.9 points to annualised US growth in Q3 2026, when the first estimate of growth was 3.4% (Morgan Stanley).",
+      "ms-gdp"
+     ],
+     [
+      "ING estimates AI accounts for about a third of US growth in 2026.",
+      "ing-gdp"
+     ],
+     [
+      "Morgan Stanley puts hyperscaler capex at $800bn to $900bn in 2026 and above $1tn in 2027. In February Apollo's estimate for 2026 was $646bn, close to 2% of US GDP.",
+      "ms-gdp",
+      "apollo"
+     ]
+    ],
+    "live": [
+     "XLI",
+     "PAVE",
+     "CPER"
+    ],
+    "macro": [
+     "gdp"
+    ],
+    "read": "This is where an AI slowdown becomes an economic one: orders for buildings, power gear and metal. Copper has fallen sharply in the sell-off; the builders much less.",
+    "tone": "alarm"
+   },
+   {
+    "id": "power",
+    "ch": "Utilities and household bills",
+    "who": "Utility shareholders and every household that pays for power",
+    "facts": [
+     [
+      "US residential electricity rose from 13.15 to 17.30 cents per kWh between 2020 and 2025.",
+      "cepr"
+     ],
+     [
+      "Utilities asked for $18.6bn of rate rises in the first half of 2026.",
+      "powerlines"
+     ],
+     [
+      "In November voters backed restrictions on most data-centre measures on the ballot.",
+      "msci-selloff"
+     ]
+    ],
+    "live": [
+     "XLU",
+     "EUUT"
+    ],
+    "macro": [
+     "elec"
+    ],
+    "read": "Utilities earn a regulated return on what they build, which has steadied their shares. The risk is political: bills are rising and voters are pushing back on new data centres.",
+    "tone": "warm"
+   },
+   {
+    "id": "hh",
+    "ch": "Households, through wealth",
+    "who": "The whole economy, through the spending of the richest tenth",
+    "facts": [
+     [
+      "Estimates of the share of US consumer spending that comes from the top 10% of households run from 32% (Federal Reserve survey, cited by KPMG) to about half (Moody's, Oct 2025).",
+      "kpmg",
+      "moodys-zandi"
+     ],
+     [
+      "Shares are nearly a third of household assets, double the early 2010s (JPMorganChase Institute, Q1 2026).",
+      "jpm-inst"
+     ],
+     [
+      "In KPMG's scenario a 25% fall in the S&P 500 cuts household net worth by about $22tn, or 11%, in one quarter.",
+      "kpmg"
+     ]
+    ],
+    "live": [
+     "XLY"
+    ],
+    "macro": [
+     "sentiment"
+    ],
+    "read": "The slowest channel and the widest. The S&P 500 has fallen far less than 25%, so this describes the risk of a deeper fall, not this one.",
+    "tone": "mute"
+   },
+   {
+    "id": "soft",
+    "ch": "Software and services",
+    "who": "Software shareholders and the lenders to software buyouts",
+    "facts": [
+     [
+      "The S&P 500 software and services index had its worst three months since 2002 in early 2026.",
+      "reuters-soft"
+     ],
+     [
+      "Half of software loans are rated B− or lower (Morgan Stanley).",
+      "ms-soft"
+     ]
+    ],
+    "live": [
+     "IGV"
+    ],
+    "read": "Here AI is the competitor, not the customer. Software fell first, early in the year, on fears of disruption, and it has fallen again with AI stocks in this sell-off: it is hit from both sides.",
+    "tone": "warm"
+   },
+   {
+    "id": "ads",
+    "ch": "Advertising",
+    "who": "Ad-funded media and ad tech, Entravision included",
+    "facts": [
+     [
+      "Dentsu expects ad spending to grow 6.5% in 2026 and 6.3% in 2027, to $1.16tn.",
+      "dentsu"
+     ],
+     [
+      "WPP Media names AI investment as a key driver of ad growth in 2026.",
+      "wpp"
+     ]
+    ],
+    "live": [
+     "XLC"
+    ],
+    "group": "adtech",
+    "read": "Ad budgets follow corporate confidence and consumer spending, so they connect everything above to an ad-funded business. The forecasts for 2027 were made before the worst of the sell-off.",
+    "tone": "warm"
+   }
+  ],
+  "watch": [
+   {
+    "d": "9 Dec",
+    "t": "Federal Reserve decision. On 3 Dec futures put a quarter-point rise at 93% and a half-point rise at 7%; the projections set the path for 2027.",
+    "src": "fomc"
+   },
+   {
+    "d": "Now",
+    "t": "Credit spreads. Our marker: a high-yield index above 5% would mean stress has spread from the weakest borrowers to the whole market.",
+    "macro": "hy",
+    "also": "ccc"
+   },
+   {
+    "d": "Now",
+    "t": "Bank loans to non-bank lenders. A fall in growth towards zero would show banks pulling back from private credit.",
+    "macro": "ndfi_yoy"
+   },
+   {
+    "d": "Mid-January",
+    "t": "Fourth-quarter bank results: what the large banks say about data-centre and private-credit exposure."
+   },
+   {
+    "d": "Late January",
+    "t": "Hyperscaler results: 2027 capex guidance against Goldman's estimate of $420bn of debt issuance.",
+    "src": "reuters-banks"
+   },
+   {
+    "d": "Ongoing",
+    "t": "Data-centre restrictions after the midterms, state by state.",
+    "src": "msci-selloff"
+   }
+  ],
+  "official": [
+   [
+    "The ECB warns that a change in sentiment could spread losses from equity markets to bond markets, and that banks and non-banks are exposed to AI financing.",
+    "ecb-fsr"
+   ],
+   [
+    "In the Federal Reserve's November report, 87% of the 23 market contacts it surveyed named AI as a risk to financial stability, up from 50% in the spring.",
+    "fed-fsr"
+   ]
+  ]
+ },
+ "cash": {
+  "mmf": {
+   "v": "$8.08tn",
+   "s": "US money-market fund assets (ICI, eight days to 2 Dec 2026)",
+   "src": "ici"
+  },
+  "fed": "The Federal Reserve decides on 9 Dec 2026. On 3 Dec futures put the odds of a quarter-point rise at 93% and of a half-point rise at 7%; either would lift dollar cash yields further.",
+  "fedSrc": "fomc",
+  "notes": [
+   "A money-market fund is not a bank deposit and carries no deposit insurance.",
+   "Funds used as yardsticks: Xtrackers II EUR Overnight Rate Swap (XEON) and Amundi Smart Overnight Return (CSH2) for euro cash; iShares 0–3 Month Treasury Bond (SGOV) for dollar cash; iShares and Vanguard funds for bonds, dividend and value. They stand for an asset class and are not recommendations."
+  ]
+ },
+ "sources": {
+  "evc-q3": {
+   "t": "Entravision reports third quarter 2026 results (Form 8-K, exhibit 99.1)",
+   "p": "SEC EDGAR",
+   "d": "2026-11-05",
+   "u": "https://www.sec.gov/Archives/edgar/data/0001109116/000119312526449765/evc-ex99_1.htm"
+  },
+  "evc-call": {
+   "t": "Entravision Q3 2026 earnings call, summary",
+   "p": "TradingKey",
+   "d": "2026-11-06",
+   "u": "https://www.tradingkey.com/news/transcripts/262293993-"
+  },
+  "evc-q2": {
+   "t": "Entravision reports second quarter 2026 results",
+   "p": "Business Wire via Finviz",
+   "d": "2026-08-10",
+   "u": "https://finviz.com/news/380143/entravision-reports-second-quarter-2026-results"
+  },
+  "evc-q1": {
+   "t": "Entravision reports first quarter 2026 results",
+   "p": "Business Wire via Barchart",
+   "d": "2026-05-05",
+   "u": "https://www.barchart.com/story/news/1721464/entravision-reports-first-quarter-2026-results"
+  },
+  "evc-q4": {
+   "t": "Entravision reports fourth quarter and full year 2025 results",
+   "p": "Business Wire via Barchart",
+   "d": "2026-03-05",
+   "u": "https://www.barchart.com/story/news/593311/entravision-communications-corporation-reports-fourth-quarter-and-full-year-2025-results"
+  },
+  "dentsu": {
+   "t": "Global ad spend forecasts, December 2026",
+   "p": "Dentsu",
+   "d": "2026-12",
+   "u": "https://s3.amazonaws.com/media.mediapost.com/uploads/Dentsu_Global_Ad_Spend_Forecasts_Dec_2026.pdf"
+  },
+  "wpp": {
+   "t": "This year next year: 2026 global midyear forecast",
+   "p": "WPP Media",
+   "d": "2026-06",
+   "u": "https://s3.amazonaws.com/media.mediapost.com/uploads/WPPMediaMidYearForecastUpdate.pdf"
+  },
+  "appsflyer": {
+   "t": "Top 5 data trends of 2026 and predictions for 2027",
+   "p": "AppsFlyer",
+   "d": "2026-11-24",
+   "u": "https://www.appsflyer.com/resources/reports/top-5-data-trends-report/"
+  },
+  "fomc": {
+   "t": "Fed rate odds: what markets are pricing for each FOMC meeting",
+   "p": "Capital Markets Elite Group, citing the CME FedWatch reading of 3 Dec 2026",
+   "d": "2026-12-03",
+   "u": "https://www.cmelitegroup.com/knowledge-hub/fed-rate-cut-odds/"
+  },
+  "reuters-nov": {
+   "t": "Charts on the bumpy ride for AI stocks in November",
+   "p": "Reuters via The Edge Malaysia",
+   "d": "2026-12-01",
+   "u": "https://theedgemalaysia.com/node/827985"
+  },
+  "msci-selloff": {
+   "t": "The AI sell-off puts diversification to the test",
+   "p": "MSCI",
+   "d": "2026-11-10",
+   "u": "https://www.msci.com/research-and-insights/blog-post/the-ai-sell-off-puts-diversification-to-the-test"
+  },
+  "msci-top10": {
+   "t": "MSCI World: nine firms are 27.85% of the index",
+   "p": "Selectra, citing MSCI index data at 30 Sep 2026",
+   "d": "2026-11-25",
+   "u": "https://selectra.co.uk/money/news/msci-world-tracker-9-firms-27-85-percent-ai-concentration"
+  },
+  "ambanker": {
+   "t": "AI might be in its bubble phase. How exposed are banks?",
+   "p": "American Banker",
+   "d": "2026-09-23",
+   "u": "https://www.americanbanker.com/news/ai-might-be-in-its-bubble-phase-how-exposed-are-banks"
+  },
+  "reuters-banks": {
+   "t": "Banks, investors grow wary of AI debt, spooked by market selloff",
+   "p": "Reuters via The Star",
+   "d": "2026-11-09",
+   "u": "https://www.thestar.com.my/tech/tech-news/2026/11/09/banks-investors-grow-wary-of-ai-debt-spooked-by-market-selloff"
+  },
+  "axios-pc": {
+   "t": "Private credit woes could become data center difficulties",
+   "p": "Axios",
+   "d": "2026-03-09",
+   "u": "https://www.axios.com/2026/03/09/ai-data-center-private-credit"
+  },
+  "bnp-ubs": {
+   "t": "Software companies face higher borrowing costs as AI threatens businesses",
+   "p": "Reuters via Yahoo Finance",
+   "d": "2026-02",
+   "u": "https://finance.yahoo.com/news/software-companies-face-higher-borrowing-110348553.html"
+  },
+  "reuters-ig": {
+   "t": "Big Tech drives US corporate bond sales to a record $1.88tn",
+   "p": "Tech Insider, citing Reuters and LSEG",
+   "d": "2026-11",
+   "u": "https://tech-insider.org/big-tech-us-corporate-bond-record-1-88-trillion-2026/"
+  },
+  "moodys-ins": {
+   "t": "US life insurers increase AI investments as exposure risks grow, says Moody's",
+   "p": "Reinsurance News",
+   "d": "2026-10-23",
+   "u": "https://www.reinsurancene.ws/us-life-insurers-increase-ai-investments-as-exposure-risks-grow-says-moodys/"
+  },
+  "ms-gdp": {
+   "t": "AI spending added 0.9 points to third-quarter US GDP growth",
+   "p": "Crypto Briefing, citing Morgan Stanley",
+   "d": "2026-11-08",
+   "u": "https://cryptobriefing.com/ai-spending-adds-0-9-points-us-gdp/"
+  },
+  "ing-gdp": {
+   "t": "How much is AI contributing to US economic growth?",
+   "p": "ING Think",
+   "d": "2026-08",
+   "u": "https://think.ing.com/opinions/how-much-is-ai-contributing-to-us-economic-growth/"
+  },
+  "apollo": {
+   "t": "AI capex and US GDP",
+   "p": "Fortune, citing Apollo",
+   "d": "2026-02-23",
+   "u": "https://fortune.com/2026/02/23/ai-capex-us-gdp-negative-pantheon/"
+  },
+  "cepr": {
+   "t": "How data centres affect electricity prices and for whom",
+   "p": "CEPR VoxEU",
+   "d": "2026",
+   "u": "https://cepr.org/voxeu/columns/how-data-centres-affect-electricity-prices-and-whom"
+  },
+  "powerlines": {
+   "t": "AI data centers are driving energy bills higher",
+   "p": "Fast Company, citing Powerlines",
+   "d": "2026-07",
+   "u": "https://fastcompany.com/91574300/ai-data-centers-driving-electricity-bills-higher-pjm-report"
+  },
+  "moodys-zandi": {
+   "t": "Why the stock market's boom could become America's biggest risk",
+   "p": "Yahoo Finance, citing Moody's Analytics",
+   "d": "2025-10-20",
+   "u": "https://finance.yahoo.com/news/top-of-my-list-of-worries-why-the-stock-markets-boom-could-become-americas-biggest-risk-133057368.html"
+  },
+  "jpm-inst": {
+   "t": "More US households are supporting spending by drawing on investment wealth",
+   "p": "JPMorganChase Institute",
+   "d": "2026-09-17",
+   "u": "https://www.jpmorganchase.com/institute/all-topics/household-financial-health/drawing-on-investment-wealth-full-report"
+  },
+  "kpmg": {
+   "t": "The other side of the wealth effect",
+   "p": "KPMG",
+   "d": "2026-11-17",
+   "u": "https://kpmg.com/us/en/articles/2026/the-wealth-affect-november-2026.html"
+  },
+  "reuters-soft": {
+   "t": "Software selloff is disrupting some M&A and IPO deals",
+   "p": "Reuters via Khaleej Times",
+   "d": "2026-02-11",
+   "u": "https://www.khaleejtimes.com/business/markets/software-selloff-is-disrupting-some-ma-and-ipo-deals-us-bankers-say"
+  },
+  "ms-soft": {
+   "t": "Software companies face higher borrowing costs as AI threatens businesses",
+   "p": "Reuters via Yahoo Finance",
+   "d": "2026-02",
+   "u": "https://finance.yahoo.com/news/software-companies-face-higher-borrowing-110348553.html"
+  },
+  "ecb-fsr": {
+   "t": "Financial Stability Review, November 2026: press release",
+   "p": "European Central Bank",
+   "d": "2026-11-18",
+   "u": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr261118~83c5c60158.en.html"
+  },
+  "fed-fsr": {
+   "t": "AI tops financial stability concerns in latest Fed survey",
+   "p": "The Nation, on the Federal Reserve's Financial Stability Report of 13 Nov 2026",
+   "d": "2026-11-14",
+   "u": "https://www.nationthailand.com/news/world/40073507"
+  },
+  "ici": {
+   "t": "Money market fund assets",
+   "p": "Investment Company Institute",
+   "d": "2026-12-03",
+   "u": "https://www.ici.org/research/stats/mmf"
+  },
+  "ubs-pc": {
+   "t": "Private credit headed for a software shock",
+   "p": "Bloomberg via Advisor Perspectives",
+   "d": "2026-02-03",
+   "u": "https://www.advisorperspectives.com/articles/2026/02/03/private-credit-headed-software-shock?firm=bloomberg-news"
+  },
+  "evc-ew": {
+   "t": "Entravision's ad tech engine cools sequentially as Univision break rewrites the TV story",
+   "p": "Earnings Whispers via Finviz",
+   "d": "2026-11-05",
+   "u": "https://finviz.com/news/418179/entravisions-ad-tech-engine-cools-sequentially-as-univision-break-rewrites-the-tv-story"
+  }
+ }
+}
