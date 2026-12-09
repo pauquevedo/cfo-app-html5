@@ -255,10 +255,13 @@ def _facts(sec_get, cik, tag):
 def build(fred: dict, fred_get, sec_get, info_get, cash_get, bund_get, today: dt.date, errors: list) -> dict:
     info = {}
     for sym in FUNDS + STOCKS:
-        try:
-            info[sym] = info_get(sym) or {}
-        except Exception as e:
-            _note(errors, f"yahoo info {sym}", e)
+        for attempt in (1, 2):          # Yahoo's summary times out now and then: one more try before giving up
+            try:
+                info[sym] = info_get(sym) or {}
+                break
+            except Exception as e:
+                if attempt == 2:
+                    _note(errors, f"yahoo info {sym}", e)
     y10, _ = _last(fred.get("y10"))
     out = {"valuation": valuation_block(info, FUNDS, STOCKS, y10, today)}
     rows = []

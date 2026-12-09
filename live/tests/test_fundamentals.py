@@ -418,3 +418,21 @@ def test_the_2_per_cent_flag_uses_the_unrounded_difference():
 def test_euro_block_dates_the_deposit_rate():
     e = F.euro_block({"ecb": s([("2026-12-08", 2.5)])}, None, None)
     assert e["dfr_date"] == "2026-12-08"
+
+
+def test_a_yahoo_summary_that_fails_once_is_asked_for_again():
+    calls = {}
+    def flaky(sym):
+        calls[sym] = calls.get(sym, 0) + 1
+        if calls[sym] == 1:
+            raise TimeoutError()
+        return dict(INFO.get(sym, {}))
+    b, errors = build(info_get=flaky)
+    assert b["valuation"]["erp"]["pe_ttm"] == 22.0 and errors == [] and calls["SPY"] == 2
+
+
+def test_a_yahoo_summary_that_fails_twice_is_noted_once():
+    def dead(sym):
+        raise TimeoutError()
+    b, errors = build(info_get=dead)
+    assert b["valuation"]["funds"] == [] and errors.count("yahoo info SPY: TimeoutError") == 1
