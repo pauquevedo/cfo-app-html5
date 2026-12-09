@@ -8,6 +8,8 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / 'page/tools'))
 from shot import open_page, URL
 from playwright.async_api import async_playwright
+sys.path.insert(0, str(REPO / 'export'))
+from static_text import to_static
 
 OUT = pathlib.Path(sys.argv[1])
 DATA = REPO / 'page/dist/data'
@@ -318,7 +320,7 @@ def build(cap):
                + '<h3>AI basket against cash in dollars and euros</h3>' + cap['ytd']['tv-cashline'] + '</section>')
     out.append('<section id="sources"><h2>Sources and method</h2>' + m['footer'] + '</section></main>')
     out.append(f'<footer><p class="s">Static export made on {dt.datetime.now(dt.timezone.utc).day} {dt.datetime.now(dt.timezone.utc):%b %Y} from the snapshot of {snap}. Analysis for information. Not investment advice.</p></footer>')
-    body = fix('\n'.join(out))
+    body = to_static(fix('\n'.join(out)))          # reword the sentences that point at charts, colours and controls
     def widen(mm):  # tables with long text scroll sideways on a small screen instead of squeezing their columns
         cells = [len(re.sub(r'<[^>]+>', '', c)) for c in re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>', mm.group(0), re.S)]
         longest = max(cells or [0]); cls = 'w2' if longest > 220 else 'w1' if longest > 60 else ''

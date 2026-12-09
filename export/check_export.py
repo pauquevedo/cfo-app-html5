@@ -6,6 +6,11 @@ import html as H
 REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / 'page/tools'))
 from shot import open_page, CHROME, URL
+sys.path.insert(0, str(REPO / 'export'))
+try:
+    from static_text import to_static
+except ImportError:                       # before the rewording existed
+    def to_static(s): return s
 from playwright.async_api import async_playwright
 
 EXPORT = pathlib.Path(sys.argv[1])
@@ -72,6 +77,8 @@ async def main():
             text[w] = m; await ctx.close()
         m = text[1440]; E = squeeze(m['text'])
         ok('no markup leaking into the text', not m['leak'])
+        gone = [x for x in ('Hatched cells', 'grey line', 'four panels', 'This chart', 'Select a ', 'Period menu does not apply', 'Deeper blue', 'dashed lines', 'Above the line', 'the chart starts', 'falling line', 'Tabs, period and toggles') if x in m['text']]
+        ok('no sentence points at a chart, a colour or a control that a static file does not have', not gone, gone)
         ok('no text smaller than 11px', m['small'] == 0, m['small'])
         want = ['Read this first', 'Re-entry lights', 'Headline', 'AI stocks by layer and region', 'News', 'Entravision', 'Cash and bonds', 'Side by side', 'Spillover', 'US macro', 'The 84 stocks', 'Sources and method']
         missing = [x for x in want if not any(x.lower() in h.lower() for h in m['h2'])]
@@ -92,10 +99,12 @@ async def main():
             if sec in ('tables', 'status', 'togs'): continue
             for f in {x.strip() for x in re.split(r'[\n\t]+', t)}:
                 if len(f) < 2 or f in OMITTED: continue
+                f = to_static(f).strip()          # the export rewords the few sentences that point at charts and controls
+                if len(f) < 2: continue
                 tot += 1
                 if squeeze(f) not in E: miss_n += 1; miss.append(f'{sec}: {f[:110]}')
         ok('every piece of text the page shows in its live sections, toggles open, is in the export', tot > 1200 and miss_n == 0, f'{tot} fragments, {miss_n} missing: ' + ' || '.join(miss[:12]))
-        new = [f for f in {x.strip() for sec in ('reentry',) for x in re.split(r'[\n\t]+', page[sec])} if len(f) >= 2 and f not in OMITTED]
+        new = [f for f in {to_static(x.strip()).strip() for sec in ('reentry',) for x in re.split(r'[\n\t]+', page[sec]) if x.strip() not in OMITTED} if len(f) >= 2]
         ok('the Re-entry tab is in the export in full', len(new) > 150 and not [f for f in new if squeeze(f) not in E], f'{len(new)} fragments; missing: ' + ' || '.join([f[:90] for f in new if squeeze(f) not in E][:6]))
         h34 = {x.strip() for x in re.findall(r'<h[34][^>]*>(.*?)</h[34]>', raw, re.S)}
         ok('every toggle of the page is a titled part of the export', page['togs'] and not [t for t in page['togs'] if H.escape(t, quote=False) not in h34 and t not in h34], [t for t in page['togs'] if H.escape(t, quote=False) not in h34 and t not in h34][:5])
