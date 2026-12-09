@@ -88,12 +88,12 @@ function evcSection(S, v, D) {
         return ['<span class="hi">' + esc(c.ch) + '</span><small>' + esc(c.how) + '</small>', esc(c.ev) + (c.live ? ' <span class="srcs">live data</span>' : srcs(c.src)), chip(esc(c.dir), c.tone), '<span class="mute">' + esc(c.size) + '</span>'];
       }), { min: 640, cls: 't-chn' }) + '</div>';
   }
-  var right = '<div class="g3"><div class="stack-s"><h3 class="ft">Against its peers, ' + v.winLabel + '</h3>' + dbars(bars, { lw: 150, vw: 62 }) +
+  var right = cohortBlock(S, v, ed) + '<div class="g3"><div class="stack-s"><h3 class="ft">Against its peers, ' + v.winLabel + '</h3>' + dbars(bars, { lw: 150, vw: 62 }) +
     '<p class="note">Peer figures are equal-weight averages. Ad tech: median ' + num(medOf(ad), 1) + ', from ' + ends(ad) + '. Broadcast: median ' + num(medOf(tv), 1) + ', from ' + ends(tv) + '.</p></div>' +
     '<div class="stack-s"><h3 class="ft">How the share behaves against the AI basket</h3>' + table(['Measure', ['Entravision', 'r'], ['S&P 500', 'r']], beh) + '<p class="note">Weekly returns, dividends included. The worst weeks are the ten largest weekly falls of the basket in the past two years; a stock whose market was closed all week is left out of that week’s basket average.' + (hasW && fin(a.worst) && a.worst * med < 0 ? ' The median and the average disagree because one or two weeks of company news outweigh the rest.' : '') + '</p></div>' +
     (ww.length ? '<div class="stack-s"><h3 class="ft">The basket’s worst weeks, one by one</h3>' + table(['Week to', ['AI basket', 'r'], ['Entravision', 'r']], ww.slice().sort(function (x, y) { return x[0] < y[0] ? 1 : -1; }).map(function (r) { return [ldate(r[0]), chg(r[1], 1), chg(r[2], 1)]; })) + '<p class="note">Newest first. Entravision fell in ' + ww.filter(function (r) { return r[2] < 0; }).length + ' of ' + ww.length + '.</p></div>' : '') + '</div>';
   if (chn) T.push(tog(S, 'evc:channels', 'How an AI correction would reach Entravision', (first.length + X.channels.length) + ' channels, with what is known about each and how much of the business it touches', function () { return chn; }));
-  T.push(tog(S, 'evc:peers', 'Against its peers and in the AI basket’s worst weeks', 'Entravision ' + num(e, dg(e)) + (fin(adAvg) ? ', ad-tech peers ' + num(adAvg, 1) : '') + (fin(tvAvg) ? ', broadcast peers ' + num(tvAvg, 1) : '') + ' ' + per, function () { return right; }));
+  T.push(tog(S, 'evc:peers', 'Against its peers, the ad-tech leaders and the AI basket’s worst weeks', 'Entravision ' + num(e, dg(e)) + (fin(adAvg) ? ', ad-tech peers ' + num(adAvg, 1) : '') + (fin(tvAvg) ? ', broadcast peers ' + num(tvAvg, 1) : '') + ' ' + per + cohortTeaser(), function () { return right; }));
 
   // --- the business as last reported, and the dates ahead
   if (X) {
@@ -115,6 +115,11 @@ function evcSection(S, v, D) {
         return '<div><time>' + (/^\d{4}-/.test(d.d) ? ldate(d.d) : cap(d.d)) + '</time><b>' + esc(d.e) + '</b>' + (d.n ? '<p>' + esc(d.n) + (d.live ? ' <span class="srcs">(Yahoo Finance)</span>' : srcs(d.src)) + '</p>' : '') + '</div>';
       }) + '</div></div></div>'; }));
   }
+
+  // --- debt and cash, short interest over time, and what compute costs
+  if (evcDebtData() || refRows('evc_debt').length) T.push(tog(S, 'evc:debt', 'Debt and cash, from the latest filings', debtTeaser(), debtBlock));
+  if (shortData()) T.push(tog(S, 'evc:short', 'Short interest over time', shortTeaser(), shortBlock));
+  if (refRow('gpu', 'h100')) T.push(tog(S, 'evc:compute', 'Cloud and GPU rental prices', computeTeaser(), computeBlock));
 
   // --- insiders, holders, filings
   var I = evcInsiders(E), left = '', hold = E.profile && E.profile.holders, fl = E.sec && E.sec.filings;

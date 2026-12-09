@@ -310,8 +310,10 @@ function problemTxt(e) {
   if ((m = /^fred (\S+):/.exec(e))) return (FRED_NAMES[m[1]] || 'FRED series ' + esc(m[1])) + ' could not be read';
   if (/^SEC_USER_AGENT missing/.test(e)) return 'SEC filings were not read';
   if ((m = /^sec facts (\S+):/.exec(e))) return 'SEC cash-flow figures for ' + (CO[m[1]] || esc(m[1])) + ' could not be read';
-  if ((m = /^yahoo (?:cash flow|info) (\S+):/.exec(e))) return 'Yahoo figures for ' + (CO[m[1]] || FUNDN[m[1]] || esc(m[1])) + ' could not be read';
+  if ((m = /^yahoo (?:cash flow|info) (\S+):/.exec(e))) return 'Yahoo figures for ' + (CO[m[1]] || FUNDN[m[1]] || COH[m[1]] || esc(m[1])) + ' could not be read';
   if (/^liquidity/.test(e)) return 'the Fed’s net liquidity could not be read';
+  if (/^sec evc facts/.test(e)) return 'Entravision’s debt and cash from the SEC could not be read';
+  if (/^short record/.test(e)) return 'the short-interest record could not be updated';
   if (/^bundesbank/.test(e)) return 'German yields from the Bundesbank could not be read';
   if (/^phase-two/.test(e)) return 'valuation, capex, liquidity and the euro pulse could not be computed';
   if (/^sec /.test(e)) return 'some SEC filings could not be read';
@@ -337,6 +339,8 @@ function footView(D, S) {
     if (euroData()) rows.push(['German government yields', 'Deutsche Bundesbank, daily estimates', euroData().bund_date ? ldate(euroData().bund_date) : 'Not loaded in this snapshot']);
     rows.push(['US and euro-area rates, spreads and macro', 'FRED, Federal Reserve Bank of St. Louis', LIVE.asof_utc.slice(11, 16) + ' UTC, ' + dShort(LIVE.asof_utc.slice(0, 10))]);
   }
+  if (ANA && ANA.ref && ANA.ref.read) rows.push(['Dated research', 'Valuation history, euro-area surveys and flash inflation, ECB market pricing, GPU rents and Entravision’s debt terms: public reports and filings, each with its own date and link', 'Looked up on ' + dShort(ANA.ref.read)]);
+    if (LIVE && LIVE.evc && (LIVE.evc.debt || LIVE.evc.short_hist)) rows.push(['Entravision debt, cash and short interest', 'SEC EDGAR company facts from the latest 10-Q or 10-K; Yahoo Finance for short interest, kept as a record of each settlement date', LIVE.evc.debt ? 'Filing of ' + ldate(LIVE.evc.debt.filed) : 'Short interest only']);
   if (ANA) rows.push(['Research figures and readings', 'Public reports, each linked where it is used; readings written by ' + esc(ANA.author), ldate(ANA.asof)]);
   if (NEWS) rows.push(['News', NEWS.sources.length + ' public feeds, ranked by a rule', NEWS.asof_utc.slice(11, 16) + ' UTC, ' + dShort(NEWS.asof_utc.slice(0, 10))]);
   if (LIVE && LIVE.errors && LIVE.errors.length) rows.push(['Problems in the last update', cap(LIVE.errors.map(problemTxt).filter(function (x, i, l) { return l.indexOf(x) === i; }).join('; ')) + '. What depends on them shows the last value on file, or a dash.', dShort(LIVE.asof_utc.slice(0, 10))]);

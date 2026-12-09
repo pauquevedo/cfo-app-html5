@@ -36,7 +36,7 @@ function valBlock() {
       s.erp_fwd == null ? '–' : chg(s.erp_fwd, 2, ' pt')]; }), { min: 640 });
   var gone = V.stocks.filter(function (s) { return s.pe_fwd == null; }).length;
   return h + '<p class="note">' + (gone ? 'A dash means the figure is not available in this snapshot. ' : '') + 'Fund figures use past earnings, the last twelve months. Forward figures are analysts’ estimates as Yahoo publishes them, not company guidance, and they refer to each company’s own fiscal year: fiscal years end in different months, so the forward columns are not strictly comparable between companies. A low forward P/E says the estimates are high, not that they will be met. ' +
-    'Earnings yield is earnings over price. There is no live forward P/E for the index. Read on ' + ldate(V.asof) + '. ' + tag('live', 'Live: Yahoo Finance') + ' ' + tag('live', 'Live: FRED') + '</p>';
+    'Earnings yield is earnings over price. There is no live forward P/E for the index; the dated one is below. Read on ' + ldate(V.asof) + '. ' + tag('live', 'Live: Yahoo Finance') + ' ' + tag('live', 'Live: FRED') + '</p>' + valRefBlock();
 }
 
 function capexRows() { return capexData().rows.filter(function (r) { return r.ratio != null; }).sort(function (a, b) { return b.ratio - a.ratio; }); }
@@ -109,6 +109,6 @@ function euroBlock() {
     (R ? 'Two-year money pays ' + fx(R.gap, 2) + ' points more in dollars than in euros; a wider gap tends to favour the dollar, among other factors. ' : '') + 'The inflation figure is the last one published and lags by a month or more.') : '';
   if (E.bund2 == null && E.bund10 == null) h += missing('the Bundesbank’s daily Bund yields could not be read.');
   if (!R) h += missing('the two-year gap between the United States and Germany.');
-  return h + table(['Reading', ['Value', 'r'], 'Date', 'Source'], rows, { min: 560 }) + '<p class="note">German yields are the Bundesbank’s daily estimates from listed federal securities. There is no live reading here of what the market expects from the ECB, nor of business surveys. ' +
-    tag('live', 'Live: Bundesbank') + ' ' + tag('live', 'Live: FRED') + '</p>';
+  return h + table(['Reading', ['Value', 'r'], 'Date', 'Source'], rows, { min: 560 }) + '<p class="note">German yields are the Bundesbank’s daily estimates from listed federal securities. ' +
+    tag('live', 'Live: Bundesbank') + ' ' + tag('live', 'Live: FRED') + '</p>' + euroRefBlock();
 }

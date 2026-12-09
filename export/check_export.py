@@ -126,6 +126,17 @@ async def main():
                [hu(EU[k], 2) + '%' for k in ('bund2', 'bund10', 'hicp') if EU.get(k) is not None] + [hu(s['pe_fwd'], 1) for s in VA.get('stocks', []) if s.get('pe_fwd') is not None]
         lost = [w for w in want if squeeze(w) not in E]
         ok('valuation, capex, net liquidity and the euro pulse are in the export with the figures of the data file', bool(CX) and bool(VA) and len(want) >= 8 and not lost, (len(want), lost))
+        # phase 3: Entravision's cohort, debt, short interest and compute costs, and the dated research rows
+        A = json.load(open(DATA / 'analysis.json')); REF = A.get('ref') or {}
+        EV = latest.get('evc') or {}
+        want3 = [str(r['v']) + '%' if r['k'] in ('core', 'hicp_flash') else str(r['v']) for r in REF.get('euro', []) if r.get('v') is not None and r['k'] in ('pmi', 'core', 'hicp_flash')] + \
+                ['$' + format(r['v'], '.2f') for r in REF.get('gpu', []) if r['k'] in ('h100', 'b200')] + \
+                [format(r['v'], '.1f') for r in REF.get('val', []) if r['k'] in ('fpe', 'tpe')] + \
+                (['$' + format(EV['debt']['debt'], '.1f') + 'm', '$' + format(EV['debt']['net'], '.1f') + 'm'] if EV.get('debt') else []) + \
+                ([format(EV['short_hist'][-1]['shares'] / 1e6, '.1f') + 'm'] if EV.get('short_hist') else []) + \
+                (['Mobile user-acquisition and performance ad-tech leaders'] if EV.get('cohort') else [])
+        lost3 = [w for w in want3 if squeeze(w) not in E]
+        ok('the Entravision additions and the dated research rows are in the export with their figures', len(want3) >= 9 and not lost3, (len(want3), lost3))
         ok('the week read and whether it is final are stated', bool(RE) and squeeze('Week to ' + fmt_d(RE['week_ending'])) in E and (('final' in m['text']) if RE.get('final') else ('provisional' in m['text'])), RE.get('week_ending'))
         weeks = [h for h in RE.get('history', [])]
         wk_rows = [r for r in rows if re.search(r'\d{1,2} [A-Z][a-z]{2} 20\d\d', r) and len(re.findall(r'Green|Amber|Red|No reading', r)) >= 5]

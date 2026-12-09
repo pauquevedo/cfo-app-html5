@@ -729,6 +729,266 @@
    "p": "Earnings Whispers via Finviz",
    "d": "2026-11-05",
    "u": "https://finviz.com/news/418179/entravisions-ad-tech-engine-cools-sequentially-as-univision-break-rewrites-the-tv-story"
+  },
+  "factset-1204": {
+   "t": "Earnings Insight, 4 December 2026",
+   "p": "FactSet",
+   "d": "2026-12-04",
+   "u": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_120426.pdf"
+  },
+  "shiller": {
+   "t": "S&P 500 monthly prices and reported earnings (Robert Shiller's data, open mirror)",
+   "p": "datasets/s-and-p-500 on GitHub",
+   "d": "2026-12-09",
+   "u": "https://github.com/datasets/s-and-p-500"
+  },
+  "fred-gs10": {
+   "t": "10-year Treasury yield, monthly average (GS10)",
+   "p": "FRED",
+   "d": "2026-12-09",
+   "u": "https://fred.stlouisfed.org/series/GS10"
+  },
+  "pmi-nov": {
+   "t": "European S&P Global Composite PMI Final (Nov) 51.9 vs. Exp. 51.7",
+   "p": "Newsquawk",
+   "d": "2026-12-03",
+   "u": "https://www.newsquawk.com/headlines/european-sp-global-composite-pmi-final-nov-519-vs-exp-517-prev-517"
+  },
+  "pmi-nov2": {
+   "t": "Eurozone's business activity grows in November",
+   "p": "JM Financial",
+   "d": "2026-12-03",
+   "u": "https://www.jmfinancialservices.in/market-news-and-insights/1753173"
+  },
+  "mp-ecb": {
+   "t": "Hawkish ECB minutes reinforce expectations of a December rate hike",
+   "p": "MarketPulse",
+   "d": "2026-11-27",
+   "u": "https://www.marketpulse.com/markets/hawkish-ecb-minutes-reinforce-expectations-of-a-december-rate-hike/"
+  },
+  "reuters-ecb-poll": {
+   "t": "ECB set for last rate hike in December but inflation risks keep door open for one more: Reuters poll",
+   "p": "Reuters via Euronext",
+   "d": "2026-11-12",
+   "u": "https://live.euronext.com/en/financial-news/ecb-set-last-rate-hike-december-inflation-risks-keep-door-open-one-more-reuters-poll"
+  },
+  "hicp-flash": {
+   "t": "Eurozone inflation drops to 3.7%: where did inflation ease most?",
+   "p": "Euronews, reporting Eurostat's flash estimate",
+   "d": "2026-12-01",
+   "u": "https://www.euronews.com/2026/12/01/eurozone-inflation-drops-to-37-where-did-inflation-ease-most"
+  },
+  "hicp-flash2": {
+   "t": "Eurozone November preliminary CPI +3.7% vs +3.9% y/y expected",
+   "p": "investingLive",
+   "d": "2026-12-01",
+   "u": "https://investinglive.com/news/eurozone-november-preliminary-cpi-3-7-vs-3-9-y-y-expected/"
+  },
+  "sd-h100": {
+   "t": "H100 Rental Price Index (SDH100RT)",
+   "p": "Silicon Data",
+   "d": "2026-12-08",
+   "u": "https://www.silicondata.com/products/silicon-index/h100"
+  },
+  "sd-curve": {
+   "t": "GPU rents outrun the forward curve: H100 and B200",
+   "p": "Silicon Data",
+   "d": "2026-12-01",
+   "u": "https://www.silicondata.com/blog/gpu-rents-outrun-forward-curve-h100-b200"
+  },
+  "info-gpu": {
+   "t": "Nvidia GPU rental offers fall up to 40% in test of AI infrastructure economics",
+   "p": "CTOL Digital, reporting The Information",
+   "d": "2026-11-30",
+   "u": "https://www.ctol.digital/news/nvidia-gpu-rental-prices-ai-infrastructure-neocloud-economics-2026/"
+  },
+  "evc-10q-q3": {
+   "t": "Entravision Form 10-Q for the quarter to 30 September 2026",
+   "p": "SEC EDGAR",
+   "d": "2026-11-05",
+   "u": "https://www.sec.gov/Archives/edgar/data/1109116/000119312526449824/evc-20260930.htm"
+  },
+  "evc-8k-wftt": {
+   "t": "Entravision Form 8-K: agreement to sell WFTT-TV",
+   "p": "SEC EDGAR",
+   "d": "2026-11-05",
+   "u": "https://www.sec.gov/Archives/edgar/data/1109116/000119312526449765/evc-20261103.htm"
   }
+ },
+ "ref": {
+  "val": [
+   {
+    "k": "fpe",
+    "l": "S&P 500, forward 12-month P/E",
+    "v": 17.5,
+    "avg5": 19.7,
+    "avg10": 19.1,
+    "date": "2026-12-04",
+    "src": "factset-1204"
+   },
+   {
+    "k": "tpe",
+    "l": "S&P 500, trailing 12-month P/E",
+    "v": 23.7,
+    "avg5": 24.4,
+    "avg10": 23.7,
+    "date": "2026-12-04",
+    "src": "factset-1204"
+   },
+   {
+    "k": "erp",
+    "l": "S&P 500 earnings-yield premium over the 10-year Treasury, reported earnings",
+    "v": -1.14,
+    "median": 1.63,
+    "lo": -1.14,
+    "hi": 3.52,
+    "ey": 3.85,
+    "y10": 4.99,
+    "date": "2026-09-30",
+    "n": 120,
+    "from": "2016-10",
+    "to": "2026-09",
+    "src": [
+     "shiller",
+     "fred-gs10"
+    ]
+   }
+  ],
+  "read": "2026-12-09",
+  "euro": [
+   {
+    "k": "pmi",
+    "l": "Euro-area composite PMI, November, final",
+    "v": 51.9,
+    "prev": 51.7,
+    "date": "2026-12-03",
+    "src": [
+     "pmi-nov",
+     "pmi-nov2"
+    ],
+    "note": "Above 50 means activity grew; the flash reading was 51.7. The December flash is due on 16 December."
+   },
+   {
+    "k": "ecb",
+    "l": "Market pricing of the ECB's 17 December meeting",
+    "v": 94.4,
+    "bp": 59,
+    "by": "October 2027",
+    "date": "2026-11-27",
+    "src": [
+     "mp-ecb",
+     "reuters-ecb-poll"
+    ],
+    "note": "Overnight index swaps put a 94.4% probability on a quarter-point rise, to 2.75%, and priced about 59 basis points of rises in all by October 2027. All 71 economists in a Reuters poll of 10–12 November expected the December rise."
+   },
+   {
+    "k": "hicp_flash",
+    "l": "Euro-area inflation, November, flash estimate",
+    "v": 3.7,
+    "prev": 4.0,
+    "date": "2026-12-01",
+    "src": [
+     "hicp-flash",
+     "hicp-flash2"
+    ],
+    "note": "Eurostat publishes the full November figures on 17 December; until then the live series shows October."
+   },
+   {
+    "k": "core",
+    "l": "Euro-area core inflation, November, flash estimate",
+    "v": 2.4,
+    "prev": 2.6,
+    "date": "2026-12-01",
+    "src": [
+     "hicp-flash",
+     "hicp-flash2"
+    ],
+    "note": "Excludes energy, food, alcohol and tobacco."
+   }
+  ],
+  "gpu": [
+   {
+    "k": "h100",
+    "l": "Nvidia H100 rental index, neo-clouds (Silicon Data, SDH100RT)",
+    "v": 3.19,
+    "w7": 6.0,
+    "date": "2026-12-08",
+    "src": "sd-h100",
+    "note": "Dollars per GPU-hour; up 6.0% in seven days."
+   },
+   {
+    "k": "h100y",
+    "l": "The same index a year earlier",
+    "v": 3.08,
+    "prev": 1.96,
+    "prev_date": "2025-11-28",
+    "date": "2026-11-29",
+    "src": "sd-curve",
+    "note": "$3.08 on 29 November 2026 against $1.96 on 28 November 2025: up 57%."
+   },
+   {
+    "k": "b200",
+    "l": "Nvidia B200 rental index (Silicon Data, SDB200RT)",
+    "v": 7.21,
+    "prev": 4.59,
+    "prev_date": "2025-11-28",
+    "date": "2026-11-29",
+    "src": "sd-curve",
+    "note": "Up 57% in a year."
+   },
+   {
+    "k": "multi",
+    "l": "Multiyear rental offers for Blackwell chips",
+    "v": null,
+    "lo": 30,
+    "hi": 40,
+    "date": "2026-11-30",
+    "src": "info-gpu",
+    "note": "The Information reported cuts of 30% to 40% in some multiyear offers, citing an executive at an inference provider. The broad indices above have not followed so far."
+   },
+   {
+    "k": "evc_cloud",
+    "l": "Entravision ad-tech cloud infrastructure costs",
+    "v": 13.7,
+    "q": 3.7,
+    "date": "2026-09-30",
+    "src": "evc-10q-q3",
+    "note": "Rise in the first nine months of 2026 from a year earlier, in millions of dollars ($3.7m in the third quarter alone), within ad-tech direct operating costs of $63.4m for the nine months."
+   }
+  ],
+  "evc_debt": [
+   {
+    "k": "float",
+    "l": "Debt at a floating rate",
+    "v": 100,
+    "amt": 152.7,
+    "date": "2026-09-30",
+    "src": "evc-10q-q3",
+    "note": "All $152.7m of bank debt under the credit facility pays Term SOFR plus 2.50% to 3.00%, depending on leverage. The 10-Q's market-risk section discloses no interest-rate hedge."
+   },
+   {
+    "k": "rate",
+    "l": "Interest rate on the term loan and the drawn revolver",
+    "v": 6.61,
+    "date": "2026-09-30",
+    "src": "evc-10q-q3"
+   },
+   {
+    "k": "sens",
+    "l": "Effect of a one-point move in SOFR",
+    "v": 1.5,
+    "date": "2026-09-30",
+    "src": "evc-10q-q3",
+    "note": "Million dollars of interest a year, on the term loan balance at 30 September, as the company states it."
+   },
+   {
+    "k": "wftt",
+    "l": "Agreed sale of WFTT-TV, Tampa",
+    "v": 30.0,
+    "date": "2026-11-03",
+    "src": "evc-8k-wftt",
+    "note": "For $30.0m in cash; closing expected in the fourth quarter of 2026 or the first quarter of 2027, subject to regulatory approval."
+   }
+  ]
  }
 }

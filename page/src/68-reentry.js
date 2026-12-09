@@ -30,11 +30,12 @@ function lightText(s, RE) {
     reading = 'MSCI World in euros ' + fromHigh(r.dd_world) + (r.hi_world && Math.abs(r.dd_world) >= 0.05 ? ' of ' + ldate(r.hi_world, false) : '') + '; S&P 500 ' + fromHigh(r.dd_spx).replace(' its 52-week high', ' its high') + '.' +
       (r.edge != null ? ' Equal-weight S&P 500 ' + (r.edge >= 0 ? 'ahead of' : 'behind') + ' the index by ' + Math.abs(r.edge).toFixed(1) + ' points in 21 sessions, ' + ((r.edge >= 0) === !!r.rsp_above50 ? 'and ' : 'but ') + (r.rsp_above50 ? 'above' : 'below') + ' its 50-session average against it.' : '') +
       (r.erp != null ? ' Earnings yield ' + pc(r.ey) + ' (trailing P/E ' + r.pe.toFixed(1) + ') minus the 10-year yield: ' + sgn(r.erp, 2, ' pt') + '.' : '');
-    why = st === 'green' ? (L.discount ? 'The world index is 10% or more below its high.' : 'The earnings-yield premium is back at its long-run median.')
+    why = st === 'green' ? (L.discount ? 'The world index is 10% or more below its high.' : 'The earnings-yield premium on reported earnings is back at its 10-year median.')
       : st === 'amber' ? (L.pullback ? 'The world index is between 5% and 10% below its high.' : 'The world index is close to its high, but money is rotating from the largest stocks to the average one.')
       : st === 'red' ? 'The world index is close to its high and there is no rotation to the average stock.' : 'A price series is missing this week.';
-    trig = 'MSCI World in euros 10% or more below its 52-week high (now ' + (r.dd_world == null ? '–' : num(r.dd_world, 1)) + '), or the earnings-yield premium at or above its 10-year median' +
-      (r.erp_median == null ? ' (that reference is not on file yet, so this leg does not count).' : ' of ' + sgn(r.erp_median, 2, ' pt') + '.');
+    trig = 'MSCI World in euros 10% or more below its 52-week high (now ' + (r.dd_world == null ? '–' : num(r.dd_world, 1)) + '), or the earnings-yield premium on reported earnings at or above its 10-year median' +
+      (r.erp_median == null || r.erp_ref_now == null ? ' (that reference is missing or more than 100 days old, so this leg does not count).'
+        : ': ' + sgn(r.erp_ref_now, 2, ' pt') + ' in ' + ldate(r.erp_ref_date.slice(0, 7)) + ' against a median of ' + sgn(r.erp_median, 2, ' pt') + '.');
   } else if (s.id === 'credit') {
     key = 'High yield ' + (r.hy == null ? '–' : pc(r.hy)) + '; CCC ' + (r.ccc_gap == null ? '–' : r.ccc_gap + ' bp') + ' off peak';
     reading = r.hy == null ? 'Credit spreads are not in the data file this week.' : 'High-yield spread ' + pc(r.hy) + ', against a 90-day peak of ' + pc(r.hy_peak) + ' on ' + ldate(r.hy_peak_date, false) + '. CCC spread ' + pc(r.ccc) + ', ' + r.ccc_gap + ' bp under its peak of ' + pc(r.ccc_peak) +
@@ -154,6 +155,7 @@ function reRows(RE) {
   row('Equal-weight against the index: above its 50-session average', yn(b.rsp_above50), 'Rotation needs this and a lead over 21 sessions');
   row('S&P 500 trailing P/E at the weekly close', b.pe == null ? '–' : b.pe.toFixed(1), 'Past earnings, not forecasts');
   row('Earnings yield minus the 10-year Treasury yield', b.erp == null ? '–' : sgn(b.erp, 2, ' pt'), b.ey == null ? '' : pc(b.ey) + ' minus ' + (r.y10 == null ? '–' : pc(r.y10)));
+  row('The same premium on reported earnings, monthly', b.erp_ref_now == null ? '–' : sgn(b.erp_ref_now, 2, ' pt'), b.erp_ref_now == null ? 'Reference missing or more than 100 days old' : ldate(b.erp_ref_date.slice(0, 7)) + '; 10-year median ' + sgn(b.erp_median, 2, ' pt') + ', dated research');
   grp('credit', fr);
   row('US high-yield spread, weekly close', c.hy == null ? '–' : pc(c.hy), c.hy_prev == null ? '' : pc(c.hy_prev) + ' a week earlier');
   row('High-yield 90-day peak', c.hy_peak == null ? '–' : pc(c.hy_peak), c.hy_peak_date ? ldate(c.hy_peak_date) + '; now ' + c.hy_gap + ' bp below it' : '');
@@ -190,7 +192,7 @@ function reSleeves(RE) {
 }
 function reRules(RE) {
   var R = [
-    ['Broad market discount', 'MSCI World in euros 10% or more below its 52-week high, or the earnings-yield premium at or above its 10-year median (only when that reference is on file and less than 100 days old)', '5% to 10% below the high, or rotation: the equal-weight S&P 500 above its 50-session average against the index and ahead of it over 21 sessions', 'Neither'],
+    ['Broad market discount', 'MSCI World in euros 10% or more below its 52-week high, or the earnings-yield premium on reported earnings at or above its own 10-year median (Shiller’s monthly data; only when that reference is less than 100 days old)', '5% to 10% below the high, or rotation: the equal-weight S&P 500 above its 50-session average against the index and ahead of it over 21 sessions', 'Neither'],
     ['Credit contagion', 'Contained: high yield under 4.5% and CCC 100 bp or more under its 90-day peak at the last two weekly closes. Or capitulation: a 90-day high-yield peak of 6% or more, and the spread 50 bp or more under it at both closes', 'The rest', 'High yield at 5% or more, unless the capitulation case holds'],
     ['Rates and bond volatility', 'Each of the last two weekly highs of the 10-year yield below the one before, the yield 15 bp or more under its 90-day high, and MOVE below its 20-session average', 'The rest', 'A new 90-day high in the week, or MOVE above 120 and above its 20-session average'],
     ['Capitulation and technical turn in AI', 'More than 40% of the basket above its 50-session average, and the AI-to-staples ratio above its 20- and 50-session averages', 'The rest', 'The ratio at a 60-session low in the week, fewer than 25% above their average, and no close of VIX over three-month VIX above 1.00 in 20 sessions'],

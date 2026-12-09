@@ -36,7 +36,7 @@ async def period(pg, value, date=None):
 
 
 VN = [0]
-async def open_with(p, mutate=None, width=1440, height=1000, url=None, script=None):
+async def open_with(p, mutate=None, width=1440, height=1000, url=None, script=None, ana=None):
     """The page fed with a changed copy of the data file, to reach states today's data does not show."""
     V = copy.deepcopy(DATA)
     if mutate: mutate(V)
@@ -45,6 +45,11 @@ async def open_with(p, mutate=None, width=1440, height=1000, url=None, script=No
     ctx = await b.new_context(viewport={'width': width, 'height': height}); await setup(ctx)
     async def alt(route): await route.fulfill(path=str(path), content_type='application/json')
     await ctx.route('**/data/latest.json*', alt)
+    if ana:
+        A = json.load(open(ROOT / 'dist/data/analysis.json')); ana(A)
+        apath = pathlib.Path(f'/tmp/check-variant-{VN[0]}-ana.json'); apath.write_text(json.dumps(A))
+        async def alt_a(route): await route.fulfill(path=str(apath), content_type='application/json')
+        await ctx.route('**/data/analysis.json*', alt_a)
     if script: await ctx.add_init_script(script)
     pg = await ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e))); pg.on('console', lambda m: errs.append('CONSOLE ' + m.text) if m.type in ('error', 'warning') else None)
@@ -284,6 +289,94 @@ async def phase_two(p):
     await b.close()
 
 
+P3 = {'cohort': [{'sym': 'APP', 'next': '2027-02-10', 'est': True, 'last': '2026-11-04'}, {'sym': 'META', 'next': '2027-01-27', 'est': True, 'last': '2026-10-21'},
+                 {'sym': 'TTD', 'next': '2027-02-25', 'est': True, 'last': '2026-11-09'}, {'sym': 'U', 'next': '2027-02-10', 'est': False, 'last': '2026-11-05'},
+                 {'sym': 'CRTO', 'next': None, 'est': None, 'last': '2026-11-04'}],
+      'short_hist': [{'date': '2026-10-15', 'shares': 7384517, 'pct_float': None, 'days': None}, {'date': '2026-11-13', 'shares': 7222444, 'pct_float': 16.29, 'days': 4.86}],
+      'debt': {'period': '2026-09-30', 'form': '10-Q', 'filed': '2026-11-05', 'src': 'sec', 'debt': 152.344, 'cash': 87.349, 'securities': 2.355, 'net': 64.995,
+               'repaid_ytd': 15.0, 'repaid_q': 5.0, 'interest_ytd': 9.516, 'interest_q': 3.055}}
+ERP = {'erp_median': 1.63, 'erp_ref_now': -1.14, 'erp_ref_date': '2026-09-30'}
+
+
+def with_p3(V):
+    V['evc'].update(copy.deepcopy(P3))
+    V['reentry']['signals'][0]['r'].update(ERP)
+
+
+async def phase_three(p):
+    """Entravision's cohort, short interest, debt and compute costs, and the dated research rows (phase 3)."""
+    A = json.load(open(ROOT / 'dist/data/analysis.json')); REF = A.get('ref') or {}
+    def row(block, k): return next((r for r in REF.get(block, []) if r.get('k') == k), {})
+    b, pg, errs = await open_with(p, with_p3)
+    tv = await open_tog(pg, 'reentry:val')
+    f, tp, e = row('val', 'fpe'), row('val', 'tpe'), row('val', 'erp')
+    ok('valuation toggle: FactSet forward and trailing P/E against their 5- and 10-year averages, dated', bool(f) and all(hu(x, 1) in tv for x in (f['v'], f['avg5'], f['avg10'], tp['v'], tp['avg5'])) and '4 Dec 2026' in tv and 'FactSet' in tv, tv[-900:])
+    ok('valuation toggle: the premium on reported earnings against its 10-year median, with its window and sources', bool(e) and hu(e['v'], 2) in tv and hu(e['median'], 2) in tv and 'Sep 2026' in tv and 'Shiller' in tv and 'median' in tv, tv[-700:])
+    await tab(pg, 'reentry')
+    trig = await pg.evaluate("document.querySelector('#reentry tr[data-light=\"broad\"]').innerText")
+    ok('the first light says the premium leg compares the reference premium with its median, with both figures', '+1.63' in trig and '1.14' in trig and 'reported earnings' in trig, trig)
+    await tab(pg, 'cash')
+    te = await open_tog(pg, 'cash:euro')
+    pm, ec, hf, co = row('euro', 'pmi'), row('euro', 'ecb'), row('euro', 'hicp_flash'), row('euro', 'core')
+    ok('euro toggle: composite PMI, ECB market pricing, and the flash headline and core inflation, each dated', bool(pm) and hu(pm['v'], 1) in te and hu(ec['v'], 1) + '%' in te and str(ec['bp']) + ' bp' in te and
+       hu(hf['v'], 1) + '%' in te and hu(co['v'], 1) + '%' in te and '3 Dec 2026' in te and '27 Nov 2026' in te and '1 Dec 2026' in te, te[-900:])
+    await tab(pg, 'evc')
+    tpp = await open_tog(pg, 'evc:peers')
+    ok('peers toggle: the mobile ad-tech cohort with change, distance from the 200-session average and results dates', all(n in tpp for n in ('AppLovin', 'Meta', 'Trade Desk', 'Unity', 'Criteo')) and '27 Jan 2027' in tpp and 'estimate' in tpp.lower() and '200-session' in tpp, tpp[:900])
+    ok('the cohort reading says who reports first and that they report before Entravision', 'Meta' in tpp and 'before Entravision' in tpp, tpp[:600])
+    td = await open_tog(pg, 'evc:debt')
+    ok('debt toggle: debt, cash, net debt and the quarter\'s repayment from the 10-Q, as in the data file', all(s in td for s in ('$152.3m', '$87.3m', '$65.0m', '$5.0m')) and '30 Sep 2026' in td and 'SEC' in td, td[:700])
+    ok('debt toggle: floating-rate share, rate, rate sensitivity and the station sale, dated research', all(s in td for s in ('100%', '6.61%', '$1.5m', '$30.0m')) and '3 Nov 2026' in td, td[-800:])
+    ts = await open_tog(pg, 'evc:short')
+    ok('short-interest toggle: the record with shares, share of float and days to cover', all(s in ts for s in ('7.2m', '16.3%', '4.9', '7.4m', '13 Nov 2026', '15 Oct 2026')), ts[:700])
+    ok('with fewer than three readings the toggle says how the record grows instead of drawing a chart', 'twice a month' in ts and not await pg.evaluate("!!document.querySelector('summary[data-k=\"tog-evc:short\"]')?.parentElement.querySelector('canvas')"), ts[-400:])
+    tc = await open_tog(pg, 'evc:compute')
+    h1, b2, ec2 = row('gpu', 'h100'), row('gpu', 'b200'), row('gpu', 'evc_cloud')
+    ok('compute toggle: H100 and B200 rental indices, the multiyear cuts and Entravision\'s cloud costs, dated', bool(h1) and '$' + hu(h1['v'], 2) in tc and '$' + hu(b2['v'], 2) in tc and '30% to 40%' in tc and '$13.7m' in tc and '8 Dec 2026' in tc, tc[:900])
+    ok('compute toggle names both links: the glut check and Entravision\'s costs', 'glut' in tc.lower() and 'Entravision' in tc, tc[:500])
+    allt = tv + te + tpp + td + ts + tc
+    ok('no broken text in the phase-three sections and no page errors', not BAD.search(allt) and not errs, (BAD.findall(allt)[:3], errs[:2]))
+    await b.close()
+    # a longer record draws its chart
+    def longer(V):
+        with_p3(V); V['evc']['short_hist'] = [{'date': d, 'shares': s, 'pct_float': q, 'days': 4.5} for d, s, q in (('2026-09-30', 7.9e6, 17.8), ('2026-10-15', 7.4e6, 16.7), ('2026-10-31', 7.3e6, 16.5), ('2026-11-13', 7.2e6, 16.3))]
+    b, pg, errs = await open_with(p, longer)
+    await tab(pg, 'evc'); await open_tog(pg, 'evc:short')
+    ok('with three readings or more the short-interest toggle draws its chart', await pg.evaluate("!!document.querySelector('summary[data-k=\"tog-evc:short\"]')?.parentElement.querySelector('canvas')") and not errs, errs[:2])
+    await b.close()
+    # an old dated row is marked as such
+    def stale(A):
+        r = A['ref']['euro'][0]; r['date'] = '2026-09-01'
+        for s in (r['src'] if isinstance(r['src'], list) else [r['src']]): A['sources'][s]['d'] = '2026-09-02'
+    b, pg, errs = await open_with(p, with_p3, ana=stale)
+    await tab(pg, 'cash'); te = await open_tog(pg, 'cash:euro')
+    ok('a dated-research row older than 45 days says so', 'over 45 days old' in te.lower(), te[-600:])
+    await b.close()
+    # a figure for an earlier period, published recently, is not old: what counts is when a newer figure could exist
+    import datetime as _dt
+    def recent(A):
+        today = _dt.date.today()
+        A['sources']['evc-10q-q3']['d'] = (today - _dt.timedelta(days=10)).isoformat()
+        for r in A['ref']['evc_debt']:
+            if r['src'] == 'evc-10q-q3': r['date'] = (today - _dt.timedelta(days=70)).isoformat()
+    b, pg, errs = await open_with(p, with_p3, ana=recent)
+    await tab(pg, 'evc'); td = await open_tog(pg, 'evc:debt')
+    ok('a figure published within 45 days is not marked old, whatever period it describes', 'over 45 days old' not in td.lower() and '100%' in td, td[-500:])
+    await b.close()
+    # without the phase-three data the page stays whole and says what is missing
+    def none3(V):
+        for k in ('cohort', 'short_hist', 'debt'): V['evc'].pop(k, None)
+    def noref(A): A.pop('ref', None)
+    b, pg, errs = await open_with(p, none3, ana=noref)
+    texts = []
+    for view, ids in (('reentry', ['reentry:val']), ('cash', ['cash:euro']), ('evc', ['evc:peers', 'evc:debt', 'evc:short', 'evc:compute'])):
+        await tab(pg, view)
+        for i in ids: texts.append(await open_tog(pg, i))
+    allt = '\n'.join(texts)
+    ok('without the phase-three data the page shows no broken text and says what is not available', not errs and not BAD.search(allt) and 'not available' in allt.lower(), (errs[:2], BAD.findall(allt)[:3]))
+    await b.close()
+
+
 async def main():
     async with async_playwright() as p:
         b, pg, errs = await open_page(p, 1440, 1000)
@@ -450,6 +543,7 @@ async def main():
         await b.close()
         await fix_pass(p, labels)
         await phase_two(p)
+        await phase_three(p)
         # ---------- everything open at once (the export reads this), dark mode, a phone, and an older data file
         b, pg, errs = await open_page(p, 1440, 1000, url=URL + '?all=1')
         allm = await pg.evaluate("({ secs: [...document.querySelectorAll('main > section')].map(s => s.id), togs: [...document.querySelectorAll('main details.tog')].map(d => d.open), off: document.querySelectorAll('.ec-off').length })")

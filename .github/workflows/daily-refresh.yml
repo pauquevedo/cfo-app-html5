@@ -24,7 +24,12 @@ jobs:
           cache-dependency-path: phase0/requirements.txt
       - run: pip install -r phase0/requirements.txt
       - run: pytest live/tests -q
+      # dated research kept with the page on main: the first re-entry light reads its premium reference from it
+      - name: Dated research from main
+        run: git fetch --depth 1 origin main && git show FETCH_HEAD:page/data/analysis.json > "$RUNNER_TEMP/analysis.json" || echo "no dated research file"
       - run: python -m live.snapshot live/out/latest.json
+        env:
+          REF_FILE: ${{ runner.temp }}/analysis.json
       - run: python -m live.news live/out
       - name: Save snapshot to live-data
         run: |
@@ -33,6 +38,8 @@ jobs:
           git add live/out/latest.json live/out/news.json live/out/news_archive.json live/out/evc_news_archive.json
           # the weekly record of the re-entry lights; a week that is final is never recalculated, so it has to be saved
           if [ -f live/out/reentry_history.json ]; then git add live/out/reentry_history.json; fi
+          # Entravision's short interest, one row per settlement date: the record grows with every reading
+          if [ -f live/out/evc_short_history.json ]; then git add live/out/evc_short_history.json; fi
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "live: daily snapshot $(date -u +%FT%TZ) [bot]"
           git pull --rebase origin live-data
