@@ -755,3 +755,12 @@ nav.bar{margin-bottom:8px}
 .brkey dt{font-weight:700;color:var(--ink-2)}
 .brkey dd{color:var(--ink-3);margin:0}
 .brimp{margin-top:6px;line-height:1.6}
+
+/* ad tech: one colour per company, carried by the switch and by both charts */
+.adp i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:0}
+.pill.adp:not(.on){opacity:.6}
+.rd-ad{border-top:0;background:linear-gradient(180deg,var(--well),transparent);border-radius:16px;padding:28px 28px 8px}
+.adn .rk{display:none}
+.adn li{grid-template-columns:minmax(0,1fr)}
+.adn li.has-pic{grid-template-columns:168px minmax(0,1fr)}
+@media(max-width:600px){.adn li.has-pic{grid-template-columns:minmax(0,1fr)}.adn li.has-pic .pic,.adn li.has-pic>div{grid-column:1}}

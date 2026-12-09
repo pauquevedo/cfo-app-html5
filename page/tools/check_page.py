@@ -10,7 +10,7 @@ from playwright.async_api import async_playwright
 
 DATA = json.load(open(ROOT / 'dist/data/latest.json'))
 OLD = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
-TABS = [('news', 'News'), ('macro', 'US macro'), ('markets', 'Markets'), ('reentry', 'Re-entry'), ('spill', 'Spillover'), ('adtech', 'AdTech'), ('evc', 'Entravision'), ('cash', 'Cash & bonds'), ('compare', 'Side by side'), ('dives', 'Deep dives')]
+TABS = [('news', 'News'), ('macro', 'US macro'), ('markets', 'Markets'), ('reentry', 'Re-entry'), ('spill', 'Spillover'), ('adtech', 'AdTech'), ('adnews', 'AdTech news'), ('evc', 'Entravision'), ('cash', 'Cash & bonds'), ('compare', 'Side by side'), ('dives', 'Deep dives')]
 PERIODS = ['y', 'w', 'm', 'm3', 'm6', 'y1', 'q', 'ytd', 'so', 'all25', 'all22', 'cu']
 BAD = re.compile(r'undefined|NaN|\bnull\b|\[object|Infinity')
 res = []
@@ -517,7 +517,7 @@ async def main():
             if labels:
                 await tab(pg, view)
             tg[view] = await pg.evaluate("[...document.querySelectorAll('main details.tog')].map(d => ({ open: d.open, t: (d.querySelector('summary .tog-t') || {}).innerText || '', s: (d.querySelector('summary .tog-s') || {}).innerText || '' }))")
-        ok('every tab but Deep dives has named toggles', all(len(tg[v]) >= 1 for v, _ in TABS if v not in ('dives', 'spill', 'adtech')), {v: len(x) for v, x in tg.items()})
+        ok('every tab but Deep dives has named toggles', all(len(tg[v]) >= 1 for v, _ in TABS if v not in ('dives', 'spill', 'adtech', 'adnews')), {v: len(x) for v, x in tg.items()})
         ok('toggles are closed when the page opens', all(not d['open'] for x in tg.values() for d in x) and any(tg.values()))
         ok('each toggle says what is inside, with a figure from it', all(len(d['t']) >= 12 and not re.match(r'(see|show|view|read) more|more$|details$', d['t'], re.I) and re.search(r'\d', d['s']) for x in tg.values() for d in x) and any(tg.values()),
            [d for x in tg.values() for d in x if not re.search(r'\d', d['s'])][:3])
@@ -662,7 +662,7 @@ async def main():
         await b.close()
         b, pg, errs = await open_page(p, 820, 1180)
         fit = await pg.evaluate("(() => { const t = document.querySelector('nav.bar .tabs'); return { sw: t.scrollWidth, cw: t.clientWidth, h: Math.min(...[...t.children].map(x => x.getBoundingClientRect().height)), fs: parseFloat(getComputedStyle(t.children[0]).fontSize) }; })()") if labels else {'sw': 1, 'cw': 0, 'h': 0, 'fs': 0}
-        ok('on an iPad held upright (820 px) the ten tabs scroll sideways by under one tab width, still 44 px high', fit['sw'] - fit['cw'] < 100 and fit['h'] >= 44 and fit['fs'] >= 15, fit)
+        ok('on an iPad held upright (820 px) the eleven tabs scroll sideways (under three tab widths), still 44 px high', fit['sw'] - fit['cw'] < 300 and fit['h'] >= 44 and fit['fs'] >= 15, fit)
         await b.close()
         if OLD:
             b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])

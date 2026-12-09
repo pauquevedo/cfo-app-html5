@@ -2,7 +2,7 @@
 // Every number they write was checked against those figures; a text that failed the check is not shown.
 var READ_PARTS = [['ai', 'The AI basket'], ['semis', 'Chips against the S&P 500'], ['vix', 'Volatility (VIX)'], ['hy', 'Credit: high yield and CCC'], ['y10', 'The 10-year yield and the curve'], ['layers', 'Energy, chips, infrastructure, applications'], ['breadth', 'Breadth: how many stocks hold their averages']];
 var READ_NAMES = { claude: 'Claude', gemini: 'Gemini' };
-function rdTxt(s) { return esc(String(s).replace(/\byesterday\b/gi, 'in the last session')); }
+function rdTxt(s) { return esc(String(s).replace(/\byesterday\b/gi, 'in the last session').replace(/\b(20|50|200)-day\b/g, '$1-session')); }  // the page's own words for the averages
 function readingBlock(S) {
   if (!READ || !READ.models) return '';
   var ks = Object.keys(READ.models).filter(function (k) { var m = READ.models[k]; return m.ok && m.texts && Object.keys(m.texts).length; });

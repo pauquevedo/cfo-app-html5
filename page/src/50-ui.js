@@ -70,7 +70,7 @@ function dbars(rows, o) {
   var lo = Math.min.apply(null, rows.map(function (r) { return r.v; }).concat([0, o.lo || 0])), hi = Math.max.apply(null, rows.map(function (r) { return r.v; }).concat([0, o.hi || 0])), span = (hi - lo) || 1, z = -lo / span * 100;
   return '<div style="--z:' + z.toFixed(1) + '%;' + (o.lw ? '--lw:' + o.lw + 'px;' : '') + (o.vw ? '--vw:' + o.vw + 'px' : '') + '">' + each(rows, function (r) {
     var w = (Math.abs(r.v) / span * 100).toFixed(1);
-    return '<div class="hb dv"><span>' + r.l + '</span><div class="tr"><div class="fl ' + (r.v >= 0 ? 'p' : 'n') + '" style="width:' + w + '%;' + (r.v >= 0 ? 'left:' + z.toFixed(1) + '%' : 'left:auto;right:' + (100 - z).toFixed(1) + '%') + '"></div></div><span class="v">' + r.t + '</span></div>';
+    return '<div class="hb dv"><span>' + r.l + '</span><div class="tr"><div class="fl ' + (r.v >= 0 ? 'p' : 'n') + '" style="width:' + w + '%;' + (r.v >= 0 ? 'left:' + z.toFixed(1) + '%' : 'left:auto;right:' + (100 - z).toFixed(1) + '%') + (r.c ? ';background:' + r.c : '') + '"></div></div><span class="v">' + r.t + '</span></div>';
   }) + '</div>';
 }
 function legend(items) { return '<div class="lg">' + each(items, function (i) { return '<span><i class="' + (i[2] || '') + '" style="color:' + i[1] + '"></i>' + i[0] + '</span>'; }) + '</div>'; }
