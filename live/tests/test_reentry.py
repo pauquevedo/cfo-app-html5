@@ -620,3 +620,33 @@ def test_rebuilt_weeks_carry_the_day_they_were_rebuilt(tmp_path):
     assert b["rebuilt_on"] == "2026-12-09" and all(h["read"] == "2026-12-09" for h in rows)
     b2 = R.run(_inputs(), dt.date(2026, 12, 10), tmp_path / "h.json", weeks=3)       # the next day changes nothing: the rows are locked
     assert b2["rebuilt_on"] == "2026-12-09" and [h["read"] for h in R.load_history(tmp_path / "h.json")] == ["2026-12-09"] * len(rows)
+
+
+# ---------- phase 3: the premium leg of the first light reads the dated reference, like for like ----------
+def _with_ref(ref):
+    d = _inputs(); d["erp_ref"] = ref
+    return R.evaluate(d, FRI)
+
+
+def test_premium_leg_compares_the_reference_premium_with_its_own_median():
+    row = _with_ref({"now": 1.7, "median": 1.63, "date": "2026-09-30"})
+    assert row["legs"]["broad"]["premium"] is True and row["s"]["broad"] == "green"
+    assert row["r"]["broad"]["erp_median"] == 1.63 and row["r"]["broad"]["erp_ref_now"] == 1.7 and row["r"]["broad"]["erp_ref_date"] == "2026-09-30"
+
+
+def test_premium_leg_is_false_when_the_reference_premium_is_below_its_median_even_if_the_live_one_is_above():
+    row = _with_ref({"now": -1.14, "median": -0.9, "date": "2026-09-30"})          # live premium about -0.5 here, above -0.9: not used
+    assert row["legs"]["broad"]["premium"] is False and row["s"]["broad"] == "amber"
+
+
+def test_premium_leg_ignores_a_reference_older_than_100_days():
+    row = _with_ref({"now": 2.0, "median": 1.0, "date": "2026-08-25"})             # 101 days before Friday 4 Dec
+    assert row["legs"]["broad"]["premium"] is None and row["r"]["broad"]["erp_median"] is None and row["r"]["broad"]["erp_ref_now"] is None
+
+
+def test_premium_leg_counts_a_reference_exactly_100_days_old():
+    assert _with_ref({"now": 2.0, "median": 1.0, "date": "2026-08-26"})["legs"]["broad"]["premium"] is True
+
+
+def test_a_reference_without_its_own_premium_does_not_count():
+    assert _with_ref({"median": 1.0, "date": "2026-09-30"})["legs"]["broad"]["premium"] is None

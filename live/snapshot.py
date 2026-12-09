@@ -242,6 +242,28 @@ def main(argv=None, now=None):
             evc["sec"] = extra.sec_block(extra.EVC_CIK, ua, today, errors, getter=extra.sec_get)
         else:
             errors.append("SEC_USER_AGENT missing")
+        # phase 3: the short-interest record, debt and cash from the latest filing, and the ad-tech cohort's results dates
+        from live import evc as evc_mod
+        try:
+            evc["short_hist"] = evc_mod.update_short_history(out_path.parent / "evc_short_history.json", (evc.get("profile") or {}).get("info"))
+        except Exception as e:      # an unreadable record is left as it is and reported
+            evc["short_hist"] = None
+            errors.append(f"short record: {type(e).__name__}")
+        evc["debt"] = None
+        if ua:
+            try:
+                evc["debt"] = evc_mod.debt_block(extra.sec_get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{extra.EVC_CIK:010d}.json", ua).json())
+            except Exception as e:
+                errors.append(f"sec evc facts: {type(e).__name__}")
+        info_c = {}
+        for s in evc_mod.COHORT:
+            for attempt in (1, 2):           # Yahoo's summary times out now and then: one more try
+                tmp = []
+                info_c[s] = extra.yahoo_info(s, evc_mod.COHORT_KEYS, tmp)
+                if not tmp:
+                    break
+            errors.extend(tmp)
+        evc["cohort"] = evc_mod.cohort(info_c, evc_mod.COHORT, today)
     gauges = {}
     if "^SOX" in px and "^GSPC" in px:
         rel = (px["^SOX"] / px["^GSPC"]).dropna()
@@ -292,6 +314,7 @@ def main(argv=None, now=None):
     lights, ins, fx = {}, {}, {}
     try:
         from live import internals, reentry
+        from live.evc import erp_reference as evc_ref
         spy = before_today(xp.get("SPY"))
         pe = extra.yahoo_info("SPY", ("trailingPE",), errors).get("trailingPE") if spy is not None else None
         inputs = {"world_eur": adj("EUNL.DE"), "spy": adj("SPY"), "rsp": adj("RSP"), "xlp": adj("XLP"), "xeon": adj("XEON.DE"),
@@ -299,7 +322,8 @@ def main(argv=None, now=None):
                   "vix": before_today(px.get("^VIX")), "vix3m": before_today(px.get("^VIX3M")), "move": before_today(px.get("^MOVE")),
                   "hy": fred.get("hy"), "ccc": fred.get("ccc"), "y10": fred.get("y10"), "tips10": fred.get("tips10"), "estr": fred.get("estr"), "hicp": fred.get("hicp"),
                   "sleeves": {k: adj(v) for k, v in SLEEVES.items() if adj(v) is not None},
-                  "spy_pe": pe, "spy_close": None if spy is None else spy["Close"].dropna()}
+                  "spy_pe": pe, "spy_close": None if spy is None else spy["Close"].dropna(),
+                  "erp_ref": evc_ref(os.environ.get("REF_FILE"))}
         lights = reentry.run(inputs, today, out_path.parent / "reentry_history.json")
         layers = {c["sym"]: c["layer"] for c in companies}
         ins = internals.build(cut, layers, dict(inputs, smh=before_today(px.get("SMH"))), start, today)

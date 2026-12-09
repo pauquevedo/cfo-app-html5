@@ -373,13 +373,17 @@ def evaluate(d: dict, friday: dt.date, rebuilt: bool = False) -> dict:
             pe = _r(g("spy_pe") * fri.iloc[-1] / c.iloc[-1])
             ey = _r(100 / pe)
             erp = _r(ey - y10c[1]) if y10c else None
+    # The premium leg compares like with like: the reference's own premium against its own 10-year median, both on the
+    # same earnings basis (the live figure above uses Yahoo's trailing P/E, which has no history to take a median of).
     ref = g("erp_ref") or {}
     fresh = bool(ref.get("date")) and (friday - dt.date.fromisoformat(ref["date"])).days <= 100
     med = ref.get("median") if fresh else None
-    put("broad", light_broad(dw["dd"] if dw else None, rot["on"] if rot else None, erp, med),
+    now = ref.get("now") if fresh else None
+    put("broad", light_broad(dw["dd"] if dw else None, rot["on"] if rot else None, now, med if now is not None else None),
         {"dd_world": dw and dw["dd"], "hi_world": dw and dw["hi_date"], "dd_spx": ds and ds["dd"], "hi_spx": ds and ds["hi_date"],
          "rotation": rot and rot["on"], "rsp_above50": rot and rot["above50"], "rsp30": rot and rot["rsp30"], "spy30": rot and rot["spy30"],
-         "edge": rot and rot["edge"], "pe": pe, "ey": ey, "erp": erp, "erp_median": med})
+         "edge": rot and rot["edge"], "pe": pe, "ey": ey, "erp": erp, "erp_median": med if now is not None else None,
+         "erp_ref_now": now if med is not None else None, "erp_ref_date": ref.get("date") if fresh and now is not None and med is not None else None})
 
     # 2 credit contagion
     def credit_week(f):

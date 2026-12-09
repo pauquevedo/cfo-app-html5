@@ -182,3 +182,83 @@ def test_main_adds_the_phase_two_blocks_and_survives_their_sources_failing(tmp_p
     assert any(e.startswith("sec facts MSFT") for e in doc["errors"]) and any(e.startswith("liquidity") for e in doc["errors"])
     assert doc["reentry"]["week"] == "2026-12-04"                      # the earlier blocks are untouched
     assert "NaN" not in out.read_text() and "person@example.org" not in out.read_text()
+
+
+def test_main_adds_the_phase_three_blocks(tmp_path, monkeypatch):
+    import json
+    import math
+    from live import evc, extra, fundamentals, snapshot
+    from live.tests.test_evc import FACTS, INFO, TS
+    idx = pd.bdate_range("2022-10-03", "2026-12-08")
+    def series(k):
+        return pd.Series([100 + 20 * math.sin(i / 40 + k) + i * 0.01 for i in range(len(idx))], index=idx)
+    def frame(k):
+        c = series(k)
+        return pd.DataFrame({"Close": c, "Adj Close": c, "Dividends": 0.0, "Volume": 1000.0})
+    monkeypatch.setattr(snapshot, "fetch_prices", lambda syms: {s: series(n % 7) for n, s in enumerate(syms)})
+    monkeypatch.setattr(extra, "fetch_extra", lambda syms: {s: frame(n % 5) for n, s in enumerate(syms)})
+    monkeypatch.setattr(extra, "yahoo_profile", lambda sym, errors: {"info": dict(INFO)})
+    asked = []
+    class Resp:
+        def __init__(self, body): self.body = body
+        def json(self): return self.body
+    def sec(url, ua):
+        asked.append(url)
+        if url.endswith("companyfacts/CIK0001109116.json"):
+            return Resp(FACTS)
+        raise TimeoutError()
+    monkeypatch.setattr(extra, "sec_get", sec)
+    monkeypatch.setenv("SEC_USER_AGENT", "Example Person person@example.org")
+    monkeypatch.delenv("FRED_API_KEY", raising=False)
+    monkeypatch.setattr(extra, "yahoo_info", lambda sym, keys, errors: {"trailingPE": 22.0} if sym == "SPY" else
+                        {"earningsTimestampStart": TS("2027-02-10T21:00:00"), "isEarningsDateEstimate": True, "earningsTimestamp": TS("2026-11-04T21:00:00")})
+    monkeypatch.setattr(fundamentals, "yahoo_fields", lambda sym: {})
+    monkeypatch.setattr(fundamentals, "yahoo_cash", lambda sym: {})
+    monkeypatch.setattr(fundamentals, "fetch_bundesbank", lambda k: pd.Series(dtype=float))
+    ref = tmp_path / "analysis.json"
+    ref.write_text(json.dumps({"ref": {"val": [{"k": "erp", "v": -1.14, "median": 1.63, "date": "2026-09-30"}]}}))
+    monkeypatch.setenv("REF_FILE", str(ref))
+    out = tmp_path / "latest.json"
+    assert snapshot.main(["x", str(out)], now=dt.datetime(2026, 12, 9, 4, 30, tzinfo=dt.timezone.utc)) == 0
+    doc = json.loads(out.read_text())
+    e = doc["evc"]
+    assert e["debt"]["debt"] == 152.344 and e["debt"]["net"] == 64.995 and e["debt"]["repaid_q"] == 5.0
+    assert [r["date"] for r in e["short_hist"]] == ["2026-10-15", "2026-11-13"]
+    assert json.loads((tmp_path / "evc_short_history.json").read_text()) == e["short_hist"]
+    assert [c["sym"] for c in e["cohort"]] == list(evc.COHORT) and e["cohort"][0]["next"] == "2027-02-10" and e["cohort"][0]["last"] == "2026-11-04"
+    b = doc["reentry"]["signals"][0]
+    assert b["r"]["erp_median"] == 1.63 and b["r"]["erp_ref_now"] == -1.14 and b["legs"]["premium"] is False
+    assert sum(1 for u in asked if "companyfacts" in u) == 1
+    assert "NaN" not in out.read_text() and "person@example.org" not in out.read_text()
+
+
+def test_main_survives_a_broken_short_record_and_a_failing_sec(tmp_path, monkeypatch):
+    import json
+    import math
+    from live import extra, fundamentals, snapshot
+    from live.tests.test_evc import INFO
+    idx = pd.bdate_range("2022-10-03", "2026-12-08")
+    def frame(k):
+        c = pd.Series([100 + 20 * math.sin(i / 40 + k) + i * 0.01 for i in range(len(idx))], index=idx)
+        return pd.DataFrame({"Close": c, "Adj Close": c, "Dividends": 0.0, "Volume": 1000.0})
+    monkeypatch.setattr(snapshot, "fetch_prices", lambda syms: {s: frame(n % 7)["Close"] for n, s in enumerate(syms)})
+    monkeypatch.setattr(extra, "fetch_extra", lambda syms: {s: frame(n % 5) for n, s in enumerate(syms)})
+    monkeypatch.setattr(extra, "yahoo_profile", lambda sym, errors: {"info": dict(INFO)})
+    def no_sec(url, ua):
+        raise TimeoutError()
+    monkeypatch.setattr(extra, "sec_get", no_sec)
+    monkeypatch.setenv("SEC_USER_AGENT", "Example Person person@example.org")
+    monkeypatch.delenv("FRED_API_KEY", raising=False)
+    monkeypatch.delenv("REF_FILE", raising=False)
+    monkeypatch.setattr(extra, "yahoo_info", lambda sym, keys, errors: {})
+    monkeypatch.setattr(fundamentals, "yahoo_fields", lambda sym: {})
+    monkeypatch.setattr(fundamentals, "yahoo_cash", lambda sym: {})
+    monkeypatch.setattr(fundamentals, "fetch_bundesbank", lambda k: pd.Series(dtype=float))
+    (tmp_path / "evc_short_history.json").write_text("{broken")
+    out = tmp_path / "latest.json"
+    assert snapshot.main(["x", str(out)], now=dt.datetime(2026, 12, 9, 4, 30, tzinfo=dt.timezone.utc)) == 0
+    doc = json.loads(out.read_text())
+    assert doc["evc"]["debt"] is None and doc["evc"]["short_hist"] is None
+    assert any(x.startswith("sec evc facts") for x in doc["errors"]) and any(x.startswith("short record") for x in doc["errors"])
+    assert (tmp_path / "evc_short_history.json").read_text() == "{broken"
+    assert doc["reentry"]["signals"][0]["r"]["erp_median"] is None and doc["companies"]

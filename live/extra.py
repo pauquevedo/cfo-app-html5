@@ -376,7 +376,8 @@ INFO_KEYS = ("marketCap", "enterpriseValue", "sharesOutstanding", "floatShares",
              "dateShortInterest", "heldPercentInsiders", "heldPercentInstitutions", "trailingPE", "forwardPE", "priceToSalesTrailing12Months", "beta",
              "averageVolume", "dividendRate", "exDividendDate", "totalCash", "totalDebt", "totalRevenue", "ebitda", "numberOfAnalystOpinions",
              "targetMeanPrice", "recommendationKey", "trailingEps", "forwardEps", "mostRecentQuarter", "earningsTimestamp", "earningsTimestampStart",
-             "earningsTimestampEnd", "isEarningsDateEstimate", "fullTimeEmployees", "impliedSharesOutstanding", "currentPrice")
+             "earningsTimestampEnd", "isEarningsDateEstimate", "fullTimeEmployees", "impliedSharesOutstanding", "currentPrice",
+             "sharesShortPreviousMonthDate")
 
 
 def value_at_close(info: dict, last_close):
