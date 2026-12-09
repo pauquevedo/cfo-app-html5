@@ -2,13 +2,17 @@
 # Usage: python3 check_export.py <export.html>
 # Needs the live page served at http://localhost:8770/ (the published build) to compare against.
 import asyncio, sys, re, json, pathlib, statistics
+import html as H
 REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / 'page/tools'))
-from shot import open_page, CHROME
+from shot import open_page, CHROME, URL
 from playwright.async_api import async_playwright
 
 EXPORT = pathlib.Path(sys.argv[1])
 DATA = REPO / 'page/dist/data'
+PERIODS = ('y', 'w', 'm', 'm3', 'm6', 'y1', 'q', 'ytd', 'so', 'all22')
+MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+def fmt_d(iso): y, mo, d = iso[:10].split('-'); return f'{int(d)} {MON[int(mo) - 1]} {y}'
 res = []
 def ok(name, cond, detail=''):
     res.append(bool(cond)); print(('PASS ' if cond else 'FAIL ') + name + (' | ' + str(detail)[:900] if detail != '' else ''))
@@ -19,18 +23,22 @@ OMITTED = {'Two years', 'AI Temperature and model analysis', 'Sample values unti
 LINK = re.compile(r'https?://|#[\w-]+$')
 TIP = re.compile(r"how to (trade|invest|buy)|price prediction|stock forecast|stocks? (i.d|to) (buy|watch)|i.d (buy|invest in)|could soar|^move over\b|should you buy|\bpicks? for\b|^prediction:|^not \w+\. not \w+\.|stocks? for investors|in these \d+ stocks", re.I)
 
-# What the page shows in the quarter view, read independently of the exporter: every visible text fragment of the live sections.
+# What the page shows in the quarter view with every toggle open, read independently of the exporter: every visible text fragment of the live sections.
+# Left out on both sides: controls, legends, small charts, the 26-week colour strip (the same weeks are in the table under it),
+# the teaser on a toggle row (it repeats a figure from inside) and the "Full reading" label.
 PAGE_JS = r"""() => {
   const hide = (sel, root) => (root || document).querySelectorAll(sel).forEach(e => { e.style.display = 'none'; });
-  hide('button:not(.lk), .pills, .filters, .lg, .hl, .seg, .spk, .meter, .ec, nav');
+  hide('button:not(.lk), .pills, .filters, .lg, .hl, .seg, .spk, .meter, .ec, nav, .hist, .tog-s, details.pq-m > summary');
   document.querySelectorAll('.tg-sample').forEach(t => { const b = t.closest('aside, figure, .stack-s, .read'); if (b) b.style.display = 'none'; else t.style.display = 'none'; });
-  hide('#news ol.nl, #news .nm, #evc .enews');
+  hide('#news ol.nl, #evc .enews');
+  document.querySelectorAll('#news .nm').forEach(e => { (e.closest('details.tog') || e.parentElement).style.display = 'none'; });
   document.querySelectorAll('.tg').forEach(t => { if (/ ago\b/.test(t.innerText)) t.style.display = 'none'; });
-  const roots = { hero: ['header.band h1', 'header.band .dek', 'header.band .kpis'], markets: ['#markets'], news: ['#news'], evc: ['#evc'], cash: ['#cash'], compare: ['#compare'], spill: ['#dives .panel'], macro: ['#macro'], footer: ['#app > footer'] };
+  const roots = { reentry: ['#reentry'], markets: ['#markets'], news: ['#news'], evc: ['#evc'], cash: ['#cash'], compare: ['#compare'], spill: ['#dives .panel'], macro: ['#macro'], footer: ['#app > footer'] };
   const out = {};
   for (const k in roots) out[k] = roots[k].map(s => { const e = document.querySelector(s); return e ? e.innerText : ''; }).join('\n');
   out.status = document.querySelector('header.band .mast') ? document.querySelector('header.band .mast').innerText : '';
-  out.tables = document.querySelectorAll('#markets table, #evc table, #cash table, #compare table, #dives .panel table, #macro table').length;
+  out.tables = document.querySelectorAll('#reentry table, #markets table, #evc table, #cash table, #compare table, #dives .panel table, #macro table').length;
+  out.togs = [...document.querySelectorAll('main details.tog')].filter(d => d.style.display !== 'none' && !d.closest('#dives')).map(d => d.querySelector('.tog-t').innerText.trim());
   return out; }"""
 
 async def main():
@@ -65,30 +73,51 @@ async def main():
         m = text[1440]; E = squeeze(m['text'])
         ok('no markup leaking into the text', not m['leak'])
         ok('no text smaller than 11px', m['small'] == 0, m['small'])
-        want = ['Read this first', 'Headline', 'AI stocks by layer and region', 'News', 'Entravision', 'Cash and bonds', 'Side by side', 'Spillover', 'US macro', 'The 84 stocks', 'Sources and method']
+        want = ['Read this first', 'Re-entry lights', 'Headline', 'AI stocks by layer and region', 'News', 'Entravision', 'Cash and bonds', 'Side by side', 'Spillover', 'US macro', 'The 84 stocks', 'Sources and method']
         missing = [x for x in want if not any(x.lower() in h.lower() for h in m['h2'])]
         ok('all sections present', not missing, f"missing {missing}; found {m['h2']}")
         for bad in ('AI Temperature', 'Sample values', 'Example calendar', 'likely range', 'What the models say', 'Track record'):
             ok(f'sample content left out: "{bad}"', bad not in m['text'])
 
-        # the live page, quarter view, read independently
-        b2, pg, errs = await open_page(p, 1440, 1000, 'light')
-        await pg.evaluate("document.querySelector('[data-k=\"win-q\"]').click()"); await pg.wait_for_timeout(900)
+        # the live page with every section and toggle open, quarter to date, read independently
+        b2, pg, errs = await open_page(p, 1440, 1000, 'light', url=URL + '?all=1')
+        await pg.select_option('#period', 'q'); await pg.wait_for_timeout(900)
         for k in await pg.evaluate("[...document.querySelectorAll('[data-k^=\"tv-\"]')].map(x => x.getAttribute('data-k'))"):
-            if k != 'tv-tmain': await pg.evaluate("(k) => { const b = document.querySelector('[data-k=\"' + k + '\"]'); if (/^Show/.test(b.innerText.trim())) b.click(); }", k); await pg.wait_for_timeout(200)
-        await pg.evaluate("(() => { const b = document.querySelector('[data-k=\"more\"]'); if (b && /^Show \\d+ more/.test(b.innerText.trim())) b.click(); })()"); await pg.wait_for_timeout(300)
-        await pg.evaluate("(() => { const b = document.querySelector('[data-k=\"enmore\"]'); if (b && /^Show \\d+ more/.test(b.innerText.trim())) b.click(); })()"); await pg.wait_for_timeout(300)
+            if k != 'tv-tmain': await pg.evaluate("(k) => { const b = document.querySelector('[data-k=\"' + k + '\"]'); if (/^Show table/.test(b.innerText.trim())) b.click(); }", k); await pg.wait_for_timeout(200)
         shown = await pg.evaluate("[...document.querySelectorAll('#news a.hd, #news .nm a')].map(a => a.innerText.trim())")
         shown_evc = await pg.evaluate("[...document.querySelectorAll('#evc .enews a')].map(a => a.innerText.trim())")
         page = await pg.evaluate(PAGE_JS); await b2.close()
         tot = miss_n = 0; miss = []
         for sec, t in page.items():
-            if sec in ('tables', 'status'): continue
+            if sec in ('tables', 'status', 'togs'): continue
             for f in {x.strip() for x in re.split(r'[\n\t]+', t)}:
                 if len(f) < 2 or f in OMITTED: continue
                 tot += 1
                 if squeeze(f) not in E: miss_n += 1; miss.append(f'{sec}: {f[:110]}')
-        ok('every piece of text the page shows in its live sections is in the export', tot > 900 and miss_n == 0, f'{tot} fragments, {miss_n} missing: ' + ' || '.join(miss[:12]))
+        ok('every piece of text the page shows in its live sections, toggles open, is in the export', tot > 1200 and miss_n == 0, f'{tot} fragments, {miss_n} missing: ' + ' || '.join(miss[:12]))
+        new = [f for f in {x.strip() for sec in ('reentry',) for x in re.split(r'[\n\t]+', page[sec])} if len(f) >= 2 and f not in OMITTED]
+        ok('the Re-entry tab is in the export in full', len(new) > 150 and not [f for f in new if squeeze(f) not in E], f'{len(new)} fragments; missing: ' + ' || '.join([f[:90] for f in new if squeeze(f) not in E][:6]))
+        h34 = {x.strip() for x in re.findall(r'<h[34][^>]*>(.*?)</h[34]>', raw, re.S)}
+        ok('every toggle of the page is a titled part of the export', page['togs'] and not [t for t in page['togs'] if H.escape(t, quote=False) not in h34 and t not in h34], [t for t in page['togs'] if H.escape(t, quote=False) not in h34 and t not in h34][:5])
+        RE = latest.get('reentry') or {}; INS = latest.get('internals') or {}; FX = latest.get('fx') or {}
+        names = {'broad': 'Broad market discount', 'credit': 'Credit contagion', 'rates': 'Rates and bond volatility', 'turn': 'Capitulation and technical turn in AI', 'cash': 'Real cash drag and low-correlation funds'}
+        lights = re.search(r'<section id="reentry">(.*?)</section>', raw, re.S)
+        rows = re.findall(r'<tr>(.*?)</tr>', lights.group(1), re.S) if lights else []
+        badl = []
+        for s in RE.get('signals', []):
+            r = next((x for x in rows if names[s['id']] in x), None)
+            word = {'green': 'Green', 'amber': 'Amber', 'red': 'Red'}.get(s['status'], 'No reading')
+            if not r or word not in re.sub(r'<[^>]+>', ' ', r): badl.append((s['id'], word))
+        ok('the five lights carry the colour word of the data file', len(RE.get('signals', [])) == 5 and not badl, badl)
+        ok('the week read and whether it is final are stated', bool(RE) and squeeze('Week to ' + fmt_d(RE['week_ending'])) in E and (('final' in m['text']) if RE.get('final') else ('provisional' in m['text'])), RE.get('week_ending'))
+        weeks = [h for h in RE.get('history', [])]
+        wk_rows = [r for r in rows if re.search(r'\d{1,2} [A-Z][a-z]{2} 20\d\d', r) and len(re.findall(r'Green|Amber|Red|No reading', r)) >= 5]
+        ok('one row per week of light history', len(weeks) > 0 and len(wk_rows) == len(weeks), f'{len(wk_rows)} rows vs {len(weeks)} weeks')
+        b0 = (INS.get('breadth') or {}).get('all') or {}
+        ok('breadth, volatility structure, relative strength and the dollar effect are in the export with the figures of the data file',
+           bool(b0) and all(squeeze(x) in E for x in [f"{b0['a20']:.1f}%", f"{b0['a50']:.1f}%", f"{b0['a200']:.1f}%", f"{b0['low10']:.1f}%", 'VIX over three-month VIX', 'AI basket over consumer staples', 'Chip fund over consumer staples', 'Equal-weight S&P 500 over the S&P 500', f"{FX['eurusd']['last']:.4f}", 'MSCI World, in dollars', 'MSCI World, in euros']),
+           [x for x in [f"{b0.get('a50', 0):.1f}%", 'VIX over three-month VIX', 'AI basket over consumer staples', 'MSCI World, in euros'] if squeeze(x) not in E])
+        ok('"Not investment advice" is stated', 'Not investment advice' in m['text'])
         st = next((l for l in page['status'].split('\n') if l.startswith('Prices to')), ''); ok('snapshot time stated as on the page', bool(st) and squeeze(st) in E, st)
         ok('at least as many tables as the page has in those sections', m['tables'] >= page['tables'], f"export {m['tables']} vs page {page['tables']}")
 
@@ -96,7 +125,6 @@ async def main():
         titles = {i['title'] for i in news['items']} | {i['title'] for i in news['evc']['items']}
         rows = re.findall(r'<tr[^>]*class="nw"[^>]*>(.*?)</tr>', raw, re.S)
         got = [re.sub(r'<[^>]+>', '', re.search(r'<a [^>]*>(.*?)</a>', r, re.S).group(1)) for r in rows if '<a ' in r]
-        import html as H
         got = [H.unescape(g).strip() for g in got]
         ok('headlines come from the news file', len(got) >= 40 and all(g in titles for g in got), f'{len(got)} headlines; unknown: ' + str([g for g in got if g not in titles][:2]))
         ok('headlines keep the page ranking', got[:len(shown)] == shown, f'page shows {len(shown)}; first mismatch: ' + str(next(((a, b_) for a, b_ in zip(got, shown) if a != b_), None)))
@@ -118,19 +146,20 @@ async def main():
         if not r: bad.append(c['name'] + ': no row'); continue
         cells = [num(x) for x in re.findall(r'<td[^>]*>(.*?)</td>', r, re.S)]
         vals = [v for v in cells if v is not None]
-        for key in ('q', 'ytd', 'all22'):
+        for key in ('m3', 'm6', 'y1', 'q', 'ytd', 'all22'):
             v = c['ch'].get(key)
             if v is not None and not any(abs(v - x) <= 0.051 or (abs(v) >= 100 and abs(v - x) <= 0.51) for x in vals): bad.append(f"{c['name']} {key} {v}")
         if c.get('so') is not None and not any(abs(c['so'] - x) <= 0.051 for x in vals): bad.append(f"{c['name']} so {c['so']}")
-    ok('stock table matches the data file (quarter, year, since Nov 2022, since 6 Oct)', not bad, bad[:5])
+    ok('stock table matches the data file (3, 6 and 12 months, quarter, year, since Nov 2022, since the sell-off began)', not bad, bad[:5])
     lrow = dict(re.findall(r'<tr[^>]*class="lw" data-l="([a-z]+)"[^>]*>(.*?)</tr>', raw, re.S)); badl = []
     for lay in ('energy', 'chips', 'infra', 'apps'):
         if lay not in lrow: badl.append(lay + ': no row'); continue
         cells = [num(x) for x in re.findall(r'<td[^>]*>(.*?)</td>', lrow[lay], re.S)]
-        for i, key in enumerate(('y', 'w', 'm', 'q', 'ytd', 'all22')):
+        for i, key in enumerate(PERIODS):
             mean = statistics.mean(c['ch'][key] for c in cs if c['layer'] == lay and c['ch'].get(key) is not None)
-            if cells[i] is None or abs(cells[i] - mean) > (0.06 if abs(mean) < 100 else 0.6): badl.append(f'{lay} {key}: export {cells[i]} vs mean of stocks {mean:.2f}')
-    ok('layer-by-window table equals the average of the stocks in the data file', not badl, badl[:6])
+            v = cells[i] if i < len(cells) else None
+            if v is None or abs(v - mean) > (0.06 if abs(mean) < 100 else 0.6): badl.append(f'{lay} {key}: export {v} vs mean of stocks {mean:.2f}')
+    ok('layer-by-period table equals the average of the stocks in the data file, in all ten periods', not badl, badl[:6])
     print(f'RESULT {sum(res)} of {len(res)} checks pass')
 
 asyncio.run(main())

@@ -9,6 +9,8 @@ Source of the AI Cycle Monitor page: a single HTML file with ECharts, published 
 | `build.py` | Writes `dist/index.html` and copies `data/analysis.json` to `dist/data/` |
 | `tools/get_data.py` | Copies `latest.json` and `news.json` (made daily on the `live-data` branch) into `dist/data/` |
 | `tools/shot.py` | Opens the built page in headless Chrome for screenshots and checks |
+| `tools/shots.py` | Full-page screenshots of every tab: `python3 tools/shots.py <width> <folder> [light\|dark] [period] [open]` |
+| `tools/check_page.py` | 59 behaviour checks of the built page (tabs, period menu, toggles, lights against the data file, phone, dark mode, printing) |
 | `tools/chk.sh` | Syntax check of the joined script |
 | `../export/` | The static, script-free export for reading by a person or a language model, and its checks |
 
@@ -20,6 +22,21 @@ npm install                      # chart library and fonts, only for offline scr
 python3 build.py
 python3 tools/get_data.py        # or: python3 tools/get_data.py ../../live-data-checkout/live/out
 python3 -m http.server 8770 --directory dist
+```
+
+## How the page is laid out
+
+- Eight tabs in a bar that stays at the top: Re-entry, Markets, Entravision, Cash & bonds, Side by side, Deep dives, US macro, News. One tab is on screen at a time.
+- One Period menu in the same bar, with the chosen dates next to it. Each tab says whether the period applies to it.
+- Each tab opens with its conclusion and main charts. The detail sits in named toggles, closed by default.
+- `index.html?all=1` shows every tab on one page with every toggle open. The export reads that view; printing a tab also opens its toggles.
+- The Re-entry lights are read from the `reentry` block of `latest.json`, breadth and the ratios from `internals`, the dollar effect from `fx`. With a data file from before those blocks the page says so and switches off the periods it cannot serve.
+
+## Check it
+
+```bash
+python3 tools/check_page.py [older latest.json]     # needs the page served at http://localhost:8770/
+python3 ../export/make_export.py out.html && python3 ../export/check_export.py out.html
 ```
 
 The published page holds four files: `index.html`, `data/latest.json`, `data/news.json` and `data/analysis.json`.

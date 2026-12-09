@@ -1,15 +1,17 @@
 # Builds a static, script-free HTML copy of the AI Cycle Monitor for reading by a person or a language model.
-# Text and tables are taken from the rendered page (quarter view), so the file says what the page says.
+# Text and tables are taken from the rendered page with every tab and toggle open (index.html?all=1), quarter to date,
+# so the file says what the page says.
 # Usage: python3 make_export.py <out.html>      (needs the page served at http://localhost:8770/)
 import asyncio, sys, re, json, html, pathlib, datetime as dt
+from decimal import Decimal, ROUND_HALF_UP
 REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / 'page/tools'))
-from shot import open_page
+from shot import open_page, URL
 from playwright.async_api import async_playwright
 
 OUT = pathlib.Path(sys.argv[1])
 DATA = REPO / 'page/dist/data'
-WINS = [('y', 'Last session'), ('w', '7 days'), ('m', '30 days'), ('q', 'Quarter to date'), ('ytd', 'Year to date'), ('all', 'Since Nov 2022')]
+WINS = [('y', 'Last session'), ('w', '7 days'), ('m', '30 days'), ('m3', '3 months'), ('m6', '6 months'), ('y1', '12 months'), ('q', 'Quarter to date'), ('ytd', 'Year to date'), ('so', 'Since the sell-off began'), ('all22', 'Since Nov 2022')]
 LN = {'energy': 'Energy', 'chips': 'Chips', 'infra': 'Infrastructure', 'apps': 'Applications'}
 SN = {'mat': 'Raw materials', 'pow': 'Power & cooling', 'eqp': 'Equipment', 'fab': 'Foundry', 'des': 'Design & memory', 'net': 'Network & servers', 'dc': 'Data centres & neoclouds', 'hyp': 'Hyperscalers', 'app': 'Applications'}
 RN = {'us': 'United States', 'eu': 'Europe', 'cn': 'China / HK', 'as': 'Asia ex-China'}
@@ -19,7 +21,7 @@ MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'No
 SER_JS = r"""() => {
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const escA = s => esc(s).replace(/"/g, '&quot;');
-  const SKIP = 'script,style,canvas,svg,button:not(.lk),.pills,.filters,.lg,.hl,.seg,.spk,.meter,.ec,.tr,.sep,nav';
+  const SKIP = 'script,style,canvas,svg,button:not(.lk),.pills,.filters,.lg,.hl,.seg,.spk,.meter,.ec,.tr,.sep,nav,.hist,.tog-s,details.pq-m>summary';
   const skip = e => e.matches(SKIP) || e.hasAttribute('_echarts_instance_') || e.dataset.x === '1';
   const isNum = s => /^[−+–-]?[$€]?[\d.,]+\s?(%|bp|pt|m|bn|tn|x)?$/.test(s.trim()) || s.trim() === '–' || s.trim() === '—';
   function inlNode(n, sofar) {
@@ -103,11 +105,12 @@ SER_JS = r"""() => {
     if (n.dataset.mark) return '<!--' + n.dataset.mark + '-->';
     if (/^H[1-6]$/.test(t)) { const x = inl(n).trim(); return x ? '<' + t.toLowerCase() + '>' + x + '</' + t.toLowerCase() + '>' : ''; }
     if (t === 'P') { const x = inl(n).trim(); return x ? '<p' + (n.matches('.note, .fs, .who, .ex, .tgs') ? ' class="s"' : '') + '>' + x + '</p>' : ''; }
-    if (t === 'BLOCKQUOTE') { const x = [...n.children].map(p => inl(p).trim()).filter(Boolean).join('<br>'); return x ? '<blockquote>' + x + '</blockquote>' : ''; }
+    if (t === 'BLOCKQUOTE') { const x = [...n.children].flatMap(p => p.tagName === 'DETAILS' ? [...p.children] : [p]).filter(p => !skip(p)).map((p, i) => { const y = inl(p).trim(); return y && i === 0 && p.classList.contains('pq-k') ? '<b>' + y + '</b>' : y; }).filter(Boolean).join('<br>'); return x ? '<blockquote>' + x + '</blockquote>' : ''; }
+    if (t === 'DETAILS' && n.classList.contains('tog')) { const ti = n.querySelector(':scope > summary .tog-t'), bd = n.querySelector(':scope > .tog-b'); return '<h3>' + (ti ? inl(ti).trim() : '') + '</h3>' + (bd ? blocks(bd) : ''); }
     if (t === 'TABLE') return table(n);
     if (t === 'UL' || t === 'OL') return cell(n);
     if (n.classList.contains('tg')) return '<p class="s">[' + inl(n).trim() + ']</p>';
-    if (n.classList.contains('rng')) return '<p class="s">Window: ' + inl(n).trim() + '</p>';
+    if (n.classList.contains('rng')) return '<p class="s">' + inl(n).trim() + '</p>';
     const kids = [...n.children].filter(c => !skip(c));
     if (!kids.some(c => isBlock(c) || isRow(c) || /^(TABLE|UL|OL|DL|BLOCKQUOTE|FIGURE|P|H[1-6])$/.test(c.tagName))) { const x = inl(n).trim(); return x ? '<p>' + x + '</p>' : ''; }
     return blocks(n);
@@ -116,9 +119,11 @@ SER_JS = r"""() => {
   return true; }"""
 
 def fmt_pct(v, dec=1):
+    # the data file carries two decimals; round them as written (6.55 reads 6.6), the way the page does
     if v is None: return '–'
-    if abs(v) >= 100: s = f'{abs(v):,.0f}'
-    else: s = f'{abs(v):.{dec}f}'
+    q = Decimal(str(abs(v))).quantize(Decimal(1) if abs(v) >= 100 else Decimal(10) ** -dec, rounding=ROUND_HALF_UP)
+    if abs(v) >= 100: s = f'{q:,.0f}'
+    else: s = f'{q:.{dec}f}'
     if float(s.replace(',', '')) == 0: return '0.0%'
     return ('−' if v < 0 else '+') + s + '%'
 def fmt_when(iso):
@@ -131,29 +136,29 @@ async def click(pg, k, wait=350):
     await pg.evaluate("(k) => document.querySelector('[data-k=\"' + k + '\"]').click()", k); await pg.wait_for_timeout(wait)
 async def open_tables(pg):
     for k in await pg.evaluate("[...document.querySelectorAll('[data-k^=\"tv-\"]')].map(x => x.getAttribute('data-k'))"):
-        if k != 'tv-tmain': await pg.evaluate("(k) => { const b = document.querySelector('[data-k=\"' + k + '\"]'); if (/^Show/.test(b.innerText.trim())) b.click(); }", k); await pg.wait_for_timeout(150)
+        if k != 'tv-tmain': await pg.evaluate("(k) => { const b = document.querySelector('[data-k=\"' + k + '\"]'); if (/^Show table/.test(b.innerText.trim())) b.click(); }", k); await pg.wait_for_timeout(150)
+
+async def period(pg, value, wait=600):
+    await pg.select_option('#period', value); await pg.wait_for_timeout(wait)
 
 async def capture():
     cap = {}
     async with async_playwright() as p:
-        b, pg, errs = await open_page(p, 1440, 1000, 'light')
-        # every window: headline, layer-by-region table and sub-layers
+        b, pg, errs = await open_page(p, 1440, 1000, 'light', url=URL + '?all=1')      # every tab on one page, every toggle open
+        # every period: headline, layer-by-region table and sub-layers
         cap['win'] = {}
         for w, _ in WINS:
-            await click(pg, 'win-' + w, 600)
+            await period(pg, w)
             cap['win'][w] = await pg.evaluate(r"""() => ({
-              h1: document.querySelector('header.band h1').innerText.trim(),
-              rng: (document.querySelector('#markets .rng') || { innerText: '' }).innerText.trim(),
-              heat: [...document.querySelector('#markets table.heat').rows].map(r => [...r.cells].map(c => c.innerText.trim())),
-              subs: [...document.querySelectorAll('#markets .g3 > .stack-s:nth-child(2) .hb')].map(r => { const lab = r.children[0].cloneNode(true); const sm = lab.querySelector('small'); const n = sm ? sm.textContent.trim() : ''; if (sm) sm.remove(); return [lab.textContent.trim(), n, r.querySelector('.v').innerText.trim()]; }) })""")
+              h1: document.querySelector('#markets .lead').innerText.trim(),
+              rng: (document.querySelector('#markets .rng') || { innerText: '' }).innerText.trim().replace(/^Period:\s*/, ''),
+              heat: [...document.querySelector('#markets table.heat:not(.brl)').rows].map(r => [...r.cells].map(c => c.innerText.trim())),
+              subs: [...document.querySelectorAll('#markets .subs-list .hb')].map(r => { const lab = r.children[0].cloneNode(true); const sm = lab.querySelector('small'); const n = sm ? sm.textContent.trim() : ''; if (sm) sm.remove(); return [lab.textContent.trim(), n, r.querySelector('.v').innerText.trim()]; }) })""")
         # this year, week by week: the tables behind three charts
-        await click(pg, 'win-ytd', 600); await open_tables(pg); await pg.evaluate(SER_JS)
+        await period(pg, 'ytd'); await open_tables(pg); await pg.evaluate(SER_JS)
         cap['ytd'] = await pg.evaluate(r"""() => { const o = {}; for (const k of ['tv-cmpline', 'tv-evcline', 'tv-cashline']) { const f = document.querySelector('[data-k="' + k + '"]').closest('figure'); o[k] = window.__ser.table(f.querySelector('.tv table')); } return o; }""")
         # the main view: quarter to date
-        await click(pg, 'win-q', 700); await open_tables(pg)
-        for k in ('more', 'enmore'):
-            await pg.evaluate("(k) => { const b = document.querySelector('[data-k=\"' + k + '\"]'); if (b && /^Show \\d+ more/.test(b.innerText.trim())) b.click(); }", k); await pg.wait_for_timeout(350)
-        await open_tables(pg); await pg.evaluate(SER_JS)
+        await period(pg, 'q', 700); await open_tables(pg); await pg.evaluate(SER_JS)
         cap['news_order'] = await pg.evaluate("[...document.querySelectorAll('#news a.hd, #news .nm a')].map(a => a.innerText.trim())")
         cap['evc_order'] = await pg.evaluate("[...document.querySelectorAll('#evc .enews a')].map(a => a.innerText.trim())")
         cap['main'] = await pg.evaluate(r"""() => {
@@ -161,16 +166,19 @@ async def capture():
           document.querySelectorAll('.tg-sample').forEach(t => { const b = t.closest('aside, figure, .stack-s, .read'); if (b) b.dataset.x = '1'; else t.dataset.x = '1'; });
           document.querySelectorAll('#app > footer table tr').forEach(r => { if (r.cells.length && r.cells[r.cells.length - 1].innerText.trim() === 'Sample') r.dataset.x = '1'; });
           const nl = document.querySelector('#news ol.nl'); if (nl) nl.dataset.mark = 'NEWS';
-          document.querySelectorAll('#news .nm').forEach(e => { e.parentElement.dataset.x = '1'; });
+          document.querySelectorAll('#news .nm').forEach(e => { (e.closest('details.tog') || e.parentElement).dataset.x = '1'; });
           const en = document.querySelector('#evc .enews'); if (en) en.dataset.mark = 'EVCNEWS';
           const S = window.__ser, q = s => document.querySelector(s), o = {};
-          o.h1 = q('header.band h1').innerText.trim(); o.dek = S.inl(q('header.band .dek')).trim();
+          o.h1 = q('#markets .lead').innerText.trim(); o.dek = S.inl(q('#markets .fs-l')).trim();
           o.status = [...q('header.band .mast').querySelectorAll('span, p, small, div')].map(e => e.children.length ? '' : e.innerText.trim()).filter(x => /Prices to|Snapshot/.test(x))[0] || '';
-          o.kpis = S.blocks(q('header.band .kpis'));
-          for (const id of ['markets', 'news', 'evc', 'cash', 'compare', 'macro']) o[id] = S.blocks(q('#' + id));
+          const kn = q('#markets .kpis + .note');
+          o.kpis = S.blocks(q('#markets .kpis')) + (kn ? S.block(kn) : '');
+          q('#markets .kpis').parentElement.dataset.x = '1';        // the headline block goes to its own section of the export
+          o.verdict = q('#reentry h1').innerText.trim();
+          for (const id of ['reentry', 'markets', 'news', 'evc', 'cash', 'compare', 'macro']) o[id] = S.blocks(q('#' + id));
           o.spill = S.blocks(q('#dives .panel'));
           o.footer = S.blocks(q('#app > footer'));
-          o.titles = [...document.querySelectorAll('#markets .ft-l, #evc .ft-l, #cash .ft-l, #compare .ft-l, #dives .panel .ft-l')].filter(e => !e.closest('[data-x="1"]')).map(e => [e.closest('section').id, e.innerText.trim()]);
+          o.titles = [...document.querySelectorAll('#reentry .ft, #markets .ft-l, #evc .ft-l, #cash .ft-l, #compare .ft-l, #macro .ft-l, #dives .panel .ft-l')].filter(e => !e.closest('[data-x="1"]')).map(e => [e.closest('section').id, e.innerText.trim()]);
           return o; }""")
         cap['errs'] = errs
         await b.close()
@@ -245,7 +253,7 @@ def build(cap):
     for sn in sub_names:
         n = next(s[1] for s in W['q']['subs'] if s[0] == sn)
         sub_rows += f'<tr><th>{E(sn)}</th><td class="r">{n}</td>' + ''.join('<td class="r">' + next((s[2] for s in W[w]['subs'] if s[0] == sn), '–') + '</td>' for w, _ in WINS) + '</tr>'
-    multi = ('<h3>The same baskets in every window</h3><p class="s">Read from the page in each of its six windows. Equal-weight averages in local currency, dividends included. Windows count market sessions: 7 days is the last 5 sessions and 30 days the last 21.</p>'
+    multi = (f'<h3>The same baskets in every period</h3><p class="s">Read from the page in each of {len(WINS)} periods. Equal-weight averages in local currency, dividends included. The short periods count market sessions: 7 days is the last 5 sessions and 30 days the last 21. 3, 6 and 12 months run by the calendar.</p>'
              f'<h4>By layer</h4><div class="tw"><table><tr><th>Layer</th>{heads}</tr>{lay_rows}</table></div>'
              f'<h4>By region, all layers</h4><div class="tw"><table><tr><th>Region</th>{heads}</tr>{reg_rows}</table></div>'
              f'<h4>By sub-layer</h4><div class="tw"><table><tr><th>Sub-layer</th><th>Stocks</th>{heads}</tr>{sub_rows}</table></div>')
@@ -254,37 +262,47 @@ def build(cap):
     # the 84 stocks, straight from the data file
     cs = sorted(latest['companies'], key=lambda c: (list(LN).index(c['layer']), list(SN).index(c['sub']), c['name']))
     so_day = fmt_when(latest['ai']['start'])
+    RE = latest.get('reentry') or {}
+    week_end = fmt_when(RE['week_ending']) if RE else 'not loaded'
+    week_state = '' if not RE else (', a final reading' if RE.get('final') else ', still provisional')
+    n_weeks = len(RE.get('history', []))
+    n_reb = sum(1 for h in RE.get('history', []) if h[2])
+    rebuilt_note = f', and {n_reb} of the {n_weeks} weeks were rebuilt afterwards from the data of {fmt_when(latest["asof_utc"][:10])} instead of being read at their own close' if n_reb else ''
     co_rows = ''
     for c in cs:
         ch = c['ch']; late = c['first_date'] > '2022-12-01'
         co_rows += (f'<tr class="co"><th>{E(c["name"])}</th><td>{E(c["t"])}</td><td>{LN[c["layer"]]}</td><td>{E(SN[c["sub"]])}</td><td>{RN[c["reg"]]}</td>'
-                    + ''.join(f'<td class="r">{fmt_pct(ch.get(k))}</td>' for k in ('y', 'w', 'm', 'q', 'ytd', 'all22'))
-                    + f'<td class="r">{fmt_pct(c.get("so"))}</td><td class="r">{fmt_pct(c.get("ma200"))}</td><td>{("first traded " + fmt_when(c["first_date"])) if late else ""}</td></tr>')
+                    + ''.join(f'<td class="r">{fmt_pct(ch.get(k) if k != "so" else c.get("so"))}</td>' for k, _ in WINS)
+                    + f'<td class="r">{fmt_pct(c.get("ma200"))}</td><td>{("first traded " + fmt_when(c["first_date"])) if late else ""}</td></tr>')
     stocks = ('<p class="s">Total return in local currency, from the data file behind the page. “Against 200-day average” is how far the last close stands above or below the average of the last 200 closes. '
-              f'Stocks that began trading after November 2022 are counted from their first day. Last close: {last_close}.</p>'
-              f'<div class="tw"><table><tr><th>Company</th><th>Ticker</th><th>Layer</th><th>Sub-layer</th><th>Region</th>{heads}<th>Since the sell-off began, {so_day}</th><th>Against 200-day average</th><th>Note</th></tr>{co_rows}</table></div>')
+              f'Stocks that began trading after November 2022 are counted from their first day. Last close: {last_close}. '
+              f'The sell-off began on {so_day}.</p>'
+              f'<div class="tw"><table><tr><th>Company</th><th>Ticker</th><th>Layer</th><th>Sub-layer</th><th>Region</th>{heads}<th>Against 200-day average</th><th>Note</th></tr>{co_rows}</table></div>')
 
     keys = ''.join(f'<li><a href="#{ "spill" if sid == "dives" else sid }">{E(t)}</a></li>' for sid, t in m['titles'] if re.search(r'\d', t) and not re.match(r'(Ten|Seven|Top) ', t))
-    toc = [('read-first', 'Read this first'), ('headline', 'Headline'), ('markets', 'Layers and regions'), ('news', 'News'), ('evc', 'Entravision'), ('cash', 'Cash and bonds'), ('compare', 'Side by side'), ('spill', 'Spillover'), ('macro', 'US macro'), ('stocks', 'The 84 stocks'), ('paths', 'Paths this year'), ('sources', 'Sources and method')]
+    toc = [('read-first', 'Read this first'), ('reentry', 'Re-entry lights'), ('headline', 'Headline'), ('markets', 'Layers and regions'), ('news', 'News'), ('evc', 'Entravision'), ('cash', 'Cash and bonds'), ('compare', 'Side by side'), ('spill', 'Spillover'), ('macro', 'US macro'), ('stocks', 'The 84 stocks'), ('paths', 'Paths this year'), ('sources', 'Sources and method')]
 
     out.append(f'<header><h1>AI Cycle Monitor: static export</h1><p>{E(m["status"])} News as of {news_asof}. Main view: quarter to date, {E(W["q"]["rng"])}.</p>'
                '<nav>' + ' · '.join(f'<a href="#{i}">{t}</a>' for i, t in toc) + '</nav></header><main>')
     out.append(f"""<section id="read-first"><h2>Read this first</h2>
-<p>This is a static copy of the AI Cycle Monitor, a page that follows AI-related shares and what their rise or fall does to other markets. It holds text and tables only: no charts and no scripts. The interactive page has buttons and selectors that a few notes below still mention.</p>
+<p>This is a static copy of the AI Cycle Monitor, a page that follows AI-related shares and what their rise or fall does to other markets. It holds text and tables only: no charts and no scripts. On the interactive page the content sits in eight tabs, with the detail in rows that open; here every row is open and everything is in one column. A few notes below still mention the page’s controls, such as the Period menu.</p>
 <ul>
 <li><b>Dates.</b> Prices are daily closes to {last_close}. The snapshot was taken on {snap}; the news list on {news_asof}. A date written without a year is in 2026.</li>
-<li><b>Main view.</b> Titles, quoted sentences and bar lists are for the quarter to date ({E(W["q"]["rng"])}). Other horizons are in the tables: last session, 7 days, 30 days, year to date, since November 2022, and since the sell-off began on {so_day}.</li>
+<li><b>Re-entry lights.</b> Five rules, each green, amber or red, read once a week on the weekly close: here the week to {week_end}{week_state}. They do not move between weekly closes. The rules, every figure behind them and {n_weeks} weeks of history are in the next section. A green light says that a condition is met; it is not a recommendation. The thresholds have not been tested against history{rebuilt_note}.</li>
+<li><b>Main view.</b> Titles, quoted sentences and bar lists are for the quarter to date ({E(W["q"]["rng"])}). Other horizons are in the tables: last session, 7 days, 30 days, 3, 6 and 12 months, year to date, since the sell-off began on {so_day}, and since November 2022. Some parts do not change with the period and say so: the lights, breadth, the volatility structure, the three ratios, the dollar effect and US macro.</li>
 <li><b>Three kinds of content.</b> Live figures are computed from Yahoo Finance closes, FRED series and SEC filings. Dated research is taken from public reports, each linked with its date; the readings attached to it were written by an AI model (Claude Fable 5.2) on 8 Dec 2026 and were not reviewed by a person. Titles and the quoted sentences under them are written by a rule from the numbers shown.</li>
-<li><b>Left out.</b> The page also carries placeholder views with made-up values, to show how they will work: a temperature index for the AI cycle, model analysis, company financials, sector debt, index-fund holdings, sector insider trades, power and a stress test, plus an example calendar. None of that is in this file.</li>
-<li><b>Not covered by live figures.</b> Valuations (forward P/E, EV to sales), capex against operating cash flow, volumes of bond issuance and off-balance-sheet financing, GPU rental prices, margin debt, ETF flows and positioning. They have to come from elsewhere.</li>
+<li><b>Left out.</b> The page also carries placeholder views with made-up values, to show how they will work: a temperature index for the AI cycle, model analysis, company financials, sector debt, index-fund holdings, sector insider trades, power and a stress test, plus an example calendar and a one-page brief that leads with that index. None of that is in this file.</li>
+<li><b>Not covered by live figures.</b> Forward valuations (forward P/E, EV to sales; the only valuation here is the trailing P/E of the S&amp;P 500 behind the first light), capex against operating cash flow, volumes of bond issuance and off-balance-sheet financing, GPU rental prices, margin debt, ETF flows and positioning. They have to come from elsewhere.</li>
 <li><b>How the numbers are built.</b> The AI basket is 84 stocks, equal weight, in local currency, dividends included: an average, so a few very large gains can lift it well above the typical stock. Funds are total return in their own currency, euros or dollars, as marked. The sell-off is dated from the last day the basket stood within 3% of its high. “Moves with AI” is the correlation of weekly returns with the basket over 52 weeks.</li>
 <li><b>About the reader.</b> Nothing here describes the person reading it: no holdings, amounts, time horizon, home currency or tax position. Any conclusion about what someone should do depends on those.</li>
 </ul>
 <p>Analysis for information. Not investment advice.</p></section>""")
+    lights = re.sub(r'<h1>(.*?)</h1>', r'<p class="lead">\1</p>', m['reentry'], count=1, flags=re.S)
+    lights = re.sub(r'<(/?)h2>', r'<\1h3>', lights)
+    out.append(f'<section id="reentry"><h2>Re-entry lights, week to {week_end}</h2>' + lights + '</section>')
     out.append(f'<section id="headline"><h2>Headline and key figures, quarter to date</h2><p class="lead">{E(m["h1"])}</p><p>{m["dek"]}</p>{m["kpis"]}'
-               '<p class="s">The last three rows show the change over 30 days whatever the window.</p>'
-               f'<h3>Main readings, quarter to date</h3><ul>{keys}</ul>'
-               f'<h3>The headline in each window</h3><div class="tw"><table><tr><th>Window</th><th>Dates</th><th>Headline</th></tr>{head_rows}</table></div></section>')
+               f'<h3>Main readings</h3><p class="s">Titles of the page’s main charts and tables, each linked to its section. Those that follow the period are for the quarter to date.</p><ul>{keys}</ul>'
+               f'<h3>The headline in each period</h3><div class="tw"><table><tr><th>Period</th><th>Dates</th><th>Headline</th></tr>{head_rows}</table></div></section>')
     out.append('<section id="markets"><h2>AI stocks by layer and region (Markets)</h2>' + strip_h2(m['markets']) + multi + '</section>')
     out.append('<section id="news"><h2>News</h2>' + strip_h2(m['news']).replace('<!--NEWS-->', f'<p class="s">The {len(cap["news_order"])} highest-ranked articles of the quarter view, in the page’s order. Times are publication times in UTC. Only the headline, the publisher and the link are kept.</p>' + news_table(cap['news_order'])) + '</section>')
     out.append('<section id="evc"><h2>Entravision (NYSE: EVC)</h2>' + strip_h2(m['evc']).replace('<!--EVCNEWS-->', evc_table(cap['evc_order'])) + '</section>')
