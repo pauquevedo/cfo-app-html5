@@ -17,6 +17,12 @@ async def setup(ctx):
     await ctx.route('**/echarts.min.js', ec)
     await ctx.route('https://fonts.googleapis.com/**', css)
     await ctx.route('https://fonts.gstatic.com/**', font)
+    # the page reads the daily files from the live-data branch; the checks serve the local copies in dist/data instead
+    async def live(route):
+        f = ROOT / 'dist/data' / route.request.url.split('/live/out/')[1].split('?')[0]
+        if f.exists(): await route.fulfill(path=str(f), content_type='application/json', headers={'access-control-allow-origin': '*'})
+        else: await route.fulfill(status=404, body='', headers={'access-control-allow-origin': '*'})
+    await ctx.route('**/live/out/*', live)
 async def open_page(p, width=1440, height=1000, scheme='light', url=None):
     b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
     ctx = await b.new_context(viewport={'width': width, 'height': height}, color_scheme=scheme, device_scale_factor=1)

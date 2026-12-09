@@ -49,6 +49,7 @@ function page(v, S) {
   if (S.brief) return briefView(S, v, D, X);
   var SEC = { reentry: function () { return reentrySection(S); }, markets: function () { return marketsSection(S, v, D); }, evc: function () { return evcSection(S, v, D); }, cash: function () { return cashSection(S, v, D); },
     compare: function () { return compareSection(S, v, D); }, dives: function () { return divesSection(S, v, D, X); }, macro: function () { return macroSection(S); }, news: function () { return newsSection(S, v, X); },
+    adtech: function () { return adtechSection(S, v); },
     spill: function () { return '<section class="sec wrap" id="spill">' + DIVE.spill(S, v, D) + '</section>'; } };
   // one tab at a time; with ?all=1 every section is written out with its toggles open (the static export and printing read that)
   var body = S.all ? VIEWS.map(function (t) { return SEC[t[0]](); }).join('') : (SEC[S.view] || SEC.reentry)();

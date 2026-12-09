@@ -147,6 +147,7 @@ function evcSection(S, v, D) {
     var ref = Math.max(Date.now(), Date.parse(NEWS.asof_utc));
     return '<div class="stack-s"><p class="fs">Articles that name Entravision, Smadex or Adwake; stock-alert sites are left out. ' + tag('live', 'Live, updated ' + ago(NEWS.asof_utc, Date.now())) + '</p><div class="enews">' +
       each(nw.slice(0, 30), function (i) { return '<div class="nm"><span>' + ago(i.date, ref) + '</span><a href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '</a><span>' + esc(i.source) + '</span></div>'; }) + '</div></div>'; }));
+  h += evcPeersBlock(S, v);
   h += togs(T) + '<p class="note">Public sources only: Yahoo Finance prices, SEC EDGAR filings, company releases and press coverage. Nothing here comes from inside the company.</p>';
   return h + '</div></section>';
 }

@@ -263,7 +263,7 @@ function breadthFig(S) {
       refs: [{ y: 40 }, { y: 25 }],
       series: [{ name: 'Above 200-session average', data: a200, color: k.ink, width: 1.75, dot: true, end: function (x) { return x.toFixed(0) + '%'; } }, { name: 'Above 50-session average', data: a50, color: k.c1, width: 2.5, dot: true, end: function (x) { return x.toFixed(0) + '%'; } }] }); },
     tbl: tblOf('Close', lab.map(when), [{ name: 'Above 50-session average', data: a50 }, { name: 'Above 200-session average', data: a200 }], function (x) { return x.toFixed(1) + '%'; }) }) : '<h3 class="ft ft-l">' + title + '</h3>' + q;
-  return '<div class="g21 brd">' + chart + '<div class="stack-s"><h3 class="ft">Breadth at the last close, ' + ldate(I.asof, false) + '</h3>' + meters + '<p class="note">Each stock at its own last close. The lights use the weekly close instead (' +
+  return '<div class="g21 brd">' + chart + '<div class="stack-s"><h3 class="ft">Breadth at the last close, ' + ldate(I.asof, false) + '</h3>' + meters + brKey(B) + '<p class="note">Each stock at its own last close. The lights use the weekly close instead (' +
     (reData() && reData().signals[3].r.b50 != null ? reData().signals[3].r.b50.toFixed(1) + '% above the 50-session average on ' + ldate(reData().week_ending, false) : 'not loaded') + ').</p></div></div>';
 }
 function breadthLayers() {
@@ -272,7 +272,8 @@ function breadthLayers() {
   var h = '<div class="tw"><table class="heat brl"><thead><tr><th class="l" scope="col">Layer</th><th scope="col">Stocks</th><th scope="col">Above 20-session average</th><th scope="col">Above 50-session average</th><th scope="col">Above 200-session average</th><th scope="col" class="gap">Within 10% of 52-week low</th></tr></thead><tbody>';
   ['energy', 'chips', 'infra', 'apps', 'all'].forEach(function (k) { var b = I.breadth[k]; if (!b) return;
     h += '<tr><th class="l" scope="row">' + (k === 'all' ? '<b>' + LN[k] + '</b>' : LN[k]) + '</th><td class="na">' + b.n + '</td>' + cell(b.a20) + cell(b.a50) + cell(b.a200) + cell(b.low10, 1).replace('<td', '<td class="gap"') + '</tr>'; });
-  return h + '</tbody></table></div><p class="note">Share of each layer’s stocks, at the close of ' + ldate(I.asof) + '. A stock too young to have an average is left out of that column. Deeper blue means more stocks above their average; deeper ruby means more stocks near their low. ' + tag('live', 'Live: Yahoo Finance') + '</p>';
+  h += '</tbody></table></div>' + brLayerRead(I);
+  return h + '<p class="note">Share of each layer’s stocks, at the close of ' + ldate(I.asof) + '. A stock too young to have an average is left out of that column. Deeper blue means more stocks above their average; deeper ruby means more stocks near their low. ' + tag('live', 'Live: Yahoo Finance') + '</p>';
 }
 function weakLayer() {
   var I = insData(), LN = { energy: 'Energy', chips: 'Chips', infra: 'Infrastructure', apps: 'Applications' }, ks = Object.keys(LN).filter(function (k) { return I.breadth[k] && I.breadth[k].a50 != null; });
@@ -341,4 +342,32 @@ function fxBlock() {
   return '<div class="g2"><div class="stack-s"><h3 class="ft ft-l">' + fxTitle() + '</h3><p class="fs">Quarter to ' + ldate(day) + ', the last close the two funds and the exchange rate share, whatever the period selected: the same world index held through a dollar fund and through a euro fund. ' + tag('live', 'Live: Yahoo Finance') + '</p>' + bars + pq(what, read) + '</div>' +
     '<div class="stack-s"><h3 class="ft">The euro against the dollar</h3>' + st + '<p class="note">30 days is 21 sessions. A weaker euro lifts what dollar assets are worth in euros. The two funds close at different hours (Frankfurt at 17:30, New York at 22:00, Central European Time), so the gap between them (' +
     (fin(c) ? Math.abs(c).toFixed(1) + ' points' : 'not available') + ') is not the currency move (' + fx(fq, 1) + '%) to the decimal: read it as approximate. The US-to-German two-year yield gap comes with the next phase of this page.</p></div></div>';
+}
+
+// What each breadth line means, in one short line each, and what today's figures imply.
+function brKey(B) {
+  var imp;
+  if (B.a200 < 20 && B.a20 > B.a50 + 10) imp = 'Most AI stocks are still in long downtrends, but a short-term bounce has started. A bounce becomes a turn only when the 50-session share climbs back above 40%.';
+  else if (B.a200 < 20) imp = 'Most AI stocks are in long downtrends and no bounce is visible yet. That is what a washed-out market looks like; it can also last.';
+  else if (B.a50 > 60 && B.a200 > 60) imp = 'Most stocks are in healthy trends: the rise is broad, not carried by a few names.';
+  else if (B.a50 < 40 && B.a200 > 50) imp = 'The long trend still holds for most stocks, but the last months have been weak: a correction inside an uptrend.';
+  else imp = 'Mixed: neither a broad rise nor a washout.';
+  if (B.low10 > 30) imp += ' With ' + f1(B.low10) + '% of stocks within 10% of their 52-week low, selling is still wide.';
+  return '<dl class="brkey"><div><dt>20-session</dt><dd>About a month. Moves first; a rise from very low levels is often the first sign of a bounce.</dd></div>' +
+    '<div><dt>50-session</dt><dd>About a quarter. The medium trend; the AI light needs more than 40%.</dd></div>' +
+    '<div><dt>200-session</dt><dd>About a year. The long trend; below 20% means most stocks are in downtrends.</dd></div>' +
+    '<div><dt>Near the low</dt><dd>Within 10% of the 52-week low. High means selling is wide; falling means it is easing.</dd></div></dl>' +
+    '<p class="fs brimp"><b>What it implies.</b> ' + imp + '</p>';
+}
+function brLayerRead(I) {
+  var LN = { energy: 'Energy', chips: 'Chips', infra: 'Infrastructure', apps: 'Applications' };
+  var ks = Object.keys(LN).filter(function (k) { return I.breadth[k] && I.breadth[k].a50 != null && I.breadth[k].a200 != null; });
+  if (ks.length < 2) return '';
+  ks.sort(function (a, b) { return I.breadth[b].a200 - I.breadth[a].a200; });
+  var top = ks[0], bot = ks[ks.length - 1], T = I.breadth[top], Bt = I.breadth[bot];
+  var t = LN[top] + ' holds its long trend best (' + T.a200.toFixed(1) + '% above the 200-session average); ' + LN[bot].toLowerCase() + ' the worst (' + Bt.a200.toFixed(1) + '%). ';
+  t += (bot === 'chips' || bot === 'infra') ? 'The damage sits in the hardware of the build-out, which is where spending cuts would land first. ' : 'The weakness is not concentrated in the hardware layers. ';
+  var fast = ks.slice().sort(function (a, b) { return (I.breadth[b].a20 - I.breadth[b].a50) - (I.breadth[a].a20 - I.breadth[a].a50); })[0], F = I.breadth[fast];
+  if (F.a20 - F.a50 > 15) t += LN[fast] + ' shows the clearest short-term bounce (' + F.a20.toFixed(1) + '% above the 20-session against ' + F.a50.toFixed(1) + '% above the 50-session).';
+  return '<p class="fs fs-l brimp">' + t + '</p>';
 }

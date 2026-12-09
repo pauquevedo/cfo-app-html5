@@ -6,7 +6,7 @@ Without a folder, the files are downloaded from the live-data branch with the Gi
 import pathlib, shutil, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / 'dist/data'; OUT.mkdir(parents=True, exist_ok=True)
-for name in ('latest.json', 'news.json'):
+for name in ('latest.json', 'news.json', 'reading.json'):
     if len(sys.argv) > 1:
         shutil.copyfile(pathlib.Path(sys.argv[1]) / name, OUT / name)
     else:

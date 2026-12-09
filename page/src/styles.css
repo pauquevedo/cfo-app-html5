@@ -741,3 +741,17 @@ nav.bar{margin-bottom:8px}
 .rd-tog p{font-size:17px;line-height:1.6}
 .rd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px 40px}
 .rd-c p{font-size:16px;line-height:1.6;color:var(--ink-2)}
+
+/* nine tabs: a little less padding so the bar stays one row on a desktop and fits an upright iPad */
+.tab{padding:0 9px;font-size:15.5px}
+.bar .wrap{column-gap:12px}
+@media(min-width:701px) and (max-width:900px){.tab{padding:0 7px;font-size:15.5px}.tabs{gap:1px}}
+@media(min-width:1366px){.per select{width:184px}.per-r{min-width:160px}}
+.adpick{display:grid;gap:10px}
+
+/* breadth: a quiet key to each line, and the reading under it */
+.brkey{display:grid;gap:10px;margin-top:6px}
+.brkey div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;font-size:13.5px;line-height:1.45}
+.brkey dt{font-weight:700;color:var(--ink-2)}
+.brkey dd{color:var(--ink-3);margin:0}
+.brimp{margin-top:6px;line-height:1.6}
