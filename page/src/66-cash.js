@@ -5,7 +5,7 @@ function cashSection(S, v, D) {
   var open = '<section class="sec wrap" id="cash">', T = [];
   if (!hasAssets() || !LIVE.macro.sofr || !LIVE.macro.estr) return open + secHead(S, 'cash', 'Cash and bonds', tag('sample', 'Not loaded'), { noToggle: 1 }) + '<p class="fs">Rates and fund prices come from the data file, which does not carry them yet. Press “Refresh data” to try again.</p></section>';
   var M = LIVE.macro, per = perTxt(S), xe = asset('XEON'), sg = asset('SGOV'), AI = LIVE.ai;
-  var h = open + secHead(S, 'cash', 'Cash and bonds', tag('live', 'Live: FRED rates to ' + ldate(M.sofr.date) + ', fund prices to ' + ldate(sg.last_date)), { rng: v.winRange }) + '<div class="stack">';
+  var h = open + secHead(S, 'cash', 'Cash and bonds', tag('live', 'Live: FRED rates to ' + ldate(M.sofr.date) + ', fund prices to ' + ldate(sg.last_date)), { rng: v.winRange }) + fundLagNote() + '<div class="stack">';
 
   // --- what cash pays, in dollars and in euros
   var us = M.sofr.last, eu = M.estr.last, cpi = M.cpi ? M.cpi.last : null, hicp = M.hicp ? M.hicp.last : null, rus = cpi == null ? null : us - cpi, reu = hicp == null ? null : eu - hicp;
@@ -37,7 +37,7 @@ function cashSection(S, v, D) {
     var ln = function (k) { return [{ k: 'ai', name: 'AI basket', color: k.c1, width: 2.25, end: true }, { k: 'sg', name: 'US Treasury bills', color: k.c3, end: true }, { k: 'xe', name: 'Euro overnight fund', color: k.c2, end: true }]; };
     var dC = Math.max(Math.abs(cx), Math.abs(cs)) < 2 ? 2 : 1;
     line = fig('cashline', 'Euro cash returned ' + num(cx, dC) + ' and dollar cash ' + num(cs, dC) + ' ' + per + '; the AI basket ' + gained(b), { h: 280,
-      sub: 'Change since the start of the period. Each fund in its own currency.', legend: [['AI basket, ' + D.n + ' stocks', 'var(--c1)'], ['US Treasury bills, dollar cash', 'var(--c3)'], ['Euro overnight fund, euro cash', 'var(--c2)']],
+      sub: 'Change since the start of the period. Each fund in its own currency.' + chNote(S), legend: [['AI basket, ' + D.n + ' stocks', 'var(--c1)'], ['US Treasury bills, dollar cash', 'var(--c3)'], ['Euro overnight fund, euro cash', 'var(--c2)']],
       opt: function () { return pathsOpt(P, ln(tok()), { right: 70 }); }, tbl: pathsTbl(P, ln({})),
       q: pq('While the AI basket ' + moved(b) + ' ' + per + ', cash returned ' + num(cx, Math.max(Math.abs(cx), Math.abs(cs)) < 2 ? 2 : 1) + ' in euros and ' + num(cs, Math.max(Math.abs(cx), Math.abs(cs)) < 2 ? 2 : 1) + ' in dollars.', 'The cash lines hardly move from one day to the next, and that steadiness is the product. Cash has no link to the AI cycle; its return is set by the central bank.') });
   }
@@ -104,7 +104,7 @@ function compareSection(S, v, D) {
   if (!hasAssets()) return open + secHead(S, 'compare', 'Side by side', tag('sample', 'Not loaded'), { noToggle: 1 }) + '<p class="fs">The comparison needs fund prices from the data file, which does not carry them yet.</p></section>';
   var AIr = aiRow(D), k = lkey(S), per = perTxt(S), rows = [], flat = [];
   CMP.forEach(function (g) { rows.push({ hdr: g[0] }); g[1].forEach(function (id) { var x = id === 'AI' ? AIr : asset(id); if (x && fin(x.ch[k])) { rows.push(x); flat.push({ a: x, g: g[0] }); } }); });
-  var h = open + secHead(S, 'compare', 'Side by side', tag('live', 'Live, closes to ' + ldate(asset('SPY').last_date)), { rng: v.winRange }) + '<div class="stack">';
+  var h = open + secHead(S, 'compare', 'Side by side', tag('live', 'Live, closes to ' + ldate(asset('SPY').last_date)), { rng: v.winRange }) + fundLagNote() + '<div class="stack">';
   var rk = flat.slice().sort(function (x, y) { return y.a.ch[k] - x.a.ch[k]; }), best = rk[0].a, worst = rk[rk.length - 1].a, xe = asset('XEON'), cashR = xe.ch[k];
   var sgc = asset('SGOV'), cashD = sgc ? sgc.ch[k] : cashR, others = flat.filter(function (x) { return x.g !== 'Cash' && !x.a.isAi; });
   var beat = others.filter(function (x) { return x.a.ch[k] > (x.a.ccy === 'EUR' ? cashR : cashD); }).length, nonCash = others.length;
@@ -126,7 +126,7 @@ function compareSection(S, v, D) {
   if (P) {
     var ln = function (c) { return [{ k: 'xe', name: 'Euro cash', color: c.cx, width: 2, dash: true, end: true }, { k: 'eg', name: 'Euro government bonds', color: c.c3, end: true }, { k: 'vh', name: 'Global high dividend', color: c.c2, end: true }, { k: 'wl', name: 'MSCI World', color: c.ink, end: true }, { k: 'ai', name: 'AI basket', color: c.c1, width: 2.5, end: true }]; };
     var t2 = 'MSCI World ' + gained(aCh(wl, S)) + ' ' + per + ', global dividend stocks ' + gained(aCh(vh, S)) + ' and euro government bonds ' + gained(aCh(eg, S));
-    line = fig('cmpline', t2, { h: 320, sub: 'Change since the start of the period, distributions included. The four funds are quoted in euros; the AI basket in local currencies.',
+    line = fig('cmpline', t2, { h: 320, sub: 'Change since the start of the period, distributions included. The four funds are quoted in euros; the AI basket in local currencies.' + chNote(S),
       legend: [['AI basket', 'var(--c1)'], ['MSCI World', 'var(--ink)'], ['Global high dividend', 'var(--c2)'], ['Euro government bonds', 'var(--c3)'], ['Euro cash', 'var(--cx)', 'd']],
       opt: function () { return pathsOpt(P, ln(tok()), { right: 70 }); }, tbl: pathsTbl(P, ln({}).reverse()),
       q: pq('Nine companies, most of them AI names, make up about 28% of the MSCI World. Over the past year the index has moved with the AI basket at ' + (fin(wl.c52) ? cf(wl.c52) : '–') + ' and the dividend fund at ' + (fin(vh.c52) ? cf(vh.c52) : '–') + '.', 'An index fund holds the AI trade whether its owner chose it or not. The dividend line is what the same market looks like with most of that weight taken out.' + (ANA ? srcs('msci-top10') : '')) });

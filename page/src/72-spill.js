@@ -31,7 +31,7 @@ DIVE.spill = function (S, v, D) {
   var fins = spList(SP_FIN).filter(function (a) { return fin(val(a)); }), eco = spList(SP_ECO).filter(function (a) { return fin(val(a)); }), all = fins.concat(eco);
   var fell = all.filter(function (a) { return val(a) < -0.05; }), srt = all.slice().sort(function (a, b) { return val(a) - val(b); }), w3 = srt.slice(0, 3), b3 = srt.slice(-3).reverse();
   var h = ph('Spillover: who is hit outside AI', 'The five layers above are the AI trade itself. This view follows the fall into the rest of the market and the economy: who lends to the build-out, who supplies it, who holds it without choosing to, and what has stayed out of the way.',
-    tag('live', 'Live: ' + all.length + ' funds and shares, credit spreads') + (X ? tag('ref', 'Dated research, read by ' + esc(ANA.author) + ' on ' + ldate(ANA.asof)) : ''));
+    tag('live', 'Live: ' + all.length + ' funds and shares, credit spreads') + (X ? tag('ref', 'Dated research, read by ' + esc(ANA.author) + ' on ' + ldate(ANA.asof)) : '')) + fundLagNote();
 
   // --- the scoreboard
   function lst(a3) { return a3.map(function (a) { return spName(a) + ' (' + num(val(a), dg(val(a))) + ')'; }).join(', ').replace(/, ([^,]*)$/, ' and $1'); }

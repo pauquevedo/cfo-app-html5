@@ -115,7 +115,7 @@ class Component extends DCLogic {
     const calls = callCos.map((c) => { const h = this.hsh(c.t + 'call'), gd = gds[h > 0.6 ? 0 : h > 0.15 ? 1 : 2];
       return { name: c.name, pick: c.pick, d: c.f.call, g: c.f.g, m: (h > 0.5 ? '+' : '−') + (Math.abs(h - 0.5) * 6).toFixed(1) + ' pp', gd: gd[0], gc: gd[1], note: notes[Math.floor(h * notes.length)] }; });
     const lTop = lc.slice().sort((a, b) => b.mcap - a.mcap).slice(0, 10);
-    const coKpis = [{ l: 'Price, ' + winLabel, v: co.chgTxt, c: '' }, { l: 'vs 200-day average', v: co.maTxt, c: '' },
+    const coKpis = [{ l: 'Price, ' + winLabel, v: co.chgTxt, c: '' }, { l: 'vs 200-session average', v: co.maTxt, c: '' },
       { l: 'Capex / op. cash flow, last Q', v: Math.round(lastR * 100) + '%', c: lastR > 1 ? 'alarm' : lastR > 0.85 ? 'warm' : 'cool' },
       { l: 'Forward P/E vs 5-yr avg', v: (20 + this.hsh(co.t + 'pe') * 25).toFixed(1) + ' / ' + (18 + this.hsh(co.t + 'p5') * 15).toFixed(1), c: '' },
       { l: 'Insider net, 90 days', v: '−$' + Math.round(this.hsh(co.t + 'i') * 900) + 'm', c: '' }, { l: LIVE ? 'Weight in AI basket (equal)' : 'Weight in MSCI World', v: co.wTxt, c: '' }];
@@ -174,7 +174,7 @@ class Component extends DCLogic {
       idxPts, bandPts,
       scen: [{ name: 'Expansion continues', c: '35%', g: '45%' }, { name: 'Orderly correction', c: '40%', g: '35%' }, { name: 'Deleveraging', c: '15%', g: '10%' }, { name: 'Geopolitical shock', c: '10%', g: '10%' }],
       regionPills: regs.map((r) => ({ id: r, label: RN[r], on: R === r, pick: go({ region: r }) })), rName: RN[R],
-      rKpis: [{ l: 'Basket, ' + winLabel, v: pct(mean(rc)) }, { l: 'Names tracked', v: rc.length }, { l: 'Breadth (above 200-day)', v: Math.round(rc.filter((c) => c.ma > 0).length / rc.length * 100) + '%' },
+      rKpis: [{ l: 'Basket, ' + winLabel, v: pct(mean(rc)) }, { l: 'Names tracked', v: rc.length }, { l: 'Breadth (above 200-session)', v: Math.round(rc.filter((c) => c.ma > 0).length / rc.length * 100) + '%' },
         { l: 'Best', v: rc[0].t + ' ' + rc[0].chgTxt }, { l: 'Worst', v: rc[rc.length - 1].t + ' ' + rc[rc.length - 1].chgTxt }],
       rLayers, rLeads: leads.map((x) => ({ n: x[0], v: x[1], f: x[2] })), rCos: rc,
       layerPills: layers.map((x) => ({ id: x, label: LN[x], on: L === x, pick: go({ layer: x }) })), lName: LN[L].toLowerCase(),

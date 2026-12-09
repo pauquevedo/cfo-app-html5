@@ -18,6 +18,9 @@ function isAre(n) { return n === 1 ? 'is' : 'are'; }
 function fromHigh(dd) { return dd == null ? '–' : Math.abs(dd) < 0.05 ? 'at its 52-week high' : num(dd, 1) + ' from its 52-week high'; }
 function weeksTxt(s, RE) { return !s.weeks ? '' : s.weeks >= RE.span ? 'for at least ' + s.weeks + ' weeks' : s.weeks > 1 ? 'for ' + s.weeks + ' weeks' : 'new this week'; }
 function fundName(id) { var a = asset(id); return a ? esc(a.name) : id; }
+function pendName(k) { return k === 'stocks' ? 'the AI stocks' : k.indexOf('fund:') === 0 ? 'the ' + fundName(k.slice(5)) + ' fund' : (PEND[k] || k); }
+// A list in words; items that carry a comma of their own are set apart with semicolons.
+function andList(a) { var sep = a.some(function (x) { return x.indexOf(',') >= 0; }) ? '; ' : ', '; return a.length < 2 ? a.join('') : a.slice(0, -1).join(sep) + (sep === '; ' ? '; and ' : ' and ') + a[a.length - 1]; }
 
 // What each light reads this week, why it shows its colour, and what would turn it green. Written by a rule from the figures.
 function lightText(s, RE) {
@@ -25,7 +28,7 @@ function lightText(s, RE) {
   if (s.id === 'broad') {
     key = 'MSCI World € ' + (r.dd_world == null ? '–' : num(r.dd_world, 1)) + ' from high';
     reading = 'MSCI World in euros ' + fromHigh(r.dd_world) + (r.hi_world && Math.abs(r.dd_world) >= 0.05 ? ' of ' + ldate(r.hi_world, false) : '') + '; S&P 500 ' + fromHigh(r.dd_spx).replace(' its 52-week high', ' its high') + '.' +
-      (r.edge != null ? ' Equal-weight S&P 500 ' + (r.edge >= 0 ? 'ahead of' : 'behind') + ' the index by ' + Math.abs(r.edge).toFixed(1) + ' points in 21 sessions, ' + (r.rsp_above50 ? 'and above' : 'but below') + ' its 50-session average against it.' : '') +
+      (r.edge != null ? ' Equal-weight S&P 500 ' + (r.edge >= 0 ? 'ahead of' : 'behind') + ' the index by ' + Math.abs(r.edge).toFixed(1) + ' points in 21 sessions, ' + ((r.edge >= 0) === !!r.rsp_above50 ? 'and ' : 'but ') + (r.rsp_above50 ? 'above' : 'below') + ' its 50-session average against it.' : '') +
       (r.erp != null ? ' Earnings yield ' + pc(r.ey) + ' (trailing P/E ' + r.pe.toFixed(1) + ') minus the 10-year yield: ' + sgn(r.erp, 2, ' pt') + '.' : '');
     why = st === 'green' ? (L.discount ? 'The world index is 10% or more below its high.' : 'The earnings-yield premium is back at its long-run median.')
       : st === 'amber' ? (L.pullback ? 'The world index is between 5% and 10% below its high.' : 'The world index is close to its high, but money is rotating from the largest stocks to the average one.')
@@ -38,7 +41,10 @@ function lightText(s, RE) {
       ' (' + r.ccc_gap_prev + ' bp under it a week earlier).';
     why = st === 'green' ? (L.contained ? 'Stress stayed with the weakest borrowers and is receding: two weekly closes with high yield under 4.5% and CCC 100 bp or more off its peak.' : 'A panic peak above 6% is compressing.')
       : st === 'red' ? 'The high-yield spread is at 5% or more: stress is spreading beyond the weakest borrowers.'
-      : st === 'amber' ? (r.hy < 4.5 ? 'High yield is calm, but the weakest tier has not come 100 bp off its peak for two weekly closes.' : 'High yield is between 4.5% and 5%: wider, not yet stressed.') : 'A credit series is missing this week.';
+      : st === 'amber' ? (r.hy >= 4.5 ? 'High yield is between 4.5% and 5%: wider, not yet stressed.'
+        : r.hy_prev != null && r.hy_prev >= 4.5 ? 'High yield is back under 4.5% this week (' + pc(r.hy_prev) + ' a week earlier); the rule asks for two weekly closes in a row.'
+        : r.ccc_gap >= 100 ? 'The weakest tier is ' + r.ccc_gap + ' bp off its peak this week, but was only ' + r.ccc_gap_prev + ' bp off it a week earlier; the rule asks for 100 bp at two weekly closes in a row.'
+        : 'High yield is calm, but the weakest tier is only ' + r.ccc_gap + ' bp off its peak; the rule asks for 100 bp at two weekly closes in a row.') : 'A credit series is missing this week.';
     trig = 'Contained: high yield under 4.5% and CCC 100 bp or more below its 90-day peak at two weekly closes in a row. Or capitulation: a high-yield peak of 6% or more, then 50 bp or more below it at two closes.';
   } else if (s.id === 'rates') {
     key = '10-year ' + (r.y10 == null ? '–' : pc(r.y10)) + '; MOVE ' + f1(r.move);
@@ -46,7 +52,9 @@ function lightText(s, RE) {
       r.highs.map(function (x) { return x == null ? '–' : x.toFixed(2); }).join(', ') + '.' + (r.move != null ? ' Bond volatility (MOVE) ' + r.move.toFixed(1) + ' against a 20-session average of ' + f1(r.move_sma20) + '.' : ' No bond-volatility reading.') +
       (r.real10 != null ? ' Real 10-year yield ' + pc(r.real10) + '.' : '');
     var miss = [];
-    if (L.lower_highs === false) miss.push('the latest weekly high was not below the one before'); if (L.below_peak === false) miss.push('the yield is within 15 bp of its 90-day high');
+    var hh = r.highs || [];
+    if (L.lower_highs === false) miss.push(hh[2] != null && hh[1] != null && !(hh[2] < hh[1]) ? 'the latest weekly high was not below the one before' : 'last week’s high was not below the one before it');
+    if (L.below_peak === false) miss.push('the yield is within 15 bp of its 90-day high');
     if (L.calm === false) miss.push('bond volatility is above its 20-session average'); if (L.calm == null) miss.push('there is no bond-volatility reading');
     why = st === 'red' ? (L.new_high ? 'The 10-year yield set a new 90-day high this week.' : 'Bond volatility is above 120 and above its average.')
       : st === 'green' ? 'Yields have made two lower weekly highs in a row and bond volatility is below its average.'
@@ -66,17 +74,22 @@ function lightText(s, RE) {
     var ok = (RE.sleeves || []).filter(function (x) { return x.ok; });
     key = 'Euro cash after inflation ' + (r.real == null ? '–' : sgn(r.real, 1, ' pt'));
     reading = r.real == null ? 'The euro overnight rate or the inflation rate is missing this week.' : 'Euro overnight rate (€STR) ' + r.estr.toFixed(3) + '% minus euro-area inflation ' + pc(r.hicp) + ' (' + ldate(r.hicp_month) + ') = ' + sgn(r.real, 2, ' pt') + '. ' +
-      (r.n == null ? '' : r.n + ' of ' + r.of + ' low-correlation funds qualify' + (ok.length ? ': ' + ok.map(function (x) { return fundName(x.id); }).join(', ') : '') + '.');
+      (r.n == null ? '' : r.n + ' of ' + r.of + ' low-correlation funds qualify' + (ok.length ? ': ' + andList(ok.map(function (x) { return fundName(x.id); })) : '') + '.');
     why = st === 'green' ? 'Cash loses more than a point a year to inflation while ' + nWord(r.n) + ' funds with little link to AI are rising and ahead of cash.'
-      : st === 'red' ? 'No low-correlation fund is both rising and ahead of cash.' : st === 'amber' ? (L.drag ? 'Cash loses to inflation, but only one fund qualifies.' : 'Cash roughly keeps up with inflation.') : 'The real cash rate is missing this week.';
+      : st === 'red' ? 'No low-correlation fund is both rising and ahead of cash.'
+      : st === 'amber' ? (L.drag ? 'Cash loses ' + Math.abs(r.real).toFixed(1) + ' points a year to inflation, but only one fund qualifies; the rule asks for two.'
+        : r.real < -0.35 ? 'Cash loses about ' + Math.abs(r.real).toFixed(1) + ' points a year to inflation, less than the 1.0 the rule asks for.'
+        : r.real <= 0.35 ? 'Cash roughly keeps its purchasing power (' + sgn(r.real, 1, ' pt') + ' after inflation).' : 'Cash earns ' + r.real.toFixed(1) + ' points more than inflation.') : 'The real cash rate is missing this week.';
     trig = 'Real euro cash rate below −1.0 pt and at least two funds that moved little with AI (correlation under 0.45), trade above their 50-session average and beat the money-market fund over 21 sessions.';
   }
   return { reading: reading, why: why, trig: trig, key: key };
 }
 function countsTxt(RE) {
-  var c = RE.counts, w = function (n, col) { return nWord(n) + ' ' + isAre(n) + ' ' + col; };
-  var one = c.green === 1 ? 'One light is green' : cap(nWord(c.green)) + ' lights are green';
-  return one + ', ' + w(c.amber, 'amber') + ' and ' + (c.red ? w(c.red, 'red') : 'none is red') + (c.none ? '; ' + nWord(c.none) + ' ' + (c.none === 1 ? 'has' : 'have') + ' no reading' : '');
+  var c = RE.counts, n = c.green + c.amber + c.red + (c.none || 0);
+  function part(k, col) { return k === 0 ? 'none is ' + col : nWord(k) + ' ' + isAre(k) + ' ' + col; }
+  if (c.green === n && n > 1) return 'All ' + nWord(n) + ' lights are green';
+  var lead = c.green === 0 ? 'No light is green' : c.green === 1 ? 'One light is green' : cap(nWord(c.green)) + ' lights are green';
+  return lead + ', ' + part(c.amber, 'amber') + ' and ' + part(c.red, 'red') + (c.none ? '; ' + nWord(c.none) + ' ' + (c.none === 1 ? 'has' : 'have') + ' no reading' : '');
 }
 function countsShort(RE) { var c = RE.counts, w = function (n) { return n ? nWord(n) : 'none'; }; return w(c.green) + ' green, ' + w(c.amber) + ' amber, ' + w(c.red) + ' red' + (c.none ? ', ' + nWord(c.none) + ' without a reading' : ''); }
 function dragTxt(RE) {
@@ -85,12 +98,18 @@ function dragTxt(RE) {
   return k.real < -0.35 ? 'Euro cash earns ' + k.estr.toFixed(1) + '% while euro-area prices rise ' + k.hicp.toFixed(1) + '%: holding it costs about ' + Math.abs(k.real).toFixed(1) + ' points of purchasing power a year.'
     : 'Euro cash earns ' + k.estr.toFixed(1) + '% against inflation of ' + k.hicp.toFixed(1) + '%: it roughly keeps its purchasing power.';
 }
-function andList(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
-function pendTxt(RE) { return andList((RE.pending || []).map(function (k) { return PEND[k] || k; })); }
+function pendTxt(RE) { var k = RE.pending || []; return k.length <= 4 ? andList(k.map(pendName)) : k.length + ' of the inputs'; }
+// A week is provisional until each input has its closing value of that week. Before Tuesday a holiday Friday cannot be told
+// from late data, so the sentence makes no claim about Friday.
 function finalTxt(RE) {
-  if (RE.final) return RE.pending && RE.pending.length ? 'Locked without ' + pendTxt(RE) + ', which never arrived for that Friday.' : '';
-  return 'This reading is provisional: Friday’s ' + pendTxt(RE) + ' ' + ((RE.pending || []).length === 1 ? 'is' : 'are') + ' not out yet. Credit spreads and yields arrive a business day late, so a week is final from Tuesday.';
+  if (RE.final) return RE.pending && RE.pending.length ? 'Locked without ' + pendTxt(RE) + ', which never arrived for that week.' : '';
+  return 'This reading is provisional: the week’s closing values of ' + pendTxt(RE) + ' are not confirmed yet. Credit spreads and yields arrive a business day late, so a week is final from Tuesday.';
 }
+function shortTxt(RE) {
+  var k = Object.keys(RE.short || {}); if (!k.length) return '';
+  return 'Friday was a market holiday for ' + (k.length <= 3 ? andList(k.map(pendName)) : k.length + ' of the inputs') + ': ' + (k.length === 1 ? 'it was read at its' : 'they were read at their') + ' last session of the week.';
+}
+function rebuiltTxt(RE) { return RE.rebuilt_on ? 'from the data of ' + ldate(RE.rebuilt_on) + ', when the lights were introduced' : 'afterwards, when the lights were introduced'; }
 
 // ---------- the five lights in the title band ----------
 function heroLights() {
@@ -120,7 +139,8 @@ function histTitle(RE) {
   RE.signals.forEach(function (s) { if (s.status === 'green' && (!best || s.weeks > best.weeks)) best = s; });
   return a + (best ? '; ' + LIGHT[best.id].short.toLowerCase() + ' has been green ' + (weeksTxt(best, RE) === 'new this week' ? 'since this week' : weeksTxt(best, RE)) : '; none is green');
 }
-function reReadings(RE) {
+function reReadings(RE) { return table(['Reading', ['Value', 'r'], 'Note'], reRows(RE), { min: 560 }); }
+function reRows(RE) {
   var rows = [], yh = tag('live', 'Live: Yahoo Finance'), fr = tag('live', 'Live: FRED');
   function grp(id, src) { rows.push({ grp: LIGHT[id].name + ' ' + src }); }
   function row(l, v, note) { rows.push([l, '<b>' + v + '</b>', '<span class="mute">' + (note || '') + '</span>']); }
@@ -158,17 +178,17 @@ function reReadings(RE) {
   row('Euro-area inflation (HICP), year on year', k.hicp == null ? '–' : pc(k.hicp), k.hicp_month ? ldate(k.hicp_month) + ', the latest month FRED carries' : '');
   row('Overnight rate after inflation', k.real == null ? '–' : sgn(k.real, 2, ' pt'), 'The rule asks for less than −1.0 pt');
   row('Low-correlation funds that qualify', k.n == null ? '–' : k.n + ' of ' + k.of, 'The rule asks for two');
-  return table(['Reading', ['Value', 'r'], 'Note'], rows, { min: 560 });
+  return rows;
 }
 function reSleeves(RE) {
-  return table(['Fund', ['Moves with AI, 52 weeks', 'r'], ['Above its 50-session average', 'r'], ['21 sessions', 'r'], ['Against euro cash', 'r'], 'Qualifies'], (RE.sleeves || []).map(function (x) {
+  return table(['Fund', 'Qualifies', ['Moves with AI, 52 weeks', 'r'], ['Above its 50-session average', 'r'], ['21 sessions', 'r'], ['Against euro cash', 'r']], (RE.sleeves || []).map(function (x) {
     var a = asset(x.id);
-    return ['<span class="hi">' + fundName(x.id) + '</span>' + (a ? ' <small class="mute" style="display:inline">' + cur(a) + '</small>' : ''), x.c52 == null ? '–' : cf(x.c52), yn(x.above50), x.r30 == null ? '–' : chg(x.r30, 2), x.edge == null ? '–' : chg(x.edge, 2, ' pt'),
-      x.ok ? chip('Yes', 'cool') : chip('No', 'mute')];
+    return ['<span class="hi">' + fundName(x.id) + '</span>' + (a ? ' <small class="mute" style="display:inline">' + cur(a) + '</small>' : ''), x.ok ? chip('Yes', 'cool') : chip('No', 'mute'),
+      x.c52 == null ? '–' : cf(x.c52), yn(x.above50), x.r30 == null ? '–' : chg(x.r30, 2), x.edge == null ? '–' : chg(x.edge, 2, ' pt')];
   }), { min: 640 }) + '<p class="note">A fund qualifies when its weekly returns have moved little with the AI basket over 52 weeks (correlation under 0.45), it trades above its 50-session average, and it has returned more than the euro money-market fund over 21 sessions (' +
     ((RE.sleeves || [])[0] && (RE.sleeves[0].cash30 != null) ? num(RE.sleeves[0].cash30, 2) : '–') + '). Each fund in its own currency, distributions included. ' + tag('live', 'Live: Yahoo Finance') + '</p>';
 }
-function reRules() {
+function reRules(RE) {
   var R = [
     ['Broad market discount', 'MSCI World in euros 10% or more below its 52-week high, or the earnings-yield premium at or above its 10-year median (only when that reference is on file and less than 100 days old)', '5% to 10% below the high, or rotation: the equal-weight S&P 500 above its 50-session average against the index and ahead of it over 21 sessions', 'Neither'],
     ['Credit contagion', 'Contained: high yield under 4.5% and CCC 100 bp or more under its 90-day peak at the last two weekly closes. Or capitulation: a 90-day high-yield peak of 6% or more, and the spread 50 bp or more under it at both closes', 'The rest', 'High yield at 5% or more, unless the capitulation case holds'],
@@ -177,22 +197,25 @@ function reRules() {
     ['Real cash drag and low-correlation funds', 'Euro overnight rate minus inflation below −1.0 pt, and at least two funds qualify', 'The rest', 'No fund qualifies']];
   return table(['Light', 'Green', 'Amber', 'Red'], R.map(function (x) { return ['<span class="hi">' + x[0] + '</span>', x[1], x[2], x[3]]; }), { min: 760, cls: 't-rules' }) +
     '<ul class="plain"><li><b>Weekly closes.</b> The week read is the last one that ended before the snapshot. Daily updates are for news, macro shocks and Entravision; the lights do not change between two weekly closes.</li>' +
-    '<li><b>Final or provisional.</b> A week is final when every daily input has a value for its Friday. Credit spreads and yields arrive a business day late, so that is Tuesday. A final week is locked and never recalculated.</li>' +
-    '<li><b>Rebuilt weeks.</b> The weeks before the lights were introduced on 9 Dec 2026 were rebuilt once from that day’s data; for them inflation is taken as published on the 20th of the following month.</li>' +
+    '<li><b>Final or provisional.</b> A week is final when every input has its closing value of that week: the twelve daily series, the five European funds of the last light, and fresh closes for nine in ten of the stocks. Credit spreads and yields arrive a business day late, so that is Tuesday. ' +
+    'When a Friday is a holiday for a market, its inputs are read at their last session of the week; that too can only be told from Tuesday. After six days a week is locked with what is in. A final week is never recalculated.</li>' +
+    '<li><b>Rebuilt weeks.</b> The weeks before the lights were introduced were rebuilt once ' + (RE.rebuilt_on ? 'from the data of ' + ldate(RE.rebuilt_on) : 'from the data of that day') + '; for them inflation is taken as published on the 20th of the following month.</li>' +
     '<li><b>Rounding and spans.</b> Rules are applied to the figures as shown here. “21 sessions” is about 30 days; 90 days and 52 weeks are calendar spans.</li>' +
     '<li><b>What a light is.</b> Rules version 1. The thresholds are judgment calls from the specification this page was built to and have not been tested against history. A green light describes a condition that is met; it does not say what will happen next. Not investment advice.</li></ul>';
 }
 function reWeeks(RE) {
   var CL = { g: 'green', a: 'amber', r: 'red' }, ids = ['broad', 'credit', 'rates', 'turn', 'cash'];
-  return table(['Week to'].concat(ids.map(function (id) { return LIGHT[id].short; })).concat(['']), RE.history.slice().reverse().map(function (w) {
-    return ['<span class="wn hi">' + ldate(w[0]) + '</span>'].concat(ids.map(function (id, j) { return light(CL[w[3 + j]]); })).concat(['<span class="mute">' + (w[2] ? 'Rebuilt' : w[1] ? 'Read at the close' : 'Provisional') + '</span>']);
+  var SH = { broad: 'Broad', credit: 'Credit', rates: 'Rates', turn: 'AI', cash: 'Cash' };
+  return table(['Week to'].concat(ids.map(function (id) { return '<span class="h-l">' + LIGHT[id].short + '</span><span class="h-s" aria-hidden="true">' + SH[id] + '</span>'; })).concat(['']), RE.history.slice().reverse().map(function (w) {
+    return ['<span class="wn hi"><span class="h-l">' + ldate(w[0]) + '</span><span class="h-s" aria-hidden="true">' + dShort(w[0]) + '</span></span>'].concat(ids.map(function (id, j) { return light(CL[w[3 + j]]); }))
+      .concat(['<span class="mute"><span class="h-l">' + (w[2] ? 'Rebuilt' : w[1] ? 'Read at the close' : 'Provisional') + '</span><span class="h-s" aria-hidden="true">' + (w[2] ? 'Rebuilt' : w[1] ? 'At close' : 'Prov.') + '</span></span>']);
   }), { min: 640, cls: 't-weeks' });
 }
 function reentrySection(S) {
   var RE = reData();
   if (!RE) return '<section class="sec wrap" id="reentry">' + secHead(S, 'reentry', 'Re-entry', tag('sample', 'Not loaded'), { noToggle: 1 }) + '<p class="fs">The re-entry lights are not in the data file yet: they come with the next daily run of the pipeline. Press “Refresh data” to try again.</p></section>';
   var h = '<section class="sec" id="reentry"><div class="band rehero"><div class="wrap"><div class="hero"><div><h1>' + countsTxt(RE) + ' in the week to ' + ldate(RE.week_ending, false) + '</h1>' +
-    '<p class="dek">' + dragTxt(RE) + ' ' + (RE.final ? 'This reading is final' + (RE.pending && RE.pending.length ? ', locked without ' + pendTxt(RE) : '') + '. ' : finalTxt(RE) + ' ') +
+    '<p class="dek">' + dragTxt(RE) + ' ' + (RE.final ? 'This reading is final' + (RE.pending && RE.pending.length ? ', locked without ' + pendTxt(RE) : '') + '. ' + (shortTxt(RE) ? shortTxt(RE) + ' ' : '') : finalTxt(RE) + ' ') +
     'The lights are read once a week, on the weekly close; daily updates are for news, macro shocks and Entravision.</p><p class="tgs">' + tag('live', 'Live: Yahoo Finance') + tag('live', 'Live: FRED') + '<span class="tg tg-none">Not investment advice</span></p></div>' + heroLights() + '</div></div></div>';
   h += '<div class="wrap">' + secHead(S, 'reentry', 'Light by light', '', { fixed: 'Read on weekly closes; the Period menu does not apply here' }) + '<div class="stack">';
   // the five lights
@@ -203,14 +226,14 @@ function reentrySection(S) {
       '<small>' + T.why + '</small></td><td data-th="What would turn it green">' + T.trig + '</td><td data-th="Asset type the rule refers to">' + LIGHT[s.id].asset + '</td></tr>'; });
   h += '</tbody></table></div><p class="note">The last column names the kind of asset each rule looks at; it is not an order and carries no amounts. A green light describes a condition that is met, nothing more. Thresholds are untested against history. Not investment advice.</p>';
   // the strip of weeks
-  h += '<figure class="fig"><figcaption class="fig-h"><h3 class="ft">' + histTitle(RE) + '</h3><p class="fs">One cell for each light at each weekly close, ' + RE.history.length + ' weeks, oldest on the left. Hatched cells were rebuilt from the data of 9 Dec 2026, when the lights were introduced; plain ones were read at their own close and locked.</p></figcaption>' +
+  h += '<figure class="fig"><figcaption class="fig-h"><h3 class="ft">' + histTitle(RE) + '</h3><p class="fs">One cell for each light at each of the last ' + RE.history.length + ' weekly closes' + (RE.span > RE.history.length ? ' (' + RE.span + ' are on file)' : '') + ', oldest on the left. Hatched cells were rebuilt ' + rebuiltTxt(RE) + '; plain ones were read at their own close and locked.</p></figcaption>' +
     '<div class="fig-t"><div class="lg lg-lt"><span>' + light('green') + '</span><span>' + light('amber') + '</span><span>' + light('red') + '</span><span><i class="hc hc-none hc-k"></i>No reading</span><span><i class="hc hc-amber hc-rb hc-k"></i>Rebuilt</span></div></div>' + histStrip(RE) + '</figure>';
   var ok = (RE.sleeves || []).filter(function (x) { return x.ok; }).length, cash = RE.cash || {};
   h += togs([
-    tog(S, 'reentry:readings', 'Every reading behind the lights', '27 figures; high yield ' + (RE.signals[1].r.hy == null ? '–' : pc(RE.signals[1].r.hy)) + ', 10-year ' + (RE.signals[2].r.y10 == null ? '–' : pc(RE.signals[2].r.y10)), function () { return reReadings(RE); }),
+    tog(S, 'reentry:readings', 'Every reading behind the lights', reRows(RE).filter(function (x) { return !x.grp; }).length + ' figures; high yield ' + (RE.signals[1].r.hy == null ? '–' : pc(RE.signals[1].r.hy)) + ', 10-year ' + (RE.signals[2].r.y10 == null ? '–' : pc(RE.signals[2].r.y10)), function () { return reReadings(RE); }),
     tog(S, 'reentry:funds', 'Low-correlation funds, one by one', ok + ' of ' + (RE.sleeves || []).length + ' qualify; euro cash after inflation ' + (cash.real == null ? '–' : sgn(cash.real, 2, ' pt')), function () { return reSleeves(RE); }),
-    tog(S, 'reentry:weeks', 'The lights week by week', RE.history.length + ' weeks on file, newest first', function () { return reWeeks(RE); }),
-    tog(S, 'reentry:rules', 'The rules in full', 'Rules version ' + RE.rules + '; 5 lights, 3 colours each', reRules)
+    tog(S, 'reentry:weeks', 'The lights week by week', RE.history.length + (RE.span > RE.history.length ? ' of ' + RE.span : '') + ' weeks on file, newest first', function () { return reWeeks(RE); }),
+    tog(S, 'reentry:rules', 'The rules in full', 'Rules version ' + RE.rules + '; 5 lights, 3 colours each', function () { return reRules(RE); })
   ]);
   return h + '</div></div></section>';
 }
@@ -262,7 +285,7 @@ function termBlock() {
     : 'The fall has been orderly so far: nobody has been forced to pay up for immediate protection.';
   return fig('term', 'VIX over three-month VIX is at ' + T.last.toFixed(2) + (T.backwardation ? ': backwardation' : T.days60 ? '; it was above 1.00 on ' + T.days60 + ' of the last 60 sessions' : ': no panic in 60 sessions'), { h: 250, q: pq(what, read),
     sub: 'Daily closes, 90 sessions. VIX ' + T.vix.toFixed(1) + ', three-month VIX (VIX3M) ' + T.vix3m.toFixed(1) + ' on ' + ldate(T.date) + '. Above the line near-term fear exceeds longer-term fear. This chart does not change with the period. ' + tag('live', 'Live: Yahoo Finance'),
-    legend: [['VIX over three-month VIX', 'var(--c1)'], ['1.00: backwardation above', 'var(--ink-3)', 'd']],
+    legend: [['VIX over three-month VIX', 'var(--c1)'], ['1.00: above it, near-term fear is the higher of the two (backwardation)', 'var(--ink-3)', 'd']],
     opt: function () { var k = tok(), yr = niceRange(lo, hi, 0.06); return lineOpt({ x: d.map(function (p) { return dShort(p[0]); }), xl: d.map(function (p) { return ldate(p[0]); }), ticks: ticks(n, 5), min: yr[0], max: yr[1], step: yr[2], right: 46, yfmt: function (y) { return y.toFixed(2); },
       vfmt: function (x) { return x.toFixed(2); }, refs: [{ y: 1 }], pieces: [{ gt: 0, lte: 1, color: k.c1 }, { gt: 1, lte: 50, color: k.alarm }],     // both ends finite: ECharts cannot draw a line coloured by two open-ended pieces
       series: [{ name: 'VIX over three-month VIX', data: vals, color: k.c1, width: 2.25, dot: true, dotColor: T.backwardation ? k.alarm : k.c1, end: function (x) { return x.toFixed(2); } }] }); },
@@ -296,18 +319,22 @@ function rsBlock() {
 function fxTitle() {
   var F = fxData(), w = F.world, c = w.cushion_q;
   if (!fin(w.usd.q) || !fin(w.eur.q)) return 'The euro stands at $' + F.eurusd.last.toFixed(4);
-  return 'This quarter MSCI World ' + gained(w.usd.q) + ' in dollars and ' + gained(w.eur.q) + ' in euros: the ' + (c >= 0 ? 'dollar’s rise added ' : 'euro’s rise took away ') + Math.abs(c).toFixed(1) + ' points for a euro investor';
+  var q = fin(w.fx_q) ? w.fx_q : F.eurusd.q;
+  return 'This quarter MSCI World ' + both(w.usd.q, w.eur.q) + '; the euro ' + (q < 0 ? 'fell ' : 'rose ') + fx(q, 1) + '% against the dollar';
 }
+// "lost 4.2% in dollars and 1.2% in euros", or each with its own verb when the signs differ
+function both(u, e) { return (u < 0) === (e < 0) ? gained(u) + ' in dollars and ' + fx(e, 1) + '% in euros' : gained(u) + ' in dollars and ' + gained(e) + ' in euros'; }
 function fxBlock() {
   var F = fxData(), e = F.eurusd, w = F.world, c = w.cushion_q;
   var st = stats([{ l: 'Dollars per euro', v: e.last.toFixed(4), s: ldate(e.date) }, { l: '30 days', v: chg(e.m, 1) }, { l: 'This quarter', v: chg(e.q, 1) }, { l: 'Against its 200-session average', v: fin(e.vs200) ? chg(e.vs200, 1) : '–' }]);
-  var bars = dbars([{ l: 'MSCI World, in dollars', v: w.usd.q, t: chg(w.usd.q, 1) }, { l: 'MSCI World, in euros', v: w.eur.q, t: chg(w.eur.q, 1) }, { l: 'Euro against the dollar', v: e.q, t: chg(e.q, 1) }], { lw: 190, vw: 62 });
+  var fq = fin(w.fx_q) ? w.fx_q : e.q, day = w.date || e.date;
+  var bars = dbars([{ l: 'MSCI World, in dollars', v: w.usd.q, t: chg(w.usd.q, 1) }, { l: 'MSCI World, in euros', v: w.eur.q, t: chg(w.eur.q, 1) }, { l: 'Euro against the dollar', v: fq, t: chg(fq, 1) }], { lw: 190, vw: 62 });
   var what = 'The euro has ' + (e.q < 0 ? 'fallen ' : 'risen ') + Math.abs(e.q).toFixed(1) + '% against the dollar this quarter' + (fin(e.vs200) ? ' and stands ' + Math.abs(e.vs200).toFixed(1) + '% ' + (e.vs200 < 0 ? 'below' : 'above') + ' its 200-session average' : '') + '.';
-  var read = (c >= 0.3 ? 'For an investor who counts in euros the stronger dollar hid part of the fall in world shares: the same index ' + gained(w.usd.q) + ' in dollars and ' + gained(w.eur.q) + ' in euros. '
-    : c <= -0.3 ? 'For an investor who counts in euros the weaker dollar took ' + Math.abs(c).toFixed(1) + ' points off the return on world shares. ' : 'The exchange rate made little difference to a euro investor this quarter. ') +
+  var read = (c >= 0.3 ? 'For an investor who counts in euros the stronger dollar hid part of the fall in world shares: the same index ' + both(w.usd.q, w.eur.q) + '. '
+    : c <= -0.3 ? 'For an investor who counts in euros the weaker dollar took something off the return on world shares: the same index ' + both(w.usd.q, w.eur.q) + '. ' : 'The exchange rate made little difference to a euro investor this quarter. ') +
     (fin(w.usd.dd) && fin(w.eur.dd) ? 'From its 52-week high the index is ' + num(w.usd.dd, 1) + ' in dollars and ' + num(w.eur.dd, 1) + ' in euros. ' : '') +
     (c >= 0.3 ? 'It cuts both ways: dollar assets bought unhedged at this exchange rate would give that cushion back if the euro recovered.' : '');
-  return '<div class="g2"><div class="stack-s"><h3 class="ft ft-l">' + fxTitle() + '</h3><p class="fs">Quarter to date, whatever the period selected: the same world index held through a dollar fund and through a euro fund. ' + tag('live', 'Live: Yahoo Finance') + '</p>' + bars + pq(what, read) + '</div>' +
-    '<div class="stack-s"><h3 class="ft">The euro against the dollar</h3>' + st + '<p class="note">30 days is 21 sessions. The two funds close at different hours and carry different costs, so the exchange rate never explains the gap exactly: ' +
-    (fin(w.check) ? Math.abs(w.check).toFixed(1) + ' points of it are left over this quarter.' : 'the check could not be made.') + ' The US-to-German two-year yield gap comes with the next phase of this page.</p></div></div>';
+  return '<div class="g2"><div class="stack-s"><h3 class="ft ft-l">' + fxTitle() + '</h3><p class="fs">Quarter to ' + ldate(day) + ', the last close the two funds and the exchange rate share, whatever the period selected: the same world index held through a dollar fund and through a euro fund. ' + tag('live', 'Live: Yahoo Finance') + '</p>' + bars + pq(what, read) + '</div>' +
+    '<div class="stack-s"><h3 class="ft">The euro against the dollar</h3>' + st + '<p class="note">30 days is 21 sessions. A weaker euro lifts what dollar assets are worth in euros. The two funds close at different hours (Frankfurt at 17:30, New York at 22:00, Central European Time), so the gap between them (' +
+    (fin(c) ? Math.abs(c).toFixed(1) + ' points' : 'not available') + ') is not the currency move (' + fx(fq, 1) + '%) to the decimal: read it as approximate. The US-to-German two-year yield gap comes with the next phase of this page.</p></div></div>';
 }

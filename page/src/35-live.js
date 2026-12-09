@@ -10,8 +10,8 @@ function loadLive(manual) {
   // All files are awaited so the first full render happens once.
   return Promise.all([pl, pn, pa]).then(function (r) {
     LOADING = false;
-    var t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    LIVE_MSG = !manual ? '' : failed ? 'The data file could not be reached. Showing the last snapshot.' : r[0] === LIVE.asof_utc ? 'Checked at ' + t + '. No newer snapshot yet.' : 'New snapshot loaded at ' + t + '.';
+    var now = new Date(), t = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);      // 24-hour, the reader's own time
+    LIVE_MSG = !manual ? '' : failed ? 'The data file could not be reached. Showing the last snapshot.' : r[0] === LIVE.asof_utc ? 'Checked at ' + t + ', your time: no newer snapshot yet.' : 'New snapshot loaded at ' + t + ', your time.';
     draw();
   });
 }
@@ -27,6 +27,18 @@ function lagNote() {
   var names = lag.slice(0, 3).map(function (c) { return c.name; }).join(', ') + (lag.length > 3 ? ' and ' + (lag.length - 3) + ' more' : '');
   return lag.length + ' of ' + LIVE.companies.length + ' stocks (' + names + ') still carry ' + (one ? 'the close of ' + dShort(dates[0]) : 'an older close, from ' + dShort(dates[0]) + ' at the earliest') + ': the price source had no later one.';
 }
+
+// The same for the funds and shares outside the basket: the price source delivers European listings a session late.
+function assetDate() { return (LIVE.assets || []).reduce(function (a, x) { return x.last_date > a ? x.last_date : a; }, ''); }
+function fundLag() {
+  if (!LIVE || !LIVE.assets || !LIVE.assets.length) return null;
+  var top = assetDate(), lag = LIVE.assets.filter(function (x) { return x.last_date < top; });
+  if (!lag.length) return null;
+  var dates = lag.map(function (x) { return x.last_date; }).sort(), one = dates[0] === dates[dates.length - 1], eu = lag.every(function (x) { return /\.[A-Z]{1,2}$/.test(x.sym); });
+  return { n: lag.length, date: dates[0], txt: lag.length + ' of ' + LIVE.assets.length + ' funds and shares' + (eu ? ', all listed in Europe,' : '') + ' still carry ' +
+    (one ? 'the close of ' + dShort(dates[0]) : 'an older close, from ' + dShort(dates[0]) + ' at the earliest') + ': the price source had no later one. For them the last session is that day, not ' + dShort(top) + '.' };
+}
+function fundLagNote() { var f = fundLag(); return f ? '<p class="note lag">' + f.txt + '</p>' : ''; }
 
 // Equal-weight basket paths, rebased to 100 at the start of the window. Each stock is anchored on its own
 // window change from the data file, so the last point always equals 100 + the average change shown elsewhere.

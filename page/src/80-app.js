@@ -3,35 +3,43 @@ function briefView(S, v, D, X) {
   var L = TEMP.n - 1, t = TEMP.idx[L], z = zoneOf(t), bnd = TEMP.band[L], HT = heroText(S, v, D), R = X.rvc, M = LIVE && LIVE.macro, framed = window.self !== window.top;
   var pts = [], i, i0 = S.start === '2022' ? 0 : tFirst(2025, 0, 1), n = L - i0;
   for (i = i0; i <= L; i += 4) pts.push(((i - i0) / n * 300).toFixed(1) + ',' + (90 - TEMP.idx[i] * 0.9).toFixed(1));
-  var lines = [];
+  // live lines first; placeholders are kept apart and each one says it is a sample
+  var lines = [], RE = reData(), ev = asset('EVC');
   if (LIVE) lines.push(['Markets', HT.h + '.']);
-  var RE = reData();
-  if (RE) lines.push(['Re-entry', countsTxt(RE) + ' in the week to ' + ldate(RE.week_ending, false) + (RE.final ? '' : ' (provisional)') + '. ' + dragTxt(RE) + ' A light describes a condition, not a recommendation.']);
-  var ev = asset('EVC');
+  if (RE) lines.push(['Re-entry lights', each(RE.signals, function (s, j) { return (j ? '; ' : '') + LIGHT[s.id].short.toLowerCase().replace(/\bai\b/, 'AI') + ' ' + (LT[s.status] || 'no reading').toLowerCase(); }).replace(/^./, function (c) { return c.toUpperCase(); }) + '. ' + dragTxt(RE)]);
   if (ev && hasAssets()) lines.push(['Entravision', 'EVC closed at $' + ev.last.toFixed(2) + ' and ' + moved(aCh(ev, S)) + ' ' + perTxt(S) + '. ' + (fin(ev.worst_med) && ev.worst_n >= 6 ? 'In the AI basket’s ' + nWord(ev.worst_n) + ' worst weeks of two years it fell in ' + nWord(ev.worst_dn) + ', median ' + num(ev.worst_med, 1) + '.' : 'Its correlation with the AI basket over a year is ' + (fin(ev.c52) ? cf(ev.c52) : '–') + '.')]);
   if (hasAssets() && asset('GS') && asset('SPY') && asset('RSP')) lines.push(['Spillover', 'Since the sell-off began on ' + soTxt() + ' the AI basket has lost ' + Math.abs(aiSo()).toFixed(0) + '%; the S&P 500 ' + num(so(asset('SPY')), 1) + ', its equal-weight version ' + num(so(asset('RSP')), 1) + ', Goldman Sachs ' + num(so(asset('GS')), 0) + '.' + (M && M.ccc && M.hy ? ' Credit: CCC spread ' + pc(M.ccc.last, 1) + ', high-yield index ' + pc(M.hy.last) + '.' : '')]);
   if (M && M.sofr && M.estr && M.hicp && M.cpi) lines.push(['Cash', 'Overnight rates: ' + pc(M.sofr.last) + ' in dollars and ' + pc(M.estr.last) + ' in euros, against inflation of ' + M.cpi.last.toFixed(1) + '% and ' + M.hicp.last.toFixed(1) + '%.']);
-  lines.push(['Verdict', 'Price momentum carries the market. Claude leans to an orderly correction (40%), Gemini to continued expansion (45%). <span class="mute">Sample.</span>']);
-  lines.push(['Money', 'AI revenue covers 34% of AI capex. Oracle spends 142% of its operating cash flow on capex and Amazon 96%. <span class="mute">Sample.</span>']);
-  lines.push(['Credit', 'Private credit holds 27% of data-centre debt. Data-centre bond spreads are wider; high-yield as a whole is calm. <span class="mute">Sample.</span>']);
   if (M && M.fed_upper && M.y10 && M.hy) lines.push(['Macro', 'Fed target ' + M.fed_lower.last.toFixed(2) + '–' + M.fed_upper.last.toFixed(2) + '%, 10-year Treasury at ' + M.y10.last.toFixed(2) + '%, high-yield spread ' + M.hy.last.toFixed(2) + '% (FRED, ' + ldate(M.y10.date) + ').']);
-  lines.push(['This week', 'Fed decision on Wednesday; CPI, Oracle and Broadcom results on Thursday. <span class="mute">Example calendar.</span>']);
-  var text = 'AI Cycle Monitor, one-page brief\n' + (LIVE ? 'Prices and macro to ' + ldate(pxDate()) + (lagNote() ? '. ' + lagNote() : '') : 'Sample numbers') + '\n\nAI Temperature (sample): ' + Math.round(t) + ' of 100, ' + z.name.toLowerCase() + ', likely range ' + Math.round(t - bnd) + ' to ' + Math.round(t + bnd) + '\n\n' +
-    lines.map(function (l, q) { return (q + 1) + '. ' + l[0] + ': ' + plain(l[1]); }).join('\n') + '\n\nScenarios (sample), Claude / Gemini\n' + v.scen.map(function (s) { return '- ' + s.name + ': ' + s.c + ' / ' + s.g; }).join('\n') + '\n\nInformational only, not investment advice.';
+  var samples = [['AI Temperature', Math.round(t) + ' of 100, ' + z.name.toLowerCase() + ', likely range ' + Math.round(t - bnd) + ' to ' + Math.round(t + bnd) + '.'],
+    ['Verdict', 'Price momentum carries the market; an orderly correction and continued expansion are the two leading scenarios.'],
+    ['Money', 'AI revenue covers 34% of AI capex. Oracle spends 142% of its operating cash flow on capex and Amazon 96%.'],
+    ['Credit', 'Private credit holds 27% of data-centre debt. Data-centre bond spreads are wider; high-yield as a whole is calm.'],
+    ['This week', 'Fed decision on Wednesday; CPI, Oracle and Broadcom results on Thursday.']];
+  var leadTxt = RE ? countsTxt(RE) : LIVE ? HT.h : 'Sample numbers';
+  var leadSub = RE ? 'Re-entry lights, week to ' + ldate(RE.week_ending) + (RE.final ? ', final reading' : ', provisional reading') + '. A light describes a condition that is met, not a recommendation.' : '';
+  var dates = LIVE ? 'Prices and macro to ' + ldate(pxDate()) + (lagNote() ? '. ' + lagNote() : '') : 'Sample numbers';
+  var text = 'AI Cycle Monitor, one-page brief\n' + dates + '\n\n' + leadTxt + (leadSub ? '\n' + leadSub : '') + '\n\n' +
+    lines.map(function (l, q) { return (q + 1) + '. ' + l[0] + ': ' + plain(l[1]); }).join('\n') +
+    '\n\nPlaceholders (sample values that show how the view will work; not analysis)\n' + samples.map(function (l) { return '- ' + l[0] + ' (sample): ' + l[1]; }).join('\n') +
+    '\n- Scenarios (sample), two models: ' + v.scen.map(function (s) { return s.name + ' ' + s.c + ' / ' + s.g; }).join('; ') + '\n\nInformational only, not investment advice.';
   var h = '<div class="wrap"><div class="briefbar">' + btn(function () { C.setState({ brief: false }); }, 'b', 'Back to the monitor', 'back') + '<span style="display:flex;gap:8px;align-items:center"><span class="note" id="copied" role="status"></span>' +
     btn(function () { var el = document.getElementById('copied'); try { navigator.clipboard.writeText(text).then(function () { el.textContent = 'Copied.'; }, function () { el.textContent = 'Copying was blocked; select the text instead.'; }); } catch (e) { el.textContent = 'Copying was blocked; select the text instead.'; } }, 'b', 'Copy as text', 'copy') +
     (framed ? '' : btn(function () { window.print(); }, 'b b-p', 'Print or save as PDF', 'print')) + '</span></div>';
-  h += '<article class="sheet"><div class="sheet-h"><b>AI Cycle Monitor, one-page brief</b><span>' + (LIVE ? 'Prices and macro to ' + ldate(pxDate()) + '. ' + (lagNote() ? esc(lagNote()) + ' ' : '') + 'Analysis is sample text.' : 'Sample numbers') + '</span></div>';
-  h += '<div class="sheet-r"><span class="n">' + Math.round(t) + '</span><div><div style="font:700 22px var(--f-display)">' + z.name + ', not extreme</div><div class="mute" style="font-size:14px">AI Temperature out of 100, likely range ' + Math.round(t - bnd) + ' to ' + Math.round(t + bnd) + '. Sample values.</div></div></div>';
+  h += '<article class="sheet"><div class="sheet-h"><b>AI Cycle Monitor, one-page brief</b><span>' + esc(dates) + '.</span></div>';
+  h += '<div class="sheet-r sheet-l"><div><div class="sheet-v">' + leadTxt + '</div>' + (leadSub ? '<div class="mute" style="font-size:14px">' + leadSub + '</div>' : '') +
+    (RE ? '<div class="sheet-ls">' + each(RE.signals, function (s) { return '<span class="sheet-li"><b>' + LIGHT[s.id].short + '</b>' + light(s.status) + '</span>'; }) + '</div>' : '') + '</div></div>';
   h += '<ol>' + each(lines, function (l) { return '<li><span><b>' + l[0] + '.</b> ' + l[1] + '</span></li>'; }) + '</ol>';
-  h += '<div class="b3"><div><h3>AI Temperature since ' + v.startLabel + '</h3><svg viewBox="0 0 300 90" width="100%" height="90" preserveAspectRatio="none" role="img" aria-label="Index history"><line x1="0" x2="300" y1="36" y2="36" stroke="#dde2ec" vector-effect="non-scaling-stroke"/><polyline points="' + pts.join(' ') + '" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><div class="mute" style="font-size:13px">The line marks 60, where “hot” starts.</div></div>';
-  h += '<div><h3>Capex as share of operating cash flow</h3>' + hbars(v.capex.map(function (k) { return { l: k.name, v: parseFloat(k.v), t: txtTone(k.v), c: toneVar(k.color === 'cool' ? '' : k.color) }; }), { max: 150, mk: 100 }) + '</div>';
-  h += '<div><h3>AI revenue as share of AI capex</h3><div class="cols8">' + each(R.q, function (q, j) { var p = Math.round(R.rv[j] / R.cx[j] * 100); return '<div><span>' + p + '%</span><i style="height:' + (p * 1.7) + 'px"></i></div>'; }) + '</div><div class="mute" style="font-size:13px">' + R.q[0] + ' to ' + R.q[R.q.length - 1] + '</div></div></div>';
-  h += '<div class="b2"><div><h3>Scenarios</h3>' + table(['Scenario', ['Claude', 'r'], ['Gemini', 'r']], v.scen.map(function (s) { return [s.name, s.c, s.g]; })) + '</div>';
-  h += '<div><h3>What to watch</h3>' + table(['Date', 'Event'], X.week.slice(0, 4).map(function (w) { return ['<span class="wn">' + w.d + '</span>', w.e]; })) + '</div></div>';
-  h += '<p class="fine">Analysis written by Claude Fable 5.2 and Gemini, not reviewed by a person. Informational only, not investment advice. ' + (LIVE ? 'Numbered lines without a “Sample” mark come from the data files; the temperature, the three charts, the scenarios and the calendar are samples.' : 'Every figure on this sheet is a sample.') + '</p></article></div>';
+  h += '<div class="sheet-s"><h3>Placeholders: sample values that show how these views will work. Not analysis; do not act on them</h3><ul>' + each(samples, function (l) { return '<li><b>' + l[0] + ' (sample).</b> ' + l[1] + '</li>'; }) + '</ul>';
+  h += '<div class="b3"><div><h3>AI Temperature since ' + v.startLabel + ' (sample)</h3><svg viewBox="0 0 300 90" width="100%" height="90" preserveAspectRatio="none" role="img" aria-label="Sample index history"><line x1="0" x2="300" y1="36" y2="36" stroke="#dde2ec" vector-effect="non-scaling-stroke"/><polyline points="' + pts.join(' ') + '" fill="none" stroke="#8a94ab" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><div class="mute" style="font-size:13px">The line marks 60, where “hot” starts.</div></div>';
+  h += '<div><h3>Capex as share of operating cash flow (sample)</h3>' + hbars(v.capex.map(function (k) { return { l: k.name, v: parseFloat(k.v), t: txtTone(k.v), c: 'var(--cx)' }; }), { max: 150, mk: 100 }) + '</div>';
+  h += '<div><h3>AI revenue as share of AI capex (sample)</h3><div class="cols8 cols8-s">' + each(R.q, function (q, j) { var p = Math.round(R.rv[j] / R.cx[j] * 100); return '<div><span>' + p + '%</span><i style="height:' + (p * 1.7) + 'px"></i></div>'; }) + '</div><div class="mute" style="font-size:13px">' + R.q[0] + ' to ' + R.q[R.q.length - 1] + '</div></div></div>';
+  h += '<div class="b2"><div><h3>Scenarios (sample)</h3>' + table(['Scenario', ['Model A', 'r'], ['Model B', 'r']], v.scen.map(function (s) { return [s.name, s.c, s.g]; })) + '</div>';
+  h += '<div><h3>What to watch (example calendar)</h3>' + table(['Date', 'Event'], X.week.slice(0, 4).map(function (w) { return ['<span class="wn">' + w.d + '</span>', w.e]; })) + '</div></div></div>';
+  h += '<p class="fine">Informational only, not investment advice. ' + (LIVE ? 'The lead and the numbered lines come from the data files (Yahoo Finance, FRED, SEC). Everything under “Placeholders” is sample content that no model or person has written as analysis.' : 'Every figure on this sheet is a sample.') + '</p></article></div>';
   return h;
 }
+
 function loadingView() {
   return '<header class="band"><div class="wrap"><div class="mast"><div class="mast-l"><div class="brand">AI Cycle Monitor</div></div><div class="mast-r"><span role="status">Loading the data files…</span></div></div><div class="hero"><div><h1>Loading prices, macro and news</h1><p class="dek">This takes a moment on a slow connection.</p></div></div></div></header>';
 }
@@ -43,11 +51,12 @@ function page(v, S) {
     compare: function () { return compareSection(S, v, D); }, dives: function () { return divesSection(S, v, D, X); }, macro: function () { return macroSection(S); }, news: function () { return newsSection(S, v, X); } };
   // one tab at a time; with ?all=1 every section is written out with its toggles open (the static export and printing read that)
   var body = S.all ? VIEWS.map(function (t) { return SEC[t[0]](); }).join('') : (SEC[S.view] || SEC.reentry)();
-  return bandView(S, v) + barView(S, v) + '<main>' + body + '</main>' + footView(D);
+  return bandView(S, v) + barView(S, v) + '<main>' + body + '</main>' + footView(D, S);
 }
 var C = new Component({}), APP = document.getElementById('app');
 if (/[?&]all=1/.test(location.search)) C.state.all = true;
 if (viewOfHash()) C.state.view = viewOfHash();
+(function () { var k = keptPeriod(); if (k) { Object.assign(C.state, perState(k.v)); if (k.from) C.state.from = k.from; } })();
 window.addEventListener('hashchange', function () {
   var v = viewOfHash() || 'reentry';
   if (!C.state.all && v !== C.state.view) C.setState({ view: v, nav: false, brief: false });
@@ -70,12 +79,10 @@ function tabEdges(ts) {
 document.addEventListener('scroll', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('tabs')) tabEdges(t); }, true);
 window.addEventListener('resize', function () { var ts = APP && APP.querySelector('.tabs'); if (ts) tabEdges(ts); });
 // Paper has no toggles: print the open tab with its breakdowns open, then put the page back as it was.
-var QHOLD = null;
-window.addEventListener('beforeprint', function () { if (LOADING || C.state.brief || PRINTING) return; PRINTING = true; draw(); QHOLD = Object.assign({}, QOPEN); });
-window.addEventListener('afterprint', function () { if (!PRINTING) return; PRINTING = false; QOPEN = QHOLD || {}; draw(); QHOLD = null; });
+window.addEventListener('beforeprint', function () { if (LOADING || C.state.brief || PRINTING) return; PRINTING = true; draw(); });
+window.addEventListener('afterprint', function () { if (!PRINTING) return; PRINTING = false; draw(); });
 function draw() {
-  var ae = document.activeElement, key = ae && ae.getAttribute ? ae.getAttribute('data-k') : null, fid = ae && ae.id, qo = APP.querySelectorAll('details.pq-m[open]'), i;
-  if (!QHOLD) { QOPEN = {}; for (i = 0; i < qo.length; i++) QOPEN[qo[i].getAttribute('data-q')] = 1; }       // "Full reading" stays open across a redraw
+  var ae = document.activeElement, key = ae && ae.getAttribute ? ae.getAttribute('data-k') : null, fid = ae && ae.id;
   if (LIVE && !perOk(perValue(C.state))) C.state.win = 'y';                                  // a period the loaded file cannot serve
   applyCustom(C.state);
   var ts = APP.querySelector('.tabs'), sl = ts ? ts.scrollLeft : 0;
@@ -99,8 +106,8 @@ document.addEventListener('input', function (e) {
   document.getElementById('stressOut').innerHTML = stressOutHtml(C.state.st);
 });
 document.addEventListener('change', function (e) {
-  if (e.target.id === 'period') { var pv = e.target.value; C.setState(Object.assign(perState(pv), pv === 'cu' && !C.state.from ? { from: cuFrom(C.state) } : {})); }
-  else if (e.target.id === 'pfrom') { var d = e.target.value, last = lastClose(); if (/^\d{4}-\d\d-\d\d$/.test(d)) C.setState({ from: d < '2022-11-30' ? '2022-11-30' : d >= last ? prevDay(last) : d }); }
+  if (e.target.id === 'period') { var pv = e.target.value; C.setState(Object.assign(perState(pv), pv === 'cu' && !C.state.from ? { from: cuFrom(C.state) } : {})); keepPeriod(C.state); }
+  else if (e.target.id === 'pfrom') { var d = e.target.value, last = lastClose(); if (/^\d{4}-\d\d-\d\d$/.test(d)) { C.setState({ from: d < '2022-11-30' ? '2022-11-30' : d >= last ? prevDay(last) : d }); keepPeriod(C.state); } }
   else if (e.target.id === 'cosel') C.setState({ co: e.target.value });
   else if (e.target.getAttribute && e.target.getAttribute('data-st')) draw();
 });

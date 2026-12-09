@@ -646,3 +646,61 @@ table.lights td:nth-child(3) small{margin-top:6px}
   .band{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .lt,.hc,.ld{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ---------- fix pass after the independent review ---------- */
+/* On a wide screen the tabs and the Period menu share one row. The dates next to the menu get a fixed width, so the row
+   does not change height when a longer range is chosen. */
+@media(min-width:1366px){
+  .tabs{gap:2px}
+  .tab{padding:0 10px;font-size:16px}
+  .per{flex-wrap:nowrap}
+  .per select{width:196px}
+  .per-r{min-width:178px;text-align:right}
+}
+/* the Period menu on a tab that does not use it */
+.per-off select,.per-off input{opacity:.5}
+.per-off .per-r{font-weight:500;color:var(--band-ink-2)}
+/* controls in the dark header: a finger needs 44 px */
+.per select,.per input{min-height:44px}
+.mast-r .b{min-height:44px}
+.mini{min-height:44px;padding-inline:14px}
+.stale{color:#ffd28a;font-weight:600}
+@media(pointer:coarse){.b.b-s{min-height:44px;padding-inline:14px}}
+.note.lag{margin:-6px 0 18px;padding:10px 14px;border-left:3px solid var(--hold);background:var(--well);border-radius:0 8px 8px 0;max-width:96ch;color:var(--ink)}
+/* the foot of each tab: two named toggles on the dark band */
+.foot .wrap{display:block;padding-block:26px 34px}
+.foot .togs{border-top:1px solid var(--band-rule)}
+.foot .tog{border-bottom:1px solid var(--band-rule)}
+.foot .tog>summary{color:#fff}
+.foot .tog>summary::before{border-color:#fff}
+.foot .tog>summary:hover{background:rgba(255,255,255,.08)}
+.foot .tog-s{color:var(--band-ink-2)}
+.foot .tog-b{padding:4px 0 26px;max-width:1040px}
+.foot .tog-b table{margin-top:2px}
+.foot .tog-b p{max-width:92ch}
+.foot-n{margin:18px 0 0;font-size:13px;color:var(--band-ink-2)}
+.foot :focus-visible{outline-color:#fff}
+/* the one-page brief: the lights lead, placeholders are set apart */
+.sheet-l{display:block}
+.sheet-v{font:700 22px/1.25 var(--f-display);letter-spacing:-.01em}
+.sheet-ls{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px}
+.sheet-li{display:inline-flex;align-items:center;gap:7px;font-size:13px}
+.sheet-s{margin-top:22px;padding:16px 18px 6px;border:1px dashed var(--rule);border-radius:10px}
+.sheet-s>h3{font:600 13px/1.4 var(--f-text);color:var(--ink-2);margin-bottom:8px}
+.sheet-s ul{list-style:none;padding:0;margin:0 0 6px;font-size:14px;color:var(--ink-2)}
+.sheet-s li{padding:3px 0}
+.sheet-s li b{color:var(--ink);font-weight:600}
+.sheet .cols8-s i{background:var(--cx)}
+@media print{.sheet-s{break-inside:avoid}}
+/* week-by-week table: long labels on a wide screen, short ones and icon-only badges on a phone */
+.h-s{display:none}
+@media(max-width:700px){
+  .t-weeks{--min:0px!important;min-width:0!important;table-layout:fixed;width:100%}
+  .t-weeks .h-l{display:none}
+  .t-weeks .h-s{display:inline}
+  .t-weeks th,.t-weeks td{padding-inline:2px;font-size:12px;text-align:center}
+  .t-weeks th:first-child,.t-weeks td:first-child{text-align:left;width:54px}
+  .t-weeks th:last-child,.t-weeks td:last-child{width:58px;text-align:right}
+  .t-weeks .lt{font-size:0;padding:5px;gap:0;min-width:0}
+  .t-weeks .wn{font-size:12px}
+}

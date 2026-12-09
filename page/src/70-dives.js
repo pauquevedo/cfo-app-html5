@@ -12,7 +12,7 @@ function ph(title, text, tg) { return '<header class="ph"><div class="ph-t"><h3>
 function toneVar(t) { return t === 'alarm' ? 'var(--alarm)' : t === 'warm' ? 'var(--warm)' : t === 'mute' ? 'var(--cx)' : 'var(--c1)'; }
 function fix1(x) { return Math.abs(x) >= 100 ? 0 : 1; }
 function coTable(list, S, withReg) {
-  var head = ['Company', 'Sub-layer'].concat(withReg ? ['Region'] : []).concat([['Change', 'r'], ['Trend', 'sp'], ['Against its 200-day average', 'r']]);
+  var head = ['Company', 'Sub-layer'].concat(withReg ? ['Region'] : []).concat([['Change', 'r'], ['Trend', 'sp'], ['Against its 200-session average', 'r']]);
   return table(head, list.map(function (c) {
     return [coBtn(c), '<span class="mute">' + c.subName + '</span>'].concat(withReg ? ['<span class="mute">' + c.regName + '</span>'] : [])
       .concat([Number.isFinite(c.chg) ? chg(c.chg, fix1(c.chg)) : '–', c.lv ? spark(pricePath(c.lv, S).vals) : '', Number.isFinite(c.ma) ? chg(c.ma) : '–']);
@@ -62,7 +62,7 @@ DIVE.track = function (S, v, D, X) {
 DIVE.regions = function (S, v) {
   var rc = v.rCos, okc = rc.filter(function (c) { return Number.isFinite(c.chg); }), ab = rc.filter(function (c) { return c.ma > 0; }).length;
   var h = ph(v.rName, 'AI stocks listed in this region, ' + v.winLabel + ': by layer and by company.', LIVE ? tag('live', 'Live prices') : tag('sample')) + pills(v.regionPills, 'reg');
-  h += stats([{ l: 'Basket, ' + v.winLabel, v: chg(v.mean(rc), fix1(v.mean(rc))) }, { l: 'Stocks tracked', v: rc.length }, { l: 'Above their 200-day average', v: ab + ' of ' + rc.length }]
+  h += stats([{ l: 'Basket, ' + v.winLabel, v: chg(v.mean(rc), fix1(v.mean(rc))) }, { l: 'Stocks tracked', v: rc.length }, { l: 'Above their 200-session average', v: ab + ' of ' + rc.length }]
     .concat(okc.length ? [{ l: 'Best', v: esc(okc[0].name), s: chg(okc[0].chg, fix1(okc[0].chg)) }, { l: 'Worst', v: esc(okc[okc.length - 1].name), s: chg(okc[okc.length - 1].chg, fix1(okc[okc.length - 1].chg)) }] : []));
   h += '<div class="g12"><div class="stack"><div class="stack-s"><h4 class="ft">' + v.rName + ' by layer</h4>' + table(['Layer', ['Change', 'r'], ['Stocks', 'r'], 'Best', 'Worst'], v.rLayers.map(function (x) { return ['<span class="hi">' + x.name + '</span>', txtTone(x.chg), x.n, esc(x.best), esc(x.worst)]; })) + '</div>';
   h += '<div class="stack-s"><h4 class="ft">Lead indicators</h4><p class="fs">' + tag('sample') + '</p>' + table(['Indicator', ['Latest', 'r'], ['Frequency', 'r']], v.rLeads.map(function (l) { return [l.n, /^\[/.test(l.v) ? '<span class="mute">to be added</span>' : txtTone(l.v), '<span class="mute">' + l.f + '</span>']; })) + '</div></div>';
@@ -76,7 +76,7 @@ DIVE.layers = function (S, v) {
     h += table(['Lab', 'Last round', 'Run-rate revenue', 'Listed exposure'], v.labs.map(function (b) { return ['<span class="hi">' + b.n + '</span>', '<span class="mute">to be added</span>', '<span class="mute">to be added</span>', b.p]; }));
     return h;
   }
-  h += stats(v.lSubs.map(function (s) { return { l: s.name, v: txtTone(s.chg), s: s.n + ' stocks, ' + s.br + ' above their 200-day average' }; }));
+  h += stats(v.lSubs.map(function (s) { return { l: s.name, v: txtTone(s.chg), s: s.n + ' stocks, ' + s.br + ' above their 200-session average' }; }));
   h += '<div class="stack-s"><h4 class="ft">Top 10 ' + v.lName + ' companies by market value</h4><p class="fs">Financials for the last 12 months, updated after each earnings call. ' + tag('sample', 'Sample financials') + '</p>';
   h += table(['Company', ['Market value, $bn', 'r'], ['Revenue, $bn', 'r'], ['Revenue growth', 'r'], ['EBITDA, $bn', 'r'], ['EBITDA margin', 'r'], ['Net debt / EBITDA', 'r'], ['Free cash flow margin', 'r'], ['Forward P/E', 'r'], ['Last call', 'r']],
     v.lTop.map(function (c) { var f = c.f; return [coBtn(c, c.regShort), f.mc, f.rev, txtTone(f.g), f.eb, f.em, f.levC ? chip(f.lev, f.levC) : f.lev, txtTone(f.fcf), f.pe, '<span class="mute">' + f.call + '</span>']; }), { min: 900 });
@@ -92,7 +92,7 @@ DIVE.companies = function (S, v) {
   h += '<div class="stack-s">' + pills(v.coPills, 'cop') + sel + '</div>';
   h += '<div class="cohead"><h4>' + esc(co.name) + '</h4><span class="mute">' + esc(co.t) + ', ' + co.subName + ', ' + co.regName + '</span></div>';
   var kp = v.coKpis;
-  h += stats([{ l: 'Price, ' + v.winLabel, v: Number.isFinite(co.chg) ? chg(co.chg, fix1(co.chg)) : '–' }, { l: 'Against its 200-day average', v: Number.isFinite(co.ma) ? chg(co.ma) : '–' },
+  h += stats([{ l: 'Price, ' + v.winLabel, v: Number.isFinite(co.chg) ? chg(co.chg, fix1(co.chg)) : '–' }, { l: 'Against its 200-session average', v: Number.isFinite(co.ma) ? chg(co.ma) : '–' },
     { l: 'Capex as share of operating cash flow', v: kp[2].v, t: kp[2].c === 'alarm' ? 'alarm' : '', s: 'last quarter, sample', chip: kp[2].c === 'alarm' ? ['Above cash flow', 'alarm'] : kp[2].c === 'warm' ? ['Close to cash flow', 'warm'] : null },
     { l: 'Forward P/E and 5-year average', v: kp[3].v.replace(' / ', ', '), s: 'sample' }, { l: 'Insider net, 90 days', v: kp[4].v, s: 'sample' }]);
   var price = '';

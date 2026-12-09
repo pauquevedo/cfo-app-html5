@@ -4,6 +4,15 @@ var PER_OPTS = [['y', 'Last session'], ['w', '7 days'], ['m', '30 days'], ['m3',
   ['so', 'Since the sell-off began'], ['all25', 'Since Jan 2025'], ['all22', 'Since Nov 2022'], ['cu', 'Custom start date']];
 var VIEWS = [['reentry', 'Re-entry'], ['markets', 'Markets'], ['evc', 'Entravision'], ['cash', 'Cash & bonds'], ['compare', 'Side by side'], ['dives', 'Deep dives'], ['macro', 'US macro'], ['news', 'News']];
 function perValue(S) { return S.win === 'all' ? (S.start === '2022' ? 'all22' : 'all25') : S.win; }
+// The chosen period is kept in this browser, so a reload does not undo it. Storage can be missing or refuse: then nothing is kept.
+function keepPeriod(S) { try { localStorage.setItem('acm.period', JSON.stringify({ v: perValue(S), from: S.from || '' })); } catch (e) {} }
+function keptPeriod() {
+  try { var k = JSON.parse(localStorage.getItem('acm.period') || 'null'); return k && PER_OPTS.some(function (o) { return o[0] === k.v; }) ? k : null; } catch (e) { return null; }
+}
+// In the last-session view the charts keep ten sessions on screen, so that one day can be read in context.
+function chNote(S) { return LIVE && S.win === 'y' ? ' The chart shows the last ten sessions; changes are measured from the close before the last one.' : ''; }
+// Tabs whose content is read on its own dates and does not follow the Period menu.
+function perUnused(S) { return !S.all && (S.view === 'reentry' || S.view === 'macro'); }
 function perState(v) { return v === 'all22' ? { win: 'all', start: '2022' } : v === 'all25' ? { win: 'all', start: '2025' } : { win: v }; }
 function isoShift(iso, months) {
   var d = new Date(iso + 'T00:00:00Z'), day = d.getUTCDate();
@@ -46,7 +55,7 @@ function baseLabel(S) { return S.win === 'ytd' ? prevDay(LIVE.year_start) : S.wi
 function perWords(S) {
   var so = ldate(sellOff(), false), cu = ldate(cuFrom(S)), st = S.start === '2022';
   var T = {
-    y: { per: 'in the last session', lab: 'yesterday', span: 'the last session', since: 'since the previous session', tin: 'yesterday', news: 'in the last day', paths: 'the last 10 sessions, with the latest one in bold' },
+    y: { per: 'in the last session', lab: 'last session', span: 'the last session', since: 'since the previous session', tin: 'in the last session', news: 'in the last day', paths: 'the last 10 sessions, with the latest one in bold' },
     w: { per: 'over the past week', lab: 'last 7 days', span: 'the last 7 days', since: 'in 7 days', tin: 'in 7 days', news: 'in the last week', paths: 'the last 5 sessions' },
     m: { per: 'over the past month', lab: 'last 30 days', span: 'the last 30 days', since: 'in 30 days', tin: 'in 30 days', news: 'in the last month', paths: 'the last 21 sessions' },
     m3: { per: 'over the past three months', lab: 'last 3 months', span: 'the last 3 months', since: 'in 3 months', tin: 'in 3 months', news: 'in the last three months', paths: 'the last 3 months' },

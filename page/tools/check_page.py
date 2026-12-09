@@ -3,9 +3,9 @@
 Usage: python3 page/tools/check_page.py [older latest.json without the re-entry blocks]
 Each line is PASS or FAIL; the exit code is the number of failures.
 """
-import asyncio, json, pathlib, re, sys
+import asyncio, copy, json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from shot import open_page, ROOT, URL
+from shot import open_page, setup, CHROME, ROOT, URL
 from playwright.async_api import async_playwright
 
 DATA = json.load(open(ROOT / 'dist/data/latest.json'))
@@ -33,6 +33,165 @@ async def period(pg, value, date=None):
         await pg.fill('#pfrom', date)
         await pg.dispatch_event('#pfrom', 'change')
         await pg.wait_for_timeout(350)
+
+
+VN = [0]
+async def open_with(p, mutate=None, width=1440, height=1000, url=None, script=None):
+    """The page fed with a changed copy of the data file, to reach states today's data does not show."""
+    V = copy.deepcopy(DATA)
+    if mutate: mutate(V)
+    VN[0] += 1; path = pathlib.Path(f'/tmp/check-variant-{VN[0]}.json'); path.write_text(json.dumps(V))
+    b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
+    ctx = await b.new_context(viewport={'width': width, 'height': height}); await setup(ctx)
+    async def alt(route): await route.fulfill(path=str(path), content_type='application/json')
+    await ctx.route('**/data/latest.json*', alt)
+    if script: await ctx.add_init_script(script)
+    pg = await ctx.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e))); pg.on('console', lambda m: errs.append('CONSOLE ' + m.text) if m.type in ('error', 'warning') else None)
+    await pg.goto(url or URL); await pg.wait_for_timeout(1800)
+    return b, pg, errs
+
+
+def light_cell(pg, lid): return pg.evaluate("(id) => document.querySelector('#reentry tr[data-light=\"' + id + '\"] td:nth-child(3)').innerText", lid)
+
+
+async def fix_pass(p, labels):
+    """States and wording found wrong by the independent review of phase 1."""
+    # ---- the sentence under a light names the clause that really failed
+    def mixed(V):
+        S = V['reentry']['signals']
+        S[1].update(status='amber', legs={'contained': False, 'capitulation': False, 'stress': False}); S[1]['r'].update(hy=4.40, hy_prev=4.60, ccc_gap=150, ccc_gap_prev=160)
+        S[2].update(status='amber', legs={'lower_highs': False, 'below_peak': True, 'calm': True, 'new_high': False, 'storm': False}); S[2]['r'].update(highs=[5.29, 5.31, 5.21])
+        S[4].update(status='amber', legs={'drag': False, 'n': 3}); S[4]['r'].update(real=-0.81, estr=2.40, hicp=3.21, n=3)
+        V['reentry']['cash'].update(real=-0.81, estr=2.40, hicp=3.21)
+    b, pg, errs = await open_with(p, mixed)
+    t = await light_cell(pg, 'credit')
+    ok('credit: with the weakest tier well off its peak, the sentence blames the week high yield was above 4.5%', 'not come 100 bp' not in t and '4.5%' in t and 'two' in t, t)
+    t = await light_cell(pg, 'rates')
+    ok('rates: when last week’s high failed, the sentence does not blame this week’s', 'latest weekly high was not below' not in t and 'last week' in t, t)
+    t = await light_cell(pg, 'cash')
+    dek = await pg.evaluate("document.querySelector('#reentry .dek').innerText")
+    ok('cash: the light and the paragraph above it read the same number the same way', 'keeps up with inflation' not in t and '0.8' in t and '0.8' in dek, (t, dek[:120]))
+    await b.close()
+    # ---- grammar of the verdict in every mix of colours
+    def allg(V):
+        for s in V['reentry']['signals']: s['status'] = 'green'
+        V['reentry']['counts'] = {'green': 5, 'amber': 0, 'red': 0, 'none': 0}
+    def allr(V):
+        for s in V['reentry']['signals']: s['status'] = 'red'
+        V['reentry']['counts'] = {'green': 0, 'amber': 0, 'red': 5, 'none': 0}
+    heads = []
+    for m in (allg, allr):
+        b, pg, errs = await open_with(p, m); heads.append(await pg.evaluate("document.querySelector('#reentry h1').innerText")); await b.close()
+    ok('the verdict reads as a sentence when a colour has no light', heads[0].startswith('All five lights are green') and heads[1].startswith('No light is green, none is amber and five are red') and not any(' no are ' in h for h in heads), heads)
+    # ---- provisional and holiday weeks
+    def prov(V): V['reentry'].update(final=False, pending=['hy', 'fund:TDIV', 'stocks'])
+    b, pg, errs = await open_with(p, prov); dek = await pg.evaluate("document.querySelector('#reentry .dek').innerText"); await b.close()
+    ok('a provisional week says what is not confirmed, in words, and makes no claim about Friday', 'provisional' in dek and 'not confirmed yet' in dek and 'fund:' not in dek and 'Friday’s' not in dek and 'AI stocks' in dek, dek)
+    def hol(V): V['reentry'].update(final=True, pending=[], week_ending='2026-12-03', short={'spy': '2026-12-03', 'hy': '2026-12-03', 'world_eur': '2026-12-03', 'xeon': '2026-12-03'})
+    b, pg, errs = await open_with(p, hol); dek = await pg.evaluate("document.querySelector('#reentry .dek').innerText"); await b.close()
+    ok('a week with a holiday Friday says its inputs were read at their last session', 'final' in dek and 'holiday' in dek and 'last session of the week' in dek, dek)
+    # ---- dates and counts come from the data
+    def reb(V): V['reentry']['rebuilt_on'] = '2026-12-15'
+    b, pg, errs = await open_with(p, reb)
+    cap = await pg.evaluate("document.querySelector('#reentry figure .fs').innerText")
+    await pg.evaluate("document.querySelector('[data-k=\"tog-reentry:rules\"]').click()"); await pg.wait_for_timeout(400)
+    rules = await pg.evaluate("document.querySelector('#reentry').innerText")
+    await b.close()
+    ok('the day past weeks were rebuilt is read from the data file', '15 Dec 2026' in cap and '9 Dec 2026' not in cap and '15 Dec 2026' in rules and 'introduced on 9 Dec' not in rules, cap)
+    b, pg, errs = await open_page(p, 1440, 1000)
+    RE = DATA['reentry']; n, span = len(RE['history']), RE.get('span', 0)
+    tz = await pg.evaluate("[...document.querySelectorAll('#reentry details.tog summary')].map(s => s.innerText.replace(/\\s+/g, ' '))")
+    want = f'{n} of {span} weeks' if span > n else f'{n} weeks'
+    ok('the number of weeks shown is stated against the number on file', any(want in x for x in tz), tz)
+    figs = next((x for x in tz if 'Every reading' in x), '')
+    await pg.evaluate("document.querySelector('[data-k=\"tog-reentry:readings\"]').click()"); await pg.wait_for_timeout(400)
+    rows = await pg.evaluate("[...document.querySelectorAll('#reentry details.tog[open] table tbody tr')].filter(r => r.cells.length >= 2).length")
+    ok('the count of readings on the toggle is the number of rows inside it', f'{rows} figures' in figs, (figs, rows))
+    # ---- the dollar effect: no false precision, and its date
+    await tab(pg, 'cash'); await pg.evaluate("document.querySelector('[data-k=\"tog-cash:fx\"]').click()"); await pg.wait_for_timeout(500)
+    fxt = await pg.evaluate("document.querySelector('#cash details.tog[open] .tog-b').innerText")
+    w = DATA['fx']['world']
+    ok('the dollar effect states both returns and the euro’s move, without claiming a gap to the decimal', 'added' not in fxt.split('\n')[0] and 'different hours' in fxt and 'approximate' in fxt and f"{abs(w['usd']['q']):.1f}%" in fxt and f"{abs(w['eur']['q']):.1f}%" in fxt and 'lost' in fxt and 'and lost' not in fxt, fxt[:300])
+    ok('the dollar effect says the day it is measured to', ('to ' + fmt(w.get('date', '0000-00-00'))) in fxt, fxt[:200])
+    # ---- period wording
+    await period(pg, 'y'); await tab(pg, 'cash')
+    sub = await pg.evaluate("[...document.querySelectorAll('#cash figure .fs')].map(e => e.innerText).join(' | ')")
+    ok('in the last-session view the chart says it shows ten sessions and where the change is measured from', 'ten sessions' in sub and 'measured from' in sub, sub[:260])
+    ys = []
+    for view, _ in TABS:
+        await tab(pg, view)
+        if re.search(r'\byesterday\b', await pg.evaluate("document.getElementById('app').innerText"), re.I): ys.append(view)
+    ok('no label says "yesterday": the last session is not always yesterday', not ys, ys)
+    cue = {}
+    for view in ('reentry', 'macro', 'markets'):
+        await tab(pg, view); cue[view] = await pg.evaluate("({ off: document.querySelector('.per').classList.contains('per-off'), r: document.querySelector('.per-r').innerText.trim() })")
+    ok('on a tab the period does not change, the menu says so', cue['reentry']['off'] and cue['macro']['off'] and 'Not used on this tab' in cue['reentry']['r'] and not cue['markets']['off'] and '2026' in cue['markets']['r'], cue)
+    hb = {}
+    for view, per in (('reentry', 'y'), ('markets', 'y'), ('markets', 'y1'), ('markets', 'so'), ('macro', 'y1')):
+        await tab(pg, 'markets'); await period(pg, per); await tab(pg, view)
+        hb[view + ':' + per] = await pg.evaluate("Math.round(document.querySelector('nav.bar').getBoundingClientRect().height)")
+    ok('on a desktop the bar keeps one height whatever the tab and the period (no jump when the dates get longer)', len(set(hb.values())) == 1 and max(hb.values()) <= 72, hb)
+    # ---- controls a finger can hit, and no generic "more" label
+    await period(pg, 'm3'); await pg.reload(); await pg.wait_for_timeout(1800)
+    ok('the chosen period survives a reload', await pg.evaluate("document.getElementById('period').value") == 'm3', await pg.evaluate("document.getElementById('period').value"))
+    await period(pg, 'y')
+    await pg.evaluate("document.querySelector('[data-k=\"refresh\"]').click()"); await pg.wait_for_timeout(3000)
+    st = await pg.evaluate("document.querySelector('header.band .mast-r [role=status]').innerText")
+    ok('after "Refresh data" the date of the prices is still on screen', 'Prices to' in st and not re.search(r'\b(AM|PM)\b', st), st)
+    ok('no page errors in these states', not errs, errs[:3])
+    await b.close()
+    b, pg, errs = await open_page(p, 820, 1180)
+    hs = await pg.evaluate("[document.getElementById('period'), ...document.querySelectorAll('header.band .mast-r .b'), document.querySelector('header.band .mini')].map(e => Math.round(e.getBoundingClientRect().height))")
+    ok('the period menu, the two header buttons and the lights button are at least 44 px high', all(h >= 44 for h in hs), hs)
+    await b.close()
+    b, pg, errs = await open_page(p, 1440, 1000, url=URL + '?all=1')
+    allt = await pg.evaluate("document.getElementById('app').innerText")
+    ok('no generic "Full reading" toggle is left', await pg.evaluate("document.querySelectorAll('details.pq-m').length") == 0 and 'Full reading' not in allt)
+    leg = await pg.evaluate("[...document.querySelectorAll('#markets .lg span')].map(s => s.innerText).filter(t => /1\\.00/.test(t)).join(' | ')")
+    ok('one name for the long average, and "backwardation" comes with its meaning', allt.count('200-day') <= 1 and '50-day' not in allt and ('backwardation' not in leg or 'near-term' in leg), (allt.count('200-day'), leg))      # one mention is allowed: the reading guide says what the usual name is
+    ft = await pg.evaluate("({ n: document.querySelectorAll('footer.foot details.tog').length, open: [...document.querySelectorAll('footer.foot details.tog')].every(d => d.open) })")
+    await b.close()
+    b, pg, errs = await open_page(p, 1440, 1000)
+    fc = await pg.evaluate("({ n: document.querySelectorAll('footer.foot details.tog').length, open: [...document.querySelectorAll('footer.foot details.tog')].some(d => d.open), h: Math.round(document.querySelector('footer.foot').getBoundingClientRect().height) })")
+    ok('sources and the reading guide are two named toggles at the foot of each tab, closed until asked for and open in the all-in-one view', fc['n'] == 2 and not fc['open'] and fc['h'] < 330 and ft['n'] == 2 and ft['open'], (fc, ft))
+    await pg.evaluate("document.querySelector('[data-k=\"brief\"]').click()"); await pg.wait_for_timeout(700)
+    br = await pg.evaluate("({ lead: document.querySelector('.sheet-r').innerText, h3: [...document.querySelectorAll('.sheet .b3 h3')].map(h => h.innerText), all: document.querySelector('.sheet').innerText })")
+    ok('the one-page brief leads with the live lights, marks each sample chart and claims no authorship for placeholders', 'light' in br['lead'].lower() and 'Hot' not in br['lead'] and len(br['h3']) == 3 and all('sample' in h.lower() for h in br['h3']) and 'Analysis written by' not in br['all'], (br['lead'][:120], br['h3']))
+    await b.close()
+    # ---- funds that the price source delivers a session late
+    def lag(V):
+        for a in V['assets']:
+            if re.search(r'\.(DE|AS|PA)$', a['sym']): a['last_date'] = '2026-12-07'
+        V['fx']['world']['date'] = '2026-12-07'
+    nlag = sum(1 for a in DATA['assets'] if re.search(r'\.(DE|AS|PA)$', a['sym'])); ntot = len(DATA['assets'])
+    b, pg, errs = await open_with(p, lag)
+    seen = {}
+    for view in ('cash', 'compare'):
+        await tab(pg, view); seen[view] = await pg.evaluate("document.querySelector('main > section').innerText")
+    foot = await pg.evaluate("(() => { const d = document.querySelector('[data-k=\"tog-foot:sources\"]'); if (d) d.click(); return 1; })()"); await pg.wait_for_timeout(400)
+    foot = await pg.evaluate("document.querySelector('footer.foot').innerText")
+    pat = re.compile(rf'{nlag} of {ntot} funds[^.]*7 Dec')
+    ok('funds that end a session earlier are counted and dated on Cash & bonds, Side by side and in the sources', all(pat.search(seen[v]) for v in seen) and pat.search(foot) is not None, {v: bool(pat.search(seen[v])) for v in seen})
+    await b.close()
+    # ---- a reader who opens the page days later, and a run that reported problems
+    late = "(() => { const D = Date, off = 3 * 864e5; class L extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + off); } static now() { return D.now() + off; } } window.Date = L; })()"
+    b, pg, errs = await open_with(p, None, script=late)
+    st = await pg.evaluate("document.querySelector('header.band').innerText"); await tab(pg, 'news')
+    nt = await pg.evaluate("document.querySelector('#news').innerText")
+    ok('three days after the snapshot the page says the data is old and news ages are not frozen', re.search(r'\b3 days old\b', st) is not None and not re.search(r'\b\d+ min ago\b', nt) and not re.search(r'\b\d+ h ago\b', nt), (st[:160], re.findall(r'\d+ (?:min|h) ago', nt)[:3]))
+    await b.close()
+    def bad(V):
+        V['errors'] = ['fred DGS10: HTTPError', 'SEC_USER_AGENT missing']; V['evc'].pop('sec', None)
+    b, pg, errs = await open_with(p, bad)
+    await pg.evaluate("(() => { const d = document.querySelector('[data-k=\"tog-foot:sources\"]'); if (d) d.click(); })()"); await pg.wait_for_timeout(400)
+    foot = await pg.evaluate("document.querySelector('footer.foot').innerText")
+    ok('problems reported by the daily run are shown, and a missing SEC block is not given a date', 'Problems in the last update' in foot and '10-year' in foot and 'not loaded' in foot.lower(), foot[-700:])
+    await b.close()
+
+
+MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+def fmt(iso): y, m, d = iso[:10].split('-'); return f'{int(d)} {MONS[int(m) - 1]} {y}'
 
 
 async def main():
@@ -199,6 +358,7 @@ async def main():
         ok('an unknown address opens the first tab', unk == ['reentry'], unk)
         ok('no page errors while moving by address', not errs, errs[:3])
         await b.close()
+        await fix_pass(p, labels)
         # ---------- everything open at once (the export reads this), dark mode, a phone, and an older data file
         b, pg, errs = await open_page(p, 1440, 1000, url=URL + '?all=1')
         allm = await pg.evaluate("({ secs: [...document.querySelectorAll('main > section')].map(s => s.id), togs: [...document.querySelectorAll('main details.tog')].map(d => d.open), off: document.querySelectorAll('.ec-off').length })")

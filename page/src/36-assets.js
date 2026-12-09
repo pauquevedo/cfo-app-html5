@@ -76,17 +76,13 @@ function sentences(s) {
   return out;
 }
 // A pull quote in a box: one short sentence that says what the figures show, in large type; then the reading.
-// A long reading keeps its first sentences in view and folds the rest under "Full reading". o.tag adds a marker line.
-var QOPEN = {};
+// A quote box: the first sentence in large type, the reading under it in full. o.tag adds a marker line.
 function pq(what, read, o) {
   if (!what) return '';
-  var ws = sentences(what), lead = ws[0], more = (ws.slice(1).join(' ') + (read ? ' ' + read : '')).trim(), rs = more ? sentences(more) : [], keep = [], n = 0, i = 0;
-  while (i < rs.length && (i === 0 || n + plain(rs[i]).length <= 300)) { keep.push(rs[i]); n += plain(rs[i]).length; i++; }
-  var rest = rs.slice(i).join(' '), key = 'q' + Math.round(C.hsh(plain(lead)) * 1e4);
-  return '<blockquote class="pq"><p class="pq-k">' + lead + '</p>' + (keep.length ? '<p class="pq-r">' + keep.join(' ') + '</p>' : '') +
-    (rest ? '<details class="pq-m" data-q="' + key + '"' + (C.state.all || PRINTING || QOPEN[key] ? ' open' : '') + '><summary>Full reading</summary><p class="pq-r">' + rest + '</p></details>' : '') +
-    (o && o.tag ? '<footer>' + o.tag + '</footer>' : '') + '</blockquote>';
+  var ws = sentences(what), lead = ws[0], more = (ws.slice(1).join(' ') + (read ? ' ' + read : '')).trim();
+  return '<blockquote class="pq"><p class="pq-k">' + lead + '</p>' + (more ? '<p class="pq-r">' + more + '</p>' : '') + (o && o.tag ? '<footer>' + o.tag + '</footer>' : '') + '</blockquote>';
 }
+
 
 // Rebased paths (100 at the start of the window) for several groups on one date grid.
 // A member is {lv: {daily, weekly, last, last_date}, chg}; a group's line is the equal-weight average of its members.

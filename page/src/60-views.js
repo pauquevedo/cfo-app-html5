@@ -43,10 +43,11 @@ function heroText(S, v, D) {
   if (Math.abs(b) < 0.05) head = 'AI stocks are flat ' + per;
   else if (longw) head = 'AI stocks are ' + (b > 0 ? 'up ' : 'down ') + big(b) + '% ' + per;
   else head = 'AI stocks ' + (b > 0 ? 'rose ' : 'fell ') + big(b) + '% ' + per;
-  if (D.breadth != null) head += (D.breadth < 30 ? '; only ' + D.above + ' of ' + D.maN + ' still trade' : '; ' + D.above + ' of ' + D.maN + ' trade') + ' above their 200-day average';
+  if (D.breadth != null) head += (D.breadth < 30 ? '; only ' + D.above + ' of ' + D.maN + ' still trade' : '; ' + D.above + ' of ' + D.maN + ' trade') + ' above their 200-session average';
   var ly = D.layers.slice().sort(function (a, c) { return c.chg - a.chg; }), rg = D.regions.slice().sort(function (a, c) { return c.chg - a.chg; });
   var RNP = { us: 'the United States', eu: 'Europe', cn: 'China and Hong Kong', as: 'the rest of Asia' };
-  var n1 = function (x) { return num(x, dg(x)); }, dek = ly[0].name + ' did best (' + n1(ly[0].chg) + ') and ' + ly[ly.length - 1].name.toLowerCase() + ' worst (' + n1(ly[ly.length - 1].chg) + '). By region, ' + RNP[rg[0].id] + ' led (' + n1(rg[0].chg) + ') and ' + RNP[rg[rg.length - 1].id] + ' trailed (' + n1(rg[rg.length - 1].chg) + ').';
+  // the layers are the first chart under this headline, so the sentence below it speaks of the regions only
+  var n1 = function (x) { return num(x, dg(x)); }, dek = 'By region, ' + RNP[rg[0].id] + ' led (' + n1(rg[0].chg) + ') and ' + RNP[rg[rg.length - 1].id] + ' trailed (' + n1(rg[rg.length - 1].chg) + ').';
   var cmed = medianOf(v.cos.map(function (c) { return c.chg; }));
   if (fin(cmed) && Math.abs(b - cmed) > Math.max(10, Math.abs(b) * 0.25)) dek = 'That figure is the average of ' + D.n + ' stocks and a few of them carry it: the median stock is ' + (cmed >= 0 ? 'up ' : 'down ') + Math.abs(cmed).toFixed(dg(cmed)) + '%. ' + dek;
   return { h: head, dek: dek };
@@ -85,33 +86,37 @@ function kpiRow(S, v, D) {
   if (LIVE) {
     K.push({ l: 'AI basket, ' + D.n + ' stocks', v: num(D.basket, Math.abs(D.basket) >= 100 ? 0 : 1), s: wl, sp: D.paths ? D.paths.all : null });
     if (I && I.breadth.all.a50 != null) K.push({ l: 'Above 50-session average', v: Math.round(I.breadth.all.a50) + '%', s: 'above the 200-session: ' + (I.breadth.all.a200 == null ? '–' : Math.round(I.breadth.all.a200) + '%'), meter: I.breadth.all.a50 });
-    else if (D.breadth != null) K.push({ l: 'Above 200-day average', v: D.breadth + '%', s: D.above + ' of ' + D.maN + ' stocks', meter: D.breadth });
+    else if (D.breadth != null) K.push({ l: 'Above 200-session average', v: D.breadth + '%', s: D.above + ' of ' + D.maN + ' stocks', meter: D.breadth });
     if (G.semis_vs_spx) K.push({ l: 'Chips against S&P 500', v: num(G.semis_vs_spx.ch[k]), s: wl, sp: vals(lGauge('semis_vs_spx', S)) });
     if (I && I.term && G.vix) K.push({ l: 'VIX', v: I.term.vix.toFixed(1), s: 'over three-month VIX: ' + I.term.last.toFixed(2), sp: vals(G.vix.daily) });
     else if (M.vix && G.vix) K.push({ l: 'VIX', v: M.vix.last.toFixed(1), s: M.vix.m30 == null ? '' : num(M.vix.last - M.vix.m30, 1, '') + ' in 30 days', sp: vals(G.vix.daily) });
-    if (M.hy && G.hy) K.push({ l: 'High-yield spread', v: M.hy.last.toFixed(2) + '%', s: M.hy.m30 == null ? '' : num((M.hy.last - M.hy.m30) * 100, 0, ' bp') + ' in 30 days', sp: vals(G.hy.daily) });
-    if (M.y10) K.push({ l: '10-year Treasury', v: M.y10.last.toFixed(2) + '%', s: M.y10.m30 == null ? '' : num((M.y10.last - M.y10.m30) * 100, 0, ' bp') + ' in 30 days', sp: vals(M.y10.monthly.slice(-13)) });
+    if (M.hy && G.hy) K.push({ l: 'High-yield spread, ' + dShort(M.hy.date), v: M.hy.last.toFixed(2) + '%', s: M.hy.m30 == null ? '' : num((M.hy.last - M.hy.m30) * 100, 0, ' bp') + ' in 30 days', sp: vals(G.hy.daily) });
+    if (M.y10) K.push({ l: '10-year Treasury, ' + dShort(M.y10.date), v: M.y10.last.toFixed(2) + '%', s: M.y10.m30 == null ? '' : num((M.y10.last - M.y10.m30) * 100, 0, ' bp') + ' in 30 days', sp: vals(M.y10.monthly.slice(-13)) });
   } else v.sparks.forEach(function (s) { K.push({ l: s.name, v: s.chg, s: wl }); });
   var h = '<dl class="kpis kpis-l">' + each(K, function (x) {
     return '<div class="kpi"><dt>' + x.l + '</dt><dd>' + x.v + '</dd><small>' + (x.s || '&nbsp;') + '</small>' + (x.meter != null ? '<div class="meter"><i style="width:' + x.meter + '%"></i></div>' : x.sp ? spark(x.sp) : '') + '</div>';
   }) + '</dl>';
   return h;
 }
+// How many whole days separate the reader's clock from the snapshot. The data arrives once a day, so two or more means an update was missed.
+function staleDays() { var d = LIVE ? Math.floor((Date.now() - Date.parse(LIVE.asof_utc)) / 86400000) : 0; return d >= 2 ? d : 0; }
 function bandView(S, v) {
-  var st = LIVE ? 'Prices to ' + ldate(pxDate()) + '. Snapshot taken ' + LIVE.asof_utc.slice(11, 16) + ' UTC on ' + dShort(LIVE.asof_utc.slice(0, 10)) + '.' : '', RE = reData();
+  var st = LIVE ? 'Prices to ' + ldate(pxDate()) + '. Snapshot taken ' + LIVE.asof_utc.slice(11, 16) + ' UTC on ' + dShort(LIVE.asof_utc.slice(0, 10)) + '.' +
+    (staleDays() ? ' <b class="stale">That is ' + staleDays() + ' days old: the daily update has not arrived.</b>' : '') : '', RE = reData();
   var mini = RE ? '<button type="button" class="mini" data-a="' + act(function () { setView('reentry'); }) + '" data-k="mini" aria-label="Re-entry lights, week to ' + ldate(RE.week_ending, false) + ': ' + countsShort(RE) + '. Open the Re-entry tab">' +
     each(RE.signals, function (s) { return '<i class="ld ld-' + (LT[s.status] ? s.status : 'none') + '" title="' + LIGHT[s.id].short + ': ' + (LT[s.status] || 'no reading') + '"></i>'; }) + '<span>Lights, week to ' + ldate(RE.week_ending, false) + '</span></button>' : '';
-  return '<header class="band"><div class="wrap"><div class="mast"><div class="mast-l"><div class="brand">AI Cycle Monitor</div>' + mini + '</div><div class="mast-r"><span role="status">' + (LIVE_MSG || st) + '</span>' + btn(v.doUpdate, 'b', 'Refresh data', 'refresh') +
+  return '<header class="band"><div class="wrap"><div class="mast"><div class="mast-l"><div class="brand">AI Cycle Monitor</div>' + mini + '</div><div class="mast-r"><span role="status">' + (st + (st && LIVE_MSG ? ' ' : '') + LIVE_MSG) + '</span>' + btn(v.doUpdate, 'b', 'Refresh data', 'refresh') +
     btn(function () { C.setState({ brief: true }); window.scrollTo(0, 0); }, 'b b-p', 'One-page brief', 'brief') + '</div></div></div></header>';
 }
 function barView(S, v) {
   var pv = perValue(S), last = LIVE ? lastClose() : '2026-12-08';
   var h = '<nav class="bar" aria-label="Sections and period"><div class="wrap"><div class="tabs">' + each(VIEWS, function (t) {
     return '<button type="button" class="tab" data-a="' + act(function () { setView(t[0]); }) + '" data-k="tab-' + t[0] + '"' + (S.view === t[0] && !S.all ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }) + '</div>';
-  h += '<div class="per"><label class="per-l" for="period">Period</label><select id="period" aria-describedby="per-r">' + each(PER_OPTS, function (o) {
+  var off = perUnused(S);
+  h += '<div class="per' + (off ? ' per-off' : '') + '"><label class="per-l" for="period">Period</label><select id="period" aria-describedby="per-r">' + each(PER_OPTS, function (o) {
     return '<option value="' + o[0] + '"' + (o[0] === pv ? ' selected' : '') + (perOk(o[0]) ? '' : ' disabled') + '>' + o[1] + '</option>'; }) + '</select>';
   if (S.win === 'cu') h += '<input type="date" id="pfrom" aria-label="Start date of the period" min="2022-11-30" max="' + prevDay(last) + '" value="' + cuFrom(S) + '">';
-  return h + '<span class="per-r" id="per-r">' + v.winRange + '</span></div></div></nav>';
+  return h + '<span class="per-r" id="per-r">' + (off ? 'Not used on this tab' : v.winRange) + '</span></div></div></nav>';
 }
 // ---------- markets ----------
 function layerMiniOpt(P, id, name, yr) {
@@ -134,13 +139,13 @@ function marketsSection(S, v, D) {
   h += '<div class="stack-s"><h3 class="ft lead">' + HT.h + '</h3><p class="fs fs-l">' + HT.dek + '</p>' + kpiRow(S, v, D) +
     (LIVE ? '<p class="note">The first and third figures follow the period; the others show the latest reading.' + (lagNote() ? ' ' + esc(lagNote()) : '') + '</p>' : '') + '</div>';
   h += '<div class="stack-s"><h3 class="ft ft-l">' + best.name + ' did best ' + per + ' (' + num(best.chg, dg(best.chg)) + '); ' + worst.name.toLowerCase() + ' did worst (' + num(worst.chg, dg(worst.chg)) + ')</h3>';
-  h += '<p class="fs">Equal-weight baskets in local currency, dividends included. Change since the start of the period; the grey line is all ' + D.n + ' stocks. The four panels share one scale.</p></div>';
+  h += '<p class="fs">Equal-weight baskets in local currency, dividends included. Change since the start of the period; the grey line is all ' + D.n + ' stocks. The four panels share one scale.' + chNote(S) + '</p></div>';
   if (D.paths) {
     var P = D.paths, lo = 1e9, hi = -1e9;
     [P.all].concat(Object.keys(P.by).map(function (q) { return P.by[q]; })).forEach(function (a) { a.forEach(function (x) { if (x != null) { lo = Math.min(lo, x); hi = Math.max(hi, x); } }); });
     var yr = niceRange(Math.min(lo, 100), Math.max(hi, 100), 0.06);
     h += '<div class="sm sm4">' + each(D.layers, function (l) {
-      return '<div class="smp"><div class="smp-h">' + btn(function () { openDive({ tab: 'layers', layer: l.id }); }, 'lk', l.name, 'ly-' + l.id) + '<span>' + l.n + ' stocks</span></div><div class="smp-v">' + chg(l.chg, Math.abs(l.chg) >= 100 ? 0 : 1) + '<small>' + l.above + ' above their 200-day average</small></div>' +
+      return '<div class="smp"><div class="smp-h">' + btn(function () { openDive({ tab: 'layers', layer: l.id }); }, 'lk', l.name, 'ly-' + l.id) + '<span>' + l.n + ' stocks</span></div><div class="smp-v">' + chg(l.chg, Math.abs(l.chg) >= 100 ? 0 : 1) + '<small>' + l.above + ' above their 200-session average</small></div>' +
         mini('ly-' + l.id, 160, function () { return layerMiniOpt(P, l.id, l.name, yr); }, 'layers', l.name + ' basket, change since the start of the period') + '</div>';
     }) + '</div>' + qLayers(S, D, v);
   } else {
@@ -229,7 +234,7 @@ function tempBody(S) {
 function newsSection(S, v, X) {
   var open = '<section class="sec wrap" id="news">';
   if (!NEWS) return open + secHead(S, 'news', 'News', tag('sample', 'Not loaded'), { noToggle: 1 }) + '<p class="fs">The news file could not be loaded. Press “Refresh data” to try again.</p></section>';
-  var pool = newsPool(S), ref = Date.parse(NEWS.asof_utc), nl = S.nl || 'all', nr = S.nr || 'all';
+  var pool = newsPool(S), ref = Math.max(Date.now(), Date.parse(NEWS.asof_utc)), nl = S.nl || 'all', nr = S.nr || 'all';      // ages are counted from the reader's clock
   function cnt(key, val) { return pool.filter(function (p) { return p.i[key] === val; }).length; }
   var list = pool.filter(function (p) { return (nl === 'all' || p.i.layer === nl) && (nr === 'all' || p.i.region === nr); });
   var okN = NEWS.sources.filter(function (s) { return s.ok && s.n > 0; }).length, rest = list.slice(5, 60);
@@ -281,7 +286,7 @@ function macroSection(S) {
   }
   if (y2.length > 3 && y10.length > 3) {
     var sp = Math.round((y10[y10.length - 1][1] - y2[y2.length - 1][1]) * 100);
-    c2 = macroChart('m2', 'The 10-year yields ' + Math.abs(sp) + ' bp ' + (sp > 0 ? 'more than the 2-year: long money costs more than short' : 'less than the 2-year: the curve is inverted'), { n: '10-year Treasury', d: y10 }, { n: '2-year Treasury', d: y2 }, null, null, qCurve(sp));
+    c2 = macroChart('m2', 'The 10-year yielded ' + Math.abs(sp) + ' bp ' + (sp > 0 ? 'more than the 2-year' : 'less than the 2-year') + ' on ' + dShort(M.y10.date) + (sp > 0 ? ': long money costs more than short' : ': the curve is inverted'), { n: '10-year Treasury', d: y10 }, { n: '2-year Treasury', d: y2 }, null, null, qCurve(sp));
   }
   var u = un.length ? un[un.length - 1][1] : null, p = pcs.length ? pcs[pcs.length - 1][1] : null;
   h += '<div class="stack-s"><h3 class="ft ft-l">' + (M.fed_upper && M.y10 ? 'Fed target ' + M.fed_lower.last.toFixed(2) + '–' + M.fed_upper.last.toFixed(2) + '%, 10-year Treasury ' + M.y10.last.toFixed(2) + '%' + (p != null ? ', core inflation ' + p.toFixed(1) + '%' : '') : 'US rates, inflation and jobs') + '</h3>' + qMacro() + '</div>';
@@ -298,23 +303,46 @@ function macroSection(S) {
   return h + '</div></section>';
 }
 // ---------- footer: sources with the date of each ----------
-function footView(D) {
-  var rows = [], RE = reData();
+// What the daily run said went wrong, in plain words.
+var FRED_NAMES = { DGS10: 'the 10-year Treasury yield', DGS2: 'the 2-year Treasury yield', DFII10: 'the 10-year real yield', BAMLH0A0HYM2: 'the high-yield spread', BAMLH0A3HYC: 'the CCC spread', SOFR: 'the dollar overnight rate', ECBESTRVOLWGTTRMDMNRT: 'the euro overnight rate', CPIAUCSL: 'US consumer prices' };
+function problemTxt(e) {
+  var m;
+  if ((m = /^fred (\S+):/.exec(e))) return (FRED_NAMES[m[1]] || 'FRED series ' + esc(m[1])) + ' could not be read';
+  if (/^SEC_USER_AGENT missing/.test(e)) return 'SEC filings were not read';
+  if (/^sec /.test(e)) return 'some SEC filings could not be read';
+  if ((m = /^no prices: (\S+)/.exec(e))) return 'no prices for ' + esc(m[1]);
+  if ((m = /^asset (\S+):/.exec(e))) return 'the fund ' + esc(m[1]) + ' could not be worked out';
+  if (/^fx check/.test(e)) return 'the world index in dollars and in euros differ by more than the exchange rate explains';
+  if (/^re-entry blocks/.test(e)) return 'the re-entry lights, breadth or the dollar effect could not be computed';
+  if (/^FRED_API_KEY/.test(e)) return 'rates and macro series were not read';
+  return esc(e);
+}
+function footView(D, S) {
+  var rows = [], RE = reData(), FL = fundLag();
   if (LIVE) {
     rows.push(['Share prices', 'Yahoo Finance daily closes for ' + D.n + ' stocks, local currency, adjusted for splits and dividends.' + (lagNote() ? ' ' + esc(lagNote()) : ''), ldate(pxDate())]);
-    if (hasAssets()) rows.push(['Funds, sectors, banks and peers', 'Yahoo Finance adjusted closes for ' + LIVE.assets.length + ' funds and stocks; distributions are included', ldate(asset('SPY') ? asset('SPY').last_date : pxDate())]);
+    if (hasAssets()) rows.push(['Funds, sectors, banks and peers', 'Yahoo Finance adjusted closes for ' + LIVE.assets.length + ' funds and stocks; distributions are included.' + (FL ? ' ' + FL.txt : ''), ldate(assetDate())]);
     if (RE) rows.push(['Re-entry lights', 'Five rules read on weekly closes, version ' + RE.rules + ': Yahoo Finance closes and FRED series. Thresholds are untested against history', 'Week to ' + ldate(RE.week_ending) + (RE.final ? '' : ', provisional')]);
     if (insData()) rows.push(['Breadth, volatility structure, risk against defensives, the dollar effect', 'Yahoo Finance closes: VIX, three-month VIX, MOVE, sector and index funds, dollars per euro', ldate(insData().asof)]);
-    if (LIVE.evc && LIVE.evc.sec && LIVE.evc.sec.insider) rows.push(['Entravision filings and insider trades', 'SEC EDGAR: Form 4 and company filings', dShort(LIVE.asof_utc.slice(0, 10))]);
+    rows.push(['Entravision filings and insider trades', 'SEC EDGAR: Form 4 and company filings', LIVE.evc && LIVE.evc.sec && LIVE.evc.sec.insider ? 'Read on ' + dShort(LIVE.asof_utc.slice(0, 10)) : 'Not loaded in this snapshot']);
     rows.push(['US and euro-area rates, spreads and macro', 'FRED, Federal Reserve Bank of St. Louis', LIVE.asof_utc.slice(11, 16) + ' UTC, ' + dShort(LIVE.asof_utc.slice(0, 10))]);
   }
   if (ANA) rows.push(['Research figures and readings', 'Public reports, each linked where it is used; readings written by ' + esc(ANA.author), ldate(ANA.asof)]);
   if (NEWS) rows.push(['News', NEWS.sources.length + ' public feeds, ranked by a rule', NEWS.asof_utc.slice(11, 16) + ' UTC, ' + dShort(NEWS.asof_utc.slice(0, 10))]);
+  if (LIVE && LIVE.errors && LIVE.errors.length) rows.push(['Problems in the last update', cap(LIVE.errors.map(problemTxt).join('; ')) + '. What depends on them shows the last value on file, or a dash.', dShort(LIVE.asof_utc.slice(0, 10))]);
   rows.push(['AI Temperature and model analysis', 'Sample values until the daily Claude and Gemini run is connected', 'Sample']);
   rows.push(['Company financials, debt, index funds, insiders, power', 'Sample values until SEC filings and the other feeds are connected', 'Sample']);
-  return '<footer class="foot"><div class="wrap"><div><h2>Sources and dates</h2><table><tbody>' + each(rows, function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }) + '</tbody></table></div>' +
-    '<div><h2>How to read this page</h2><p><b>Live</b> marks figures loaded from the data files. <b>Sample</b> marks placeholders that show how a view will work; do not act on them.</p>' +
-    '<p><b>Tabs, period and toggles.</b> Each tab opens with its conclusion and main charts; the named rows below them open the breakdown. The Period menu sets the span for price changes, baskets and news; a note on each tab says whether it applies there. A custom period that starts more than about three months back begins at the last weekly close before the date.</p>' +
+  var live = rows.filter(function (r) { return r[2] !== 'Sample'; }).length;
+  function src() { return '<table><tbody>' + each(rows, function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }) + '</tbody></table>'; }
+  function how() {
+    return '<p><b>Live</b> marks figures loaded from the data files. <b>Sample</b> marks placeholders that show how a view will work; do not act on them.</p>' +
+    '<p><b>Tabs, period and toggles.</b> Each tab opens with its conclusion and main charts; the named rows below them open the breakdown. The Period menu sets the span for price changes, baskets and news; where a tab does not use it, the menu says so. A custom period that starts more than about three months back begins at the last weekly close before the date.</p>' +
     '<p><b>Re-entry lights.</b> Five rules are read once a week, on the weekly close, and locked; daily updates are for news, macro shocks and Entravision. A green light describes a condition that is met. It is not a recommendation.</p>' +
-    '<p>Periods count market sessions for the short spans: 7 days is the last 5 sessions and 30 days the last 21; 3, 6 and 12 months run by the calendar. Baskets are equal-weight, in local currency, with dividends included: an average, so a few very large gains can lift it well above the typical stock, and stocks listed after a period began are counted from their first day of trading.</p><p>The AI sell-off is dated from the last day the basket stood within 3% of its high; dates come from a daily equal-weight index, changes from the average of the stocks.</p><p><b>Terms.</b> bp: a hundredth of a percentage point. Spread: the extra yield a borrower pays over government bonds. CCC: the weakest tier of high-yield (junk) bonds. SOFR and €STR: the overnight lending rates in dollars and euros. HICP: the euro area’s consumer price index. MOVE: an index of expected swings in Treasury yields. Beta: how far a share moves for a 1% move in the basket. BDC: a listed US private-credit fund.</p><p>The quotes under the charts are written by a rule from the numbers on screen, so they change with the period. <b>Dated research</b> marks figures and readings taken from public reports on the date shown.</p><p>An informational tool. Not investment advice.</p></div></div></footer>';
+    '<p>Periods count market sessions for the short spans: 7 days is the last 5 sessions and 30 days the last 21; 3, 6 and 12 months run by the calendar. An average over 50 or 200 sessions is what is often called a 50- or 200-day average. Baskets are equal-weight, in local currency, with dividends included: an average, so a few very large gains can lift it well above the typical stock, and stocks listed after a period began are counted from their first day of trading.</p><p>The AI sell-off is dated from the last day the basket stood within 3% of its high; dates come from a daily equal-weight index, changes from the average of the stocks.</p><p><b>Terms.</b> bp: a hundredth of a percentage point. Spread: the extra yield a borrower pays over government bonds. CCC: the weakest tier of high-yield (junk) bonds. SOFR and €STR: the overnight lending rates in dollars and euros. HICP: the euro area’s consumer price index. MOVE: an index of expected swings in Treasury yields. Backwardation: near-term volatility priced above three-month volatility, a sign of stress now. Beta: how far a share moves for a 1% move in the basket. BDC: a listed US private-credit fund.</p><p>The quotes under the charts are written by a rule from the numbers on screen, so they change with the period. <b>Dated research</b> marks figures and readings taken from public reports on the date shown.</p>';
+  }
+  return '<footer class="foot"><div class="wrap"><div class="togs">' +
+    tog(S, 'foot:sources', 'Sources and dates', live + ' live sources' + (LIVE ? '; prices to ' + ldate(pxDate()) : ''), src) +
+    tog(S, 'foot:read', 'How to read this page', 'Live and sample, periods, the five lights, terms', how) +
+    '</div><p class="foot-n">An informational tool. Not investment advice.</p></div></footer>';
 }
+

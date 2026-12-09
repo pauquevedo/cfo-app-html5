@@ -44,13 +44,13 @@ function evcSection(S, v, D) {
     : c52 < 0.3 ? 'The share trades mostly on its own news (results, the ad tech segment, the future of the TV business).' : 'The share is trading as part of the AI complex: a further fall in AI stocks would be expected to pull it down too.';
   var lines = function (k) { return [{ k: 'spx', name: 'S&P 500', color: k.cx, width: 1.5 }, { k: 'tv', name: 'Broadcast peers', color: k.c3 }, { k: 'ad', name: 'Ad-tech peers', color: k.c2 }, { k: 'ai', name: 'AI basket', color: k.c1, width: 2.25, end: true }, { k: 'evc', name: 'Entravision', color: k.ink, width: 3, end: true }]; };
   if (P) h += fig('evcline', title, { hx: 'h3', big: 1, h: 320, q: pq(what, read),
-    sub: 'Change since the start of the period, dividends included, in dollars. Peers are equal-weight averages of ' + ad.length + ' ad-tech and ' + tv.length + ' broadcast companies.',
+    sub: 'Change since the start of the period, dividends included, in dollars. Peers are equal-weight averages of ' + ad.length + ' ad-tech and ' + tv.length + ' broadcast companies.' + chNote(S),
     legend: [['Entravision', 'var(--ink)'], ['AI basket, ' + D.n + ' stocks', 'var(--c1)'], ['Ad-tech peers', 'var(--c2)'], ['Broadcast peers', 'var(--c3)'], ['S&P 500', 'var(--cx)']],
     opt: function () { return pathsOpt(P, lines(tok()), { right: 70 }); }, tbl: pathsTbl(P, lines({}).reverse()) });
 
   // --- the share in numbers
   var st = [{ l: 'Last close', v: '$' + a.last.toFixed(2), s: ldate(a.last_date) }, { l: 'Change, ' + v.winLabel, v: chg(e, dg(e)) },
-    { l: 'Against its 200-day average', v: fin(a.ma200) ? chg(a.ma200) : '–' },
+    { l: 'Against its 200-session average', v: fin(a.ma200) ? chg(a.ma200) : '–' },
     { l: 'From its 52-week high', v: chg(E.from_hi), s: 'High $' + E.hi52.toFixed(2) + ' on ' + ldate(E.hi52_date) + '; low $' + E.lo52.toFixed(2) + (E.lo52_date ? ' on ' + ldate(E.lo52_date) : '') }];
   if (E.mcap && E.mcap.value) st.push({ l: 'Market value', v: usd(E.mcap.value), s: (E.mcap.shares / 1e6).toFixed(1) + 'm shares, all classes, at the last close' });
   else if (info.marketCap) st.push({ l: 'Market value', v: usd(info.marketCap), s: 'Yahoo Finance, at the live price' });
@@ -139,7 +139,7 @@ function evcSection(S, v, D) {
   // --- news
   var nw = NEWS && NEWS.evc && NEWS.evc.items ? NEWS.evc.items.filter(function (i) { return i.tier < 3 && !tipLike(i.title); }) : [];
   if (nw.length) T.push(tog(S, 'evc:news', 'Entravision in the news', nw.length + ' articles in the last 45 days, newest first', function () {
-    var ref = Date.parse(NEWS.asof_utc);
+    var ref = Math.max(Date.now(), Date.parse(NEWS.asof_utc));
     return '<div class="stack-s"><p class="fs">Articles that name Entravision, Smadex or Adwake; stock-alert sites are left out. ' + tag('live', 'Live, updated ' + ago(NEWS.asof_utc, Date.now())) + '</p><div class="enews">' +
       each(nw.slice(0, 30), function (i) { return '<div class="nm"><span>' + ago(i.date, ref) + '</span><a href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '</a><span>' + esc(i.source) + '</span></div>'; }) + '</div></div>'; }));
   h += togs(T) + '<p class="note">Public sources only: Yahoo Finance prices, SEC EDGAR filings, company releases and press coverage. Nothing here comes from inside the company.</p>';
