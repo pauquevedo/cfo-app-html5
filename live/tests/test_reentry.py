@@ -508,3 +508,115 @@ def test_a_new_week_starts_a_new_row(tmp_path):
     R.run(d, dt.date(2026, 12, 8), p)
     b = R.run(d, dt.date(2026, 12, 12), p)                                       # Saturday: the week to 11 Dec, with no data for it yet
     assert b["week"] == "2026-12-11" and b["final"] is False and len(R.load_history(p)) == 28
+
+
+# ---------- a Friday on which a market was closed, and inputs the first version did not watch ----------
+HOL = dt.date(2026, 12, 25)          # Christmas Day 2026 is a Friday
+
+
+def _upto_day(end, n=12, v=1.0):
+    return pd.Series(v, index=pd.bdate_range(end=end, periods=n), dtype=float)
+
+
+def _holiday_week():
+    """Every market closed on Friday 25 Dec; Xetra also closed on Thursday 24 Dec."""
+    us, de = "2026-12-24", "2026-12-23"
+    d = {k: _upto_day(us) for k in ("spy", "rsp", "xlp", "vix", "vix3m", "hy", "ccc", "y10", "move", "estr")}
+    d.update({"world_eur": _upto_day(de), "xeon": _upto_day(de)})
+    d["sleeves"] = {"TDIV": _upto_day(us), "EGOVS": _upto_day(us), "EUDV": _upto_day(de), "SXXP": _upto_day(de), "EGOV": _upto_day(de), "RSP": _upto_day(us)}
+    d["closes"] = {f"S{i}": _upto_day(us) for i in range(10)}
+    return d
+
+
+def test_a_week_whose_friday_was_a_holiday_is_final_from_tuesday():
+    assert R.finality(_holiday_week(), HOL, dt.date(2026, 12, 29)) == (True, [])
+
+
+def test_before_tuesday_a_holiday_cannot_be_told_from_late_data():
+    final, pending = R.finality(_holiday_week(), HOL, dt.date(2026, 12, 28))
+    assert final is False and {"spy", "hy", "world_eur", "estr"} <= set(pending)
+
+
+def test_a_holiday_for_one_market_only_does_not_hold_up_the_week():
+    d = _holiday_week()                                          # US closed on the Friday, Europe open
+    for k in ("world_eur", "xeon", "estr"):
+        d[k] = _upto_day("2026-12-25")
+    d["sleeves"] = {k: _upto_day("2026-12-25") for k in d["sleeves"]}
+    d["sleeves"]["RSP"] = _upto_day("2026-12-24")
+    assert R.finality(d, HOL, dt.date(2026, 12, 29)) == (True, [])
+
+
+def test_an_input_is_late_not_on_holiday_when_its_own_market_traded_that_friday():
+    d = _holiday_week()
+    d["xlp"] = _upto_day("2026-12-25")                           # another US share did trade on the Friday
+    final, pending = R.finality(d, HOL, dt.date(2026, 12, 29))
+    assert final is False and set(pending) == {"spy", "rsp", "vix", "vix3m"}
+
+
+def test_one_series_alone_is_not_enough_to_call_a_holiday():
+    d = {"hy": _upto_day("2026-12-24"), "spy": _upto_day("2026-12-25"), "rsp": _upto_day("2026-12-25")}
+    assert R.finality(d, HOL, dt.date(2026, 12, 29)) == (False, ["hy"])
+
+
+def test_the_euro_overnight_rate_is_late_when_frankfurt_traded_that_friday():
+    d = _holiday_week()
+    d["world_eur"], d["xeon"] = _upto_day("2026-12-25"), _upto_day("2026-12-25")
+    d["sleeves"] = {}
+    final, pending = R.finality(d, HOL, dt.date(2026, 12, 29))
+    assert "estr" in pending and final is False
+
+
+def test_a_fund_of_light_five_that_stops_before_friday_keeps_the_week_open():
+    d = {k: _upto_day("2026-12-04") for k in R.DAILY}
+    d["sleeves"] = {"TDIV": _upto_day("2026-12-02"), "EGOVS": _upto_day("2026-12-04"), "EUDV": _upto_day("2026-12-04")}
+    assert R.finality(d, FRI, dt.date(2026, 12, 8)) == (False, ["fund:TDIV"])
+
+
+def test_stale_stock_prices_keep_the_week_open():
+    d = {k: _upto_day("2026-12-04") for k in R.DAILY}
+    d["closes"] = {f"S{i}": _upto_day("2026-12-04") for i in range(8)}
+    d["closes"].update({f"T{i}": _upto_day("2026-11-20") for i in range(2)})          # 2 of 10 stopped two weeks ago
+    assert R.finality(d, FRI, dt.date(2026, 12, 8)) == (False, ["stocks"])
+
+
+def test_a_few_stocks_on_a_local_holiday_do_not_keep_the_week_open():
+    d = {k: _upto_day("2026-12-04") for k in R.DAILY}
+    d["closes"] = {f"S{i}": _upto_day("2026-12-04") for i in range(19)}
+    d["closes"]["J0"] = _upto_day("2026-11-27")                                       # 1 of 20
+    d["closes"].update({f"K{i}": _upto_day("2026-12-02") for i in range(3)})          # stopped on Wednesday: still counted as fresh
+    assert R.finality(d, FRI, dt.date(2026, 12, 8)) == (True, [])
+
+
+def test_short_weeks_names_the_inputs_whose_week_ended_before_friday():
+    s = R.short_weeks(_holiday_week(), HOL)
+    assert s["spy"] == "2026-12-24" and s["world_eur"] == "2026-12-23" and s["fund:EUDV"] == "2026-12-23" and "stocks" not in s
+    assert R.short_weeks({k: _upto_day("2026-12-04") for k in R.DAILY}, FRI) == {}
+
+
+def test_a_holiday_week_is_locked_on_tuesday_with_its_last_session_as_the_week_end(tmp_path):
+    d = _inputs()
+    cut = pd.Timestamp("2026-12-03")                                                  # pretend Friday 4 Dec was a holiday everywhere
+    for k, v in list(d.items()):
+        if isinstance(v, pd.Series) and k not in ("hicp", "basket_w"):
+            d[k] = v[v.index <= cut]
+    d["closes"] = {k: v[v.index <= cut] for k, v in d["closes"].items()}
+    d["sleeves"] = {k: v[v.index <= cut] for k, v in d["sleeves"].items()}
+    b = R.run(d, dt.date(2026, 12, 8), tmp_path / "h.json", weeks=2)
+    assert b["final"] is True and b["pending"] == [] and b["week"] == "2026-12-04" and b["week_ending"] == "2026-12-03"
+    assert b["short"]["spy"] == "2026-12-03" and b["short"]["hy"] == "2026-12-03"
+
+
+def test_the_real_cash_rate_is_the_difference_of_the_two_figures_as_shown():
+    d = _inputs()
+    d["estr"] = _daily([2.447] * 320)
+    d["hicp"] = pd.Series([3.8, 4.0349], index=pd.to_datetime(["2026-09-01", "2026-10-01"]))
+    r = R.evaluate(d, FRI)["r"]["cash"]
+    assert r["hicp"] == 4.03 and r["estr"] == 2.447 and r["real"] == -1.58           # 2.447 - 4.03, not 2.447 - 4.0349
+
+
+def test_rebuilt_weeks_carry_the_day_they_were_rebuilt(tmp_path):
+    b = R.run(_inputs(), dt.date(2026, 12, 9), tmp_path / "h.json", weeks=3)
+    rows = R.load_history(tmp_path / "h.json")
+    assert b["rebuilt_on"] == "2026-12-09" and all(h["read"] == "2026-12-09" for h in rows)
+    b2 = R.run(_inputs(), dt.date(2026, 12, 10), tmp_path / "h.json", weeks=3)       # the next day changes nothing: the rows are locked
+    assert b2["rebuilt_on"] == "2026-12-09" and [h["read"] for h in R.load_history(tmp_path / "h.json")] == ["2026-12-09"] * len(rows)

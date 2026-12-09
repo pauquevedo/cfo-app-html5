@@ -140,28 +140,34 @@ def _qtd(s, quarter_start: dt.date):
 def fx_block(eurusd, world_usd, world_eur, quarter_start: dt.date) -> dict | None:
     """The euro against the dollar, and the same world index in dollars and in euros this quarter.
 
-    `cushion_q` is how many points the euro's fall added to (or its rise took from) the euro investor's return.
-    `check` is what the exchange rate leaves unexplained, in points: the two funds close at different hours and carry
-    different costs, so a small gap is normal and a large one means a data problem.
+    The two funds and the exchange rate are compared on the last day all three have a value (`world.date`): the price
+    source delivers European funds a session later than American ones, and a comparison across different days would
+    mix a market move into the currency effect. `fx_q` is the euro's change against the dollar to that day.
+    `cushion_q` is the gap between the euro and the dollar return. `check` is what the exchange rate leaves
+    unexplained, in points: the two funds close at different hours, so a gap of a point or so is normal and a large
+    one means a data problem. `eurusd` is the rate at its own latest close.
     """
     if eurusd is None or world_usd is None or world_eur is None:
         return None
-    fx = eurusd.dropna()
-    if len(fx) < 22:
+    fx, wu, we = eurusd.dropna(), world_usd.dropna(), world_eur.dropna()
+    if len(fx) < 22 or not len(wu) or not len(we):
         return None
-    fq, fbase = _qtd(fx, quarter_start)
-    uq, _ = _qtd(world_usd, quarter_start)
-    eq, _ = _qtd(world_eur, quarter_start)
+    day = min(fx.index[-1], wu.index[-1], we.index[-1])
+    fxc, wuc, wec = fx[fx.index <= day], wu[wu.index <= day], we[we.index <= day]
+    fq, _ = _qtd(fx, quarter_start)
+    fqc, _ = _qtd(fxc, quarter_start)
+    uq, _ = _qtd(wuc, quarter_start)
+    eq, _ = _qtd(wec, quarter_start)
+
     def dd(s):
-        last = s.dropna().index[-1].date()
-        x = reentry.drawdown(s, last)
+        x = reentry.drawdown(s, s.index[-1].date()) if len(s) else None
         return x and x["dd"]
     check = None
-    if None not in (fq, uq, eq):
-        check = _r(((1 + eq / 100) * (1 + fq / 100) - (1 + uq / 100)) * 100)
+    if None not in (fqc, uq, eq):
+        check = _r(((1 + eq / 100) * (1 + fqc / 100) - (1 + uq / 100)) * 100)
     return {"eurusd": {"last": _r(fx.iloc[-1], 4), "date": _iso(fx.index[-1]), "m": _r((fx.iloc[-1] / fx.iloc[-22] - 1) * 100), "q": fq,
                        "vs200": _r((fx.iloc[-1] / fx.iloc[-200:].mean() - 1) * 100) if len(fx) >= 200 else None},
-            "world": {"usd": {"q": uq, "dd": dd(world_usd)}, "eur": {"q": eq, "dd": dd(world_eur)},
+            "world": {"date": _iso(day), "usd": {"q": uq, "dd": dd(wuc)}, "eur": {"q": eq, "dd": dd(wec)}, "fx_q": fqc,
                       "cushion_q": _r(eq - uq) if None not in (eq, uq) else None, "check": check}}
 
 

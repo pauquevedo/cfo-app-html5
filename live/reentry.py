@@ -12,6 +12,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import math
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import pandas as pd
@@ -60,19 +61,81 @@ def week_close(s, friday: dt.date):
     return (_iso(t.index[-1]), float(t.iloc[-1])) if len(t) else None
 
 
-def finality(d: dict, friday: dt.date, today: dt.date, grace: int = 6):
-    """(final, pending). A week is final once every daily input has an observation dated on or after its Friday.
+# Inputs that trade, or are published, on the same days. When none of a calendar has a value dated on the Friday,
+# that Friday was a holiday for it and its week ended on its last session. "+" names a second calendar whose members
+# count as witnesses: on a public holiday that closes Amsterdam or stops the euro overnight rate, Frankfurt is closed too.
+CALENDARS = {"us_shares": ("spy", "rsp", "xlp", "vix", "vix3m"), "us_bonds": ("hy", "ccc", "y10", "move"),
+             "frankfurt": ("world_eur", "xeon", "fund:EUDV", "fund:SXXP", "fund:EGOV"), "amsterdam": ("fund:TDIV", "fund:EGOVS", "+frankfurt"),
+             "euro_rate": ("estr", "+frankfurt")}
+SETTLE_DAYS = 4          # Tuesday: by then every value that exists for the Friday has been published
+FRESH_SHARE = 0.9        # of the basket's stocks must have a close in the last three sessions of the week
 
-    After `grace` days it is locked with whatever is in, and the inputs still missing stay listed.
+
+def _last_day(s):
+    s = None if s is None else s.dropna()
+    return s.index[-1].date() if s is not None and len(s) else None
+
+
+def _watched(d: dict) -> dict:
+    """The daily series a week waits for: the twelve named inputs and the funds of light five (RSP is already named)."""
+    out = {k: d[k] for k in DAILY if k in d}
+    for sid, s in (d.get("sleeves") or {}).items():
+        if sid != "RSP":
+            out["fund:" + sid] = s
+    return out
+
+
+def _closed_on_friday(k: str, series: dict, friday: dt.date) -> bool:
+    """True when the input has values in the week but its calendar shows no value at all dated on the Friday.
+
+    It takes two series with values in that week to say so: one series that stops early is late, not on holiday."""
+    cal = next((m for m in CALENDARS.values() if k in m), None)
+    if cal is None:
+        return False
+    names = []
+    for m in cal:
+        names += list(CALENDARS[m[1:]]) if m.startswith("+") else [m]
+    monday, fri = pd.Timestamp(friday - dt.timedelta(days=4)), pd.Timestamp(friday)
+    here = {m: series[m].dropna() for m in names if series.get(m) is not None}
+    in_week = [m for m, s in here.items() if len(s[(s.index >= monday) & (s.index <= fri)])]
+    on_friday = [m for m, s in here.items() if fri in s.index]
+    return k in in_week and not on_friday and len(in_week) >= 2
+
+
+def finality(d: dict, friday: dt.date, today: dt.date, grace: int = 6):
+    """(final, pending). A week is final once each input it waits for has its closing value of that week.
+
+    That is a value dated on or after the Friday or, from Tuesday on, the last session of a week whose Friday was a
+    holiday for that input's market. The stocks of the basket count as in when nine in ten of them have a close in the
+    last three sessions of the week. After `grace` days the week is locked with whatever is in, and what is still
+    missing stays listed.
     """
-    pending = []
-    for k in DAILY:
-        if k not in d:
+    series, pending = _watched(d), []
+    settled = (today - friday).days >= SETTLE_DAYS
+    for k, s in series.items():
+        last = _last_day(s)
+        if last is not None and last >= friday:
             continue
-        s = None if d[k] is None else d[k].dropna()
-        if s is None or not len(s) or s.index[-1].date() < friday:
-            pending.append(k)
+        if settled and _closed_on_friday(k, series, friday):
+            continue
+        pending.append(k)
+    closes = d.get("closes") or {}
+    if closes:
+        floor = friday - dt.timedelta(days=2)
+        fresh = sum(1 for s in closes.values() if (_last_day(s) or dt.date.min) >= floor)
+        if fresh < FRESH_SHARE * len(closes):
+            pending.append("stocks")
     return (not pending or (today - friday).days >= grace), pending
+
+
+def short_weeks(d: dict, friday: dt.date) -> dict:
+    """{input: day} for the inputs whose last value of the week is dated before the Friday (a holiday, or a value that never came)."""
+    out = {}
+    for k, s in _watched(d).items():
+        c = week_close(s, friday)
+        if c and c[0] < friday.isoformat():
+            out[k] = c[0]
+    return out
 
 
 # ---------- the five rules ----------
@@ -351,13 +414,16 @@ def evaluate(d: dict, friday: dt.date, rebuilt: bool = False) -> dict:
     e, hicp = _upto(g("estr"), friday), g("hicp")
     known = hicp_known(hicp, friday) if rebuilt else ((hicp.dropna().index[-1].strftime("%Y-%m"), float(hicp.dropna().iloc[-1])) if hicp is not None and len(hicp.dropna()) else None)
     estr = _r(e.iloc[-1], 3) if e is not None and len(e) else None
-    real = _r(estr - known[1]) if estr is not None and known else None
+    shown = _r(known[1]) if known else None                 # inflation as the page prints it, two decimals
+    real = None
+    if estr is not None and shown is not None:               # decimal arithmetic: 2.445 - 4.03 is -1.585 and reads -1.59
+        real = float((Decimal(str(estr)) - Decimal(str(shown))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
     for sid, s in (g("sleeves") or {}).items():
         sr = sleeve_reading(s, g("basket_w"), g("xeon"), friday)
         if sr:
             row["sleeves"].append(dict({"id": sid}, **sr))
     n_ok = sum(1 for s in row["sleeves"] if s["ok"]) if row["sleeves"] else None
-    put("cash", light_cash(real, n_ok), {"estr": estr, "hicp": _r(known[1]) if known else None, "hicp_month": known[0] if known else None, "real": real,
+    put("cash", light_cash(real, n_ok), {"estr": estr, "hicp": shown, "hicp_month": known[0] if known else None, "real": real,
                                          "n": n_ok, "of": len(row["sleeves"])})
     return row
 
@@ -387,7 +453,7 @@ def weeks_same(history: list, key: str) -> int:
     return n
 
 
-def backfill(d: dict, friday: dt.date, weeks: int = 26, history: list | None = None) -> list:
+def backfill(d: dict, friday: dt.date, weeks: int = 26, history: list | None = None, today: dt.date | None = None) -> list:
     """Rows for the weeks before `friday` that are not on file, rebuilt from today's data and flagged as such.
 
     A week left provisional by a missed run is rebuilt and locked too. Weeks already final are left alone.
@@ -399,6 +465,8 @@ def backfill(d: dict, friday: dt.date, weeks: int = 26, history: list | None = N
         if old and old.get("final"):
             continue
         row = dict(evaluate(d, f, rebuilt=True), final=True, rebuilt=True)
+        if today is not None:
+            row["read"] = today.isoformat()                  # the day this past week was rebuilt
         out = [h for h in out if h["week"] != row["week"]] + [row]
     return sorted(out, key=lambda h: h["week"])
 
@@ -409,7 +477,10 @@ def block(row: dict, history: list, final: bool, pending: list, asof: dt.date, w
     counts = {c: sum(1 for s in sig if s["status"] == c) for c in ("green", "amber", "red")}
     counts["none"] = sum(1 for s in sig if s["status"] is None)
     c = row["r"].get("cash", {})
+    shown = history[-weeks:]
+    rebuilt = [h.get("read") for h in shown if h.get("rebuilt") and h.get("read")]
     return {"asof": asof.isoformat(), "week": row["week"], "week_ending": row["end"], "final": bool(final), "pending": list(pending), "rules": RULES,
+            "short": dict(row.get("short") or {}), "rebuilt_on": max(rebuilt) if rebuilt else None,
             "span": len(history), "signals": sig, "counts": counts, "cash": {k: c.get(k) for k in ("estr", "hicp", "hicp_month", "real")}, "sleeves": row.get("sleeves", []),
             "history": [[h["week"], 1 if h.get("final") else 0, 1 if h.get("rebuilt") else 0] + [(h["s"].get(k) or "")[:1] for k in LIGHTS] for h in history[-weeks:]]}
 
@@ -420,11 +491,12 @@ def run(d: dict, today: dt.date, path, weeks: int = 26) -> dict:
     A locked week is served from the file, so later data (or revisions) cannot move a light between two weekly closes.
     """
     friday = week_friday(today)
-    hist = backfill(d, friday, weeks, load_history(path))
+    hist = backfill(d, friday, weeks, load_history(path), today)
     row = next((h for h in hist if h["week"] == friday.isoformat() and h.get("final")), None)
     if row is None:
         row = evaluate(d, friday)
         row["final"], row["pending"] = finality(d, friday, today)
+        row["short"], row["read"] = short_weeks(d, friday), today.isoformat()
         hist = update_history(hist, row)
     save_history(path, hist)
     return block(row, hist, row["final"], row.get("pending", []), today, weeks)

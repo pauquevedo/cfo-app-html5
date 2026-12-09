@@ -114,3 +114,18 @@ def test_build_keeps_going_when_a_series_is_missing():
     out = I.build(closes, {k: "chips" for k in closes}, series, dt.date(2026, 10, 6), dt.date(2026, 12, 9))
     assert out["breadth"]["all"]["n"] == 6 and out["term"] is None and out["move"] is None
     assert [r["id"] for r in out["rs"]] == ["ai_xlp", "rsp_spy"] and out["asof"] == "2026-12-08" and len(out["breadth_w"]) == 52
+
+
+def test_dollar_effect_is_measured_to_the_last_day_all_three_series_share():
+    idx = pd.bdate_range(end="2026-12-08", periods=300)
+    fx = pd.Series([1.10 - 0.0001 * i for i in range(300)], index=idx)
+    eur_full = pd.Series([100 + 0.05 * i for i in range(300)], index=idx)
+    eur_full.iloc[-1] *= 1.03                                    # a 3% day in the euro fund that the price source has not delivered yet
+    usd = eur_full * fx
+    eur = eur_full.iloc[:-1]                                     # the euro fund stops one session earlier
+    f = I.fx_block(fx, usd, eur, dt.date(2026, 10, 1))
+    w = f["world"]
+    assert w["date"] == "2026-12-07" and abs(w["check"]) <= 0.02
+    q0 = idx[idx < pd.Timestamp("2026-10-01")][-1]
+    assert w["usd"]["q"] == round((usd.iloc[-2] / usd[q0] - 1) * 100, 2) and w["fx_q"] == round((fx.iloc[-2] / fx[q0] - 1) * 100, 2)
+    assert f["eurusd"]["date"] == "2026-12-08" and f["eurusd"]["last"] == round(float(fx.iloc[-1]), 4)      # the rate itself stays at its latest
