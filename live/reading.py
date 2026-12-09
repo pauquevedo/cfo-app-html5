@@ -57,7 +57,7 @@ Rules:
 - Use only numbers that appear in the JSON, rounded as they appear or to one decimal. Do not compute new numbers (no sums, differences or ratios) and do not bring in any figure from memory.
 - No advice: never say buy, sell, or what anyone should do. Describe conditions and what they usually mean.
 - Plain English, short sentences, no jargon a CFO would not use. Each field at most 60 words; "together" at most 90.
-- Say when signals disagree. Do not predict prices. Say "in the last session", never "yesterday".
+- Say when signals disagree. Do not predict prices. Say "in the last session", never "yesterday". Say "50-session" and "200-session" average, not "50-day" or "200-day".
 
 Return only a JSON object with these string fields:
 "lead": one sentence, the main conclusion for today.
@@ -200,7 +200,7 @@ AD_PROMPT = """You are a senior ad-tech analyst writing for executives of a mobi
 Rules:
 - Use only numbers that appear in the JSON. Do not compute new numbers and do not bring in any figure or fact from memory; when you mention news, it must be one of the headlines.
 - No advice: never say buy, sell, or what anyone should do.
-- Plain English, short sentences. Each field at most 70 words. Say "in the last session", never "yesterday".
+- Plain English, short sentences. Each field at most 70 words. Say "in the last session", never "yesterday". Say "50-session" and "200-session" average, not "50-day" or "200-day".
 
 Return only a JSON object with these string fields:
 "lead": one or two sentences: the main story in ad tech right now.
