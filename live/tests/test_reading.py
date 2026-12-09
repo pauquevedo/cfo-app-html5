@@ -62,3 +62,8 @@ def test_adtech_facts_and_reading_are_checked_like_the_markets_reading():
     doc = run_adtech(D, news, {"claude": ("m", fine, "k")})
     m = doc["models"]["claude"]
     assert "lead" in m["texts"] and "watch" not in m["texts"]
+
+
+def test_numbers_with_thousands_commas_in_headlines_are_allowed():
+    f = {"headlines": [{"title": "Rep. sells up to $15,000 of TBLA"}]}
+    assert checked({"lead": "A lawmaker sold up to $15,000 of Taboola."}, f, ("lead",))[0]

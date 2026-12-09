@@ -113,8 +113,8 @@ def allowed_numbers(f):
             for v in x:
                 walk(v)
         elif isinstance(x, str):
-            for n in re.findall(r"\d+(?:\.\d+)?", x):
-                out.add(float(n))  # dates and labels inside the facts
+            for n in re.findall(r"\d+(?:,\d{3})*(?:\.\d+)?", x):
+                out.add(float(n.replace(",", "")))  # dates, labels and headline figures inside the facts
     walk(f)
     return out
 
