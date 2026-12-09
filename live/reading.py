@@ -57,7 +57,7 @@ Rules:
 - Use only numbers that appear in the JSON, rounded as they appear or to one decimal. Do not compute new numbers (no sums, differences or ratios) and do not bring in any figure from memory.
 - No advice: never say buy, sell, or what anyone should do. Describe conditions and what they usually mean.
 - Plain English, short sentences, no jargon a CFO would not use. Each field at most 60 words; "together" at most 90.
-- Say when signals disagree. Do not predict prices.
+- Say when signals disagree. Do not predict prices. Say "in the last session", never "yesterday".
 
 Return only a JSON object with these string fields:
 "lead": one sentence, the main conclusion for today.
@@ -151,6 +151,7 @@ def checked(raw, f):
         if not isinstance(v, str) or not v.strip():
             dropped.append(k); continue
         v = " ".join(v.split())
+        v = re.sub(r"\byesterday\b", "in the last session", v, flags=re.I)  # the last session is not always yesterday
         if len(v.split()) > 110:
             dropped.append(k + ":long"); continue
         if ADVICE.search(v):

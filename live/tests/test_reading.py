@@ -44,3 +44,8 @@ def test_run_never_raises_and_records_missing_keys_and_errors():
 def test_labels_and_years_are_not_mistaken_for_figures():
     t = "Chips trail the S&P 500 and few stocks hold their 50-day or 200-day averages in 2026."
     assert checked({"semis": t}, F)[0] == {"semis": t}
+
+
+def test_yesterday_becomes_the_last_session():
+    out, _ = checked({"layers": "Apps rose yesterday while chips fell."}, F)
+    assert out["layers"] == "Apps rose in the last session while chips fell."
