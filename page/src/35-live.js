@@ -1,5 +1,5 @@
 // Loading of the three data files, basket paths for the charts, and the macro table rows.
-var LIVE = null, NEWS = null, ANA = null, LIVE_MSG = '', LOADING = true, LIVE_ERR = false;
+var LIVE = null, NEWS = null, ANA = null, READ = null, LIVE_MSG = '', LOADING = true, LIVE_ERR = false;
 function loadLive(manual) {
   if (manual) { LIVE_MSG = 'Checking for a newer snapshot…'; draw(); }
   var failed = false;
@@ -8,9 +8,10 @@ function loadLive(manual) {
   var LIVE_BASE = 'https://raw.githubusercontent.com/pauquevedo/cfo-app-html5/live-data/live/out/';
   var pn = get(LIVE_BASE + 'news.json').then(function (n) { NEWS = n; }).catch(function () {});
   var pl = get(LIVE_BASE + 'latest.json').then(function (d) { var prev = LIVE && LIVE.asof_utc; LIVE = d; LIVE_ERR = false; return prev; }, function () { failed = true; LIVE_ERR = !LIVE; return null; });
+  var pr = get(LIVE_BASE + 'reading.json').then(function (r) { READ = r; }).catch(function () {});
   var pa = get('./data/analysis.json').then(function (a) { ANA = a; }).catch(function () {});
   // All files are awaited so the first full render happens once.
-  return Promise.all([pl, pn, pa]).then(function (r) {
+  return Promise.all([pl, pn, pa, pr]).then(function (r) {
     LOADING = false;
     var now = new Date(), t = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);      // 24-hour, the reader's own time
     LIVE_MSG = !manual ? '' : failed ? 'The data file could not be reached. Showing the last snapshot.' : r[0] === LIVE.asof_utc ? 'Checked at ' + t + ', your time: no newer snapshot yet.' : 'New snapshot loaded at ' + t + ', your time.';

@@ -730,3 +730,14 @@ nav.bar{margin-bottom:8px}
 .nl .pic img{width:100%;height:100%;object-fit:cover;display:block}
 .nl .credit{margin-top:10px;font-size:12px;color:var(--ink-3)}
 @media(max-width:600px){.nl li.has-pic{grid-template-columns:24px minmax(0,1fr)}.nl li.has-pic .pic{grid-column:2;width:100%;margin-bottom:14px}.nl li.has-pic>div{grid-column:2}}
+
+/* the written reading under the Markets headline */
+.reading{display:grid;gap:24px;padding:32px 0 8px;border-top:1px solid var(--rule)}
+.rd-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px}
+.rd-who{display:flex;gap:8px}
+.rd-lead{font:600 clamp(20px,1.9vw,26px)/1.35 var(--f-display);max-width:46ch;color:var(--ink)}
+.rd-tog{background:var(--well);border-radius:14px;padding:22px 26px;max-width:80ch}
+.rd-tog h4,.rd-c h4{font:700 13px/1.3 var(--f-text);color:var(--ink-3);margin-bottom:8px}
+.rd-tog p{font-size:17px;line-height:1.6}
+.rd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px 40px}
+.rd-c p{font-size:16px;line-height:1.6;color:var(--ink-2)}

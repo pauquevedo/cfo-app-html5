@@ -1,3 +1,22 @@
+// The written reading: Claude and Gemini each read the same public figures every morning (live/reading.py on the daily job).
+// Every number they write was checked against those figures; a text that failed the check is not shown.
+var READ_PARTS = [['ai', 'The AI basket'], ['semis', 'Chips against the S&P 500'], ['vix', 'Volatility (VIX)'], ['hy', 'Credit: high yield and CCC'], ['y10', 'The 10-year yield and the curve'], ['layers', 'Energy, chips, infrastructure, applications'], ['breadth', 'Breadth: how many stocks hold their averages']];
+var READ_NAMES = { claude: 'Claude', gemini: 'Gemini' };
+function readingBlock(S) {
+  if (!READ || !READ.models) return '';
+  var ks = Object.keys(READ.models).filter(function (k) { var m = READ.models[k]; return m.ok && m.texts && Object.keys(m.texts).length; });
+  if (!ks.length) return '';
+  var who = ks.indexOf(S.rdr) >= 0 ? S.rdr : ks[0], M = READ.models[who], T = M.texts;
+  var h = '<div class="reading"><div class="rd-top"><h3 class="ft ft-l">What today\u2019s moves imply</h3>';
+  if (ks.length > 1) h += pills(ks.map(function (k) { return { id: k, label: READ_NAMES[k], on: k === who, pick: function () { C.setState({ rdr: k }); } }; }), 'rdr');
+  h += '</div>';
+  if (T.lead) h += '<p class="rd-lead">' + esc(T.lead) + '</p>';
+  if (T.together) h += '<div class="rd-tog"><h4>Read together</h4><p>' + esc(T.together) + '</p></div>';
+  h += '<div class="rd-grid">' + READ_PARTS.filter(function (p) { return T[p[0]]; }).map(function (p) { return '<div class="rd-c"><h4>' + p[1] + '</h4><p>' + esc(T[p[0]]) + '</p></div>'; }).join('') + '</div>';
+  h += '<p class="note">Written by ' + READ_NAMES[who] + ' (' + esc(M.model) + ') from this morning\u2019s figures' + (READ.asof_utc ? ', ' + ago(READ.asof_utc, Date.now()) : '') + '. Every number in it was checked against the data file; a paragraph that failed the check is left out. ' +
+    (ks.length > 1 ? 'The two models write without seeing each other. ' : '') + 'A reading, not a forecast. Not investment advice.</p></div>';
+  return h;
+}
 // Colour palette: a row of swatches above the tabs. Each one sets the page's accent colours; red and green stay reserved for risk.
 var PALETTES = [
   ['Navy', { band: '#0b1f4b', cool: '#257de0', c1: '#257de0', c2: '#00b894', c3: '#6a4ce2' }],
@@ -155,6 +174,7 @@ function marketsSection(S, v, D) {
   var HT = heroText(S, v, D);
   h += '<div class="stack-s"><h3 class="ft lead">' + HT.h + '</h3><p class="fs fs-l">' + HT.dek + '</p>' + kpiRow(S, v, D) +
     (LIVE ? '<p class="note">The first and third figures follow the period; the others show the latest reading.' + (lagNote() ? ' ' + esc(lagNote()) : '') + '</p>' : '') + '</div>';
+  h += readingBlock(S);
   h += '<div class="stack-s"><h3 class="ft ft-l">' + best.name + ' did best ' + per + ' (' + num(best.chg, dg(best.chg)) + '); ' + worst.name.toLowerCase() + ' did worst (' + num(worst.chg, dg(worst.chg)) + ')</h3>';
   h += '<p class="fs">Equal-weight baskets in local currency, dividends included. Change since the start of the period; the grey line is all ' + D.n + ' stocks. The four panels share one scale.' + chNote(S) + '</p></div>';
   if (D.paths) {
