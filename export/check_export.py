@@ -50,6 +50,12 @@ async def main():
     ok('file exists', EXPORT.exists(), EXPORT)
     if not EXPORT.exists(): return
     raw = EXPORT.read_text(encoding='utf-8'); size = len(raw.encode())
+    # review of phase 3: the opening list must not call covered figures missing, and must date the rows added by hand
+    _nc = re.search(r'<li><b>Not covered[^<]*</b>(.*?)</li>', raw, re.S); _nct = _nc.group(1) if _nc else ''
+    ok("the opening list does not call valuation, capex or GPU rents missing, and says which figures are dated research", bool(_nc) and 'capex' not in _nct.lower()
+       and 'Forward valuations' not in _nct and 'only valuation here' not in raw and 'dated research' in _nct.lower(), _nct[:400])
+    _ana = json.load(open(DATA / 'analysis.json')); _rd = (_ana.get('ref') or {}).get('read')
+    ok('the opening list says when the dated rows were looked up', bool(_rd) and ('looked up by Claude on ' + fmt_d(_rd)) in raw.split('How the numbers are built')[0], _rd)
     ok('starts as an HTML5 document', raw.lstrip().lower().startswith('<!doctype html>'))
     ok('size is reasonable (60 KB to 600 KB)', 60_000 < size < 600_000, f'{size} bytes')
     ok('self-contained: no script, no outside stylesheet, image, frame or fetch', not re.search(r'<script|<link\b|<img\b|<iframe|<object|<embed|\bsrc=|@import|url\(|fetch\(', raw, re.I), re.findall(r'<script|<link\b|<img\b|<iframe|\bsrc=|@import|url\(', raw, re.I)[:5])

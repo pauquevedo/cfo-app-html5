@@ -27,7 +27,7 @@ function valRefBlock() {
   if (e) rows.push(['Earnings-yield premium over the 10-year, reported earnings', sgn(e.v, 2, ' pt'), '–', 'Median ' + sgn(e.median, 2, ' pt') + '<small>Range ' + sgn(e.lo, 2, '') + ' to ' + sgn(e.hi, 2, ' pt') + '</small>', refDate(e, true), srcs(e.src)]);
   return h + '<h4 class="ft">Against history</h4>' + table(['Reading', ['Now', 'r'], ['5-year average', 'r'], ['10-year average or median', 'r'], 'Date', 'Source'], rows, { min: 760, cls: 't-lab' }) +
     '<p class="note">' + (e ? 'The premium on reported earnings uses Robert Shiller’s monthly data: trailing reported earnings over the month’s average price, minus the 10-year Treasury yield (FRED), ' + ldate(e.from) + ' to ' + ldate(e.to) + '. ' +
-    'It is the reference the first light compares with: the light counts that leg only when this reading is at or above its median and the reference is less than 100 days old. The live figure above uses Yahoo’s trailing P/E, which counts earnings differently and has no history to compare with. ' : '') +
+    'It is the reference the first light compares with: the light counts that leg only when this reading is at or above its median and is dated within the 100 days up to the week’s Friday. The live figure above uses Yahoo’s trailing P/E, which counts earnings differently and has no history to compare with. ' : '') +
     refTag() + '</p>';
 }
 
@@ -44,25 +44,36 @@ function euroRefBlock() {
 }
 
 // --- the mobile user-acquisition and performance ad-tech cohort (inside the peers toggle)
+function coName(sym) { return COH[sym] || esc(sym); }
+function rdIso() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function coRec(sym) { return sym === 'META' ? (LIVE.companies || []).filter(function (c) { return c.t === 'META'; })[0] : asset(sym); }
 function cohortBlock(S, v, evcNext) {
   var C = LIVE && LIVE.evc && LIVE.evc.cohort;
   if (!C || !C.length) return '<div class="stack-s"><h3 class="ft">Mobile user-acquisition and performance ad-tech leaders</h3><p class="fs">Not available in this snapshot: the leaders’ results dates were not read.</p></div>';
+  var today = rdIso(), info = (LIVE.evc.profile && LIVE.evc.profile.info) || {}, evcEst = info.isEarningsDateEstimate !== false;
   var rows = C.map(function (c) {
-    var r = coRec(c.sym), ch = r ? aCh(r, S) : null;
-    return ['<span class="hi">' + (COH[c.sym] || esc(c.sym)) + '</span> <small class="mute" style="display:inline">' + esc(c.sym) + '</small>', fin(ch) ? chg(ch, dg(ch)) : '–', r && fin(r.ma200) ? chg(r.ma200) : '–',
-      c.last ? ldate(c.last) : '–', c.next ? ldate(c.next) + ' <small class="mute" style="display:inline">' + (c.est ? 'estimate' : 'confirmed') + '</small>' : 'No date yet'];
+    var r = coRec(c.sym), ch = r ? aCh(r, S) : null, gone = !c.next && !c.last;
+    return ['<span class="hi">' + coName(c.sym) + '</span> <small class="mute" style="display:inline">' + esc(c.sym) + '</small>', fin(ch) ? chg(ch, dg(ch)) : '–', r && fin(r.ma200) ? chg(r.ma200) : '–',
+      gone ? 'Not available' : c.last ? ldate(c.last) : '–', gone ? 'Not available' : c.next ? ldate(c.next) + ' <small class="mute" style="display:inline">' + (c.est ? 'estimate' : 'confirmed') + '</small>' : 'No date yet'];
   });
-  var dated = C.filter(function (c) { return c.next; }).sort(function (a, b) { return a.next < b.next ? -1 : 1; }), first = dated[0];
-  var before = evcNext ? dated.filter(function (c) { return c.next < evcNext; }).length : 0, none = C.filter(function (c) { return !c.next; }).map(function (c) { return COH[c.sym] || c.sym; });
-  var q = first ? pq(COH[first.sym] + ' reports first, on ' + ldate(first.next) + (evcNext ? '; ' + (before === C.length ? 'all ' + nWord(C.length) : nWord(before) + ' of the ' + nWord(C.length)) + ' report before Entravision’s estimated ' + ldate(evcNext) : '') + '.',
-    'Their results and guidance show where advertising budgets are moving before Entravision reports its own.' + (none.length ? ' ' + andList(none) + ' ha' + (none.length > 1 ? 've' : 's') + ' no date yet.' : '')) : '';
+  // Only dates still ahead of the reader count, Entravision's included: the snapshot can be read days later.
+  var up = C.filter(function (c) { return c.next && c.next >= today; }).sort(function (a, b) { return a.next < b.next ? -1 : a.next > b.next ? 1 : 0; });
+  var evcN = evcNext && evcNext >= today ? evcNext : null, tot = C.length, q;
+  var nodate = C.filter(function (c) { return !c.next && c.last; }).map(function (c) { return coName(c.sym); }), nodata = C.filter(function (c) { return !c.next && !c.last; }).map(function (c) { return coName(c.sym); });
+  if (up.length) {
+    var f = up.filter(function (c) { return c.next === up[0].next; }), n = evcN ? up.filter(function (c) { return c.next < evcN; }).length : 0;
+    q = pq(andList(f.map(function (c) { return coName(c.sym); })) + (f.length > 1 ? ' report' : ' reports') + ' first, on ' + ldate(up[0].next) +
+      (evcN ? '; ' + (n === tot ? 'all ' + nWord(tot) + ' report' : n === 0 ? 'none of the ' + nWord(tot) + ' reports' : nWord(n) + ' of the ' + nWord(tot) + (n === 1 ? ' reports' : ' report')) +
+        ' before Entravision’s ' + (evcEst ? 'estimated ' + ldate(evcN) : 'results on ' + ldate(evcN)) : '') + '.',
+      'Their results and guidance show where advertising budgets are moving before Entravision reports its own.' + (nodate.length ? ' ' + andList(nodate) + ' ha' + (nodate.length > 1 ? 've' : 's') + ' no date yet.' : '') +
+      (nodata.length ? ' Yahoo gave no results dates for ' + andList(nodata) + ' in this snapshot.' : ''));
+  } else q = '<p class="fs">' + (nodata.length === tot ? 'Not available: Yahoo gave no results dates for the ' + nWord(tot) + ' leaders in this snapshot.' : 'None of the ' + nWord(tot) + ' has a results date ahead on Yahoo yet.') + '</p>';
   return '<div class="stack-s"><h3 class="ft">Mobile user-acquisition and performance ad-tech leaders</h3>' + q + table(['Company', ['Change, ' + v.winLabel, 'r'], ['Against its 200-session average', 'r'], 'Last results', 'Next results'], rows, { min: 640 }) +
     '<p class="note">Prices and results dates from Yahoo Finance; a date marked estimate is Yahoo’s, not yet confirmed by the company. ' + tag('live', 'Live: Yahoo Finance') + '</p></div>';
 }
 function cohortTeaser() {
-  var C = LIVE && LIVE.evc && LIVE.evc.cohort, d = (C || []).filter(function (c) { return c.next; }).sort(function (a, b) { return a.next < b.next ? -1 : 1; });
-  return d.length ? '; ' + (COH[d[0].sym] || d[0].sym) + ' reports first, on ' + ldate(d[0].next, false) : '';
+  var t = rdIso(), C = LIVE && LIVE.evc && LIVE.evc.cohort, d = (C || []).filter(function (c) { return c.next && c.next >= t; }).sort(function (a, b) { return a.next < b.next ? -1 : 1; });
+  return d.length ? '; ' + coName(d[0].sym) + ' reports first, on ' + ldate(d[0].next, false) : '';
 }
 
 // --- debt and cash (Entravision tab)
@@ -98,10 +109,12 @@ function debtBlock() {
 // --- short interest over time (Entravision tab)
 function shortData() { var H = LIVE && LIVE.evc && LIVE.evc.short_hist; return Array.isArray(H) && H.length ? H : null; }
 function sh(x) { return fx(x / 1e6, 1) + 'm'; }
-function shortTeaser() { var H = shortData(), L = H[H.length - 1]; return sh(L.shares) + ' shares short' + (L.pct_float != null ? ' (' + fx(L.pct_float, 1) + '% of the float)' : '') + ' on ' + ldate(L.date, false); }
+function evcFloat() { var i = LIVE && LIVE.evc && LIVE.evc.profile && LIVE.evc.profile.info; return i && i.floatShares ? i.floatShares : null; }
+function shPct(r) { var f = evcFloat(); return f ? r.shares / f * 100 : r.pct_float; }
+function shortTeaser() { var H = shortData(), L = H[H.length - 1]; return sh(L.shares) + ' shares short' + (shPct(L) != null ? ' (' + fx(shPct(L), 1) + '% of the free float)' : '') + ' on ' + ldate(L.date, false); }
 function shortBlock() {
   var H = shortData(), L = H[H.length - 1], P = H.length > 1 ? H[H.length - 2] : null, h = '';
-  h += pq(sh(L.shares) + ' Entravision shares were sold short on ' + ldate(L.date) + (L.pct_float != null ? ': ' + fx(L.pct_float, 1) + '% of the free float' : '') + (L.days != null ? ', ' + fx(L.days, 1) + ' days of average trading to buy back' : '') + '.',
+  h += pq(sh(L.shares) + ' Entravision shares were sold short on ' + ldate(L.date) + (shPct(L) != null ? ': ' + fx(shPct(L), 1) + '% of the free float' : '') + (L.days != null ? ', ' + fx(L.days, 1) + ' days of average trading to buy back' : '') + '.',
     (P ? (L.shares < P.shares ? 'Down' : L.shares > P.shares ? 'Up' : 'Unchanged') + ' from ' + sh(P.shares) + ' on ' + ldate(P.date) + '. ' : '') + 'A high or rising short interest means more investors are betting on a fall; it also means more buying if they close their bets.');
   if (H.length >= 3) {
     var n = H.length, vals = H.map(function (r) { return +(r.shares / 1e6).toFixed(3); }), lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
@@ -111,13 +124,15 @@ function shortBlock() {
       tbl: tblOf('Settlement date', H.map(function (r) { return ldate(r.date); }), [{ name: 'Shares sold short, millions', data: vals }], function (x) { return x.toFixed(2); }) });
   }
   h += table(['Settlement date', ['Shares sold short', 'r'], ['Share of the free float', 'r'], ['Days to cover', 'r']], H.slice().reverse().map(function (r) {
-    return [ldate(r.date), sh(r.shares), r.pct_float == null ? '–' : fx(r.pct_float, 1) + '%', r.days == null ? '–' : fx(r.days, 1)]; }), { min: 520 });
+    var x = shPct(r); return [ldate(r.date), sh(r.shares), x == null ? '–' : fx(x, 1) + '%', r.days == null ? '–' : fx(r.days, 1)]; }), { min: 520 });
   return h + '<p class="note">' + (H.length < 3 ? 'The record keeps one row per settlement date and grows twice a month, as exchanges publish short interest; the chart appears from the third reading. ' : '') +
+    (evcFloat() ? 'The share of the free float divides each reading by the ' + fx(evcFloat() / 1e6, 1) + 'm free-float shares Yahoo lists today, as the figure at the top of the tab does' +
+      (L.pct_float != null && Math.abs(L.pct_float - shPct(L)) >= 0.1 ? '; Yahoo’s own percentage, ' + fx(L.pct_float, 1) + '% on ' + ldate(L.date) + ', uses a smaller float from another data provider' : '') + '. ' : '') +
     'Days to cover is shares sold short over average daily volume. A dash means Yahoo did not give that figure for that date. ' + tag('live', 'Live: Yahoo Finance') + '</p>';
 }
 
 // --- cloud and GPU rental prices (Entravision tab)
-function computeTeaser() { var a = refRow('gpu', 'h100'), y = refRow('gpu', 'h100y'); return a ? 'H100 rent $' + fx(a.v, 2) + ' an hour on ' + ldate(a.date, false) + (y ? '; up ' + fx((y.v / y.prev - 1) * 100, 0) + '% in a year' : '') : 'Not available in this snapshot'; }
+function computeTeaser() { var a = refRow('gpu', 'h100'), y = refRow('gpu', 'h100y'); return a ? 'H100 rent $' + fx(a.v, 2) + ' an hour on ' + ldate(a.date, false) + (y ? '; ' + fx((y.v / y.prev - 1) * 100, 0) + '% above a year earlier on ' + ldate(y.date, false) : '') : 'Not available in this snapshot'; }
 function computeBlock() {
   var a = refRow('gpu', 'h100'), y = refRow('gpu', 'h100y'), b = refRow('gpu', 'b200'), m = refRow('gpu', 'multi'), e = refRow('gpu', 'evc_cloud'), h = '', rows = [];
   if (a) h += pq('Renting an Nvidia H100 costs $' + fx(a.v, 2) + ' an hour on Silicon Data’s index (' + ldate(a.date) + ')' + (y ? '; at $' + fx(y.v, 2) + ' on ' + ldate(y.date) + ' it was ' + fx((y.v / y.prev - 1) * 100, 0) + '% above a year earlier' : '') +

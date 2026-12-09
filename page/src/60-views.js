@@ -314,6 +314,7 @@ function problemTxt(e) {
   if (/^liquidity/.test(e)) return 'the Fed’s net liquidity could not be read';
   if (/^sec evc facts/.test(e)) return 'Entravision’s debt and cash from the SEC could not be read';
   if (/^short record/.test(e)) return 'the short-interest record could not be updated';
+  if (/^dated research/.test(e)) return 'the dated research file, with the premium reference of the first light, could not be read';
   if (/^bundesbank/.test(e)) return 'German yields from the Bundesbank could not be read';
   if (/^phase-two/.test(e)) return 'valuation, capex, liquidity and the euro pulse could not be computed';
   if (/^sec /.test(e)) return 'some SEC filings could not be read';

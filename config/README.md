@@ -16,3 +16,5 @@
   - `tactical`: IA y semiconductores (luz 4).
 
 **Quién lo lee:** solo `tools/tranches.py`, que imprime en la terminal qué tramo desbloquea cada luz verde esta semana. La página, el export y el job diario no lo leen nunca, y una prueba (`tools/tests/test_tranches.py`) lo comprueba. Es aritmética sobre tus propias reglas, no asesoramiento de inversión.
+
+**No se sube a GitHub:** `.gitignore` lo excluye, así que se queda en el ordenador donde lo crees.

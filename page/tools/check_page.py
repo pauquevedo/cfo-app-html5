@@ -329,7 +329,7 @@ async def phase_three(p):
     ok('debt toggle: debt, cash, net debt and the quarter\'s repayment from the 10-Q, as in the data file', all(s in td for s in ('$152.3m', '$87.3m', '$65.0m', '$5.0m')) and '30 Sep 2026' in td and 'SEC' in td, td[:700])
     ok('debt toggle: floating-rate share, rate, rate sensitivity and the station sale, dated research', all(s in td for s in ('100%', '6.61%', '$1.5m', '$30.0m')) and '3 Nov 2026' in td, td[-800:])
     ts = await open_tog(pg, 'evc:short')
-    ok('short-interest toggle: the record with shares, share of float and days to cover', all(s in ts for s in ('7.2m', '16.3%', '4.9', '7.4m', '13 Nov 2026', '15 Oct 2026')), ts[:700])
+    ok('short-interest toggle: the record with shares, share of float and days to cover', all(s in ts for s in ('7.2m', '4.9', '7.4m', '13 Nov 2026', '15 Oct 2026')), ts[:700])
     ok('with fewer than three readings the toggle says how the record grows instead of drawing a chart', 'twice a month' in ts and not await pg.evaluate("!!document.querySelector('summary[data-k=\"tog-evc:short\"]')?.parentElement.querySelector('canvas')"), ts[-400:])
     tc = await open_tog(pg, 'evc:compute')
     h1, b2, ec2 = row('gpu', 'h100'), row('gpu', 'b200'), row('gpu', 'evc_cloud')
@@ -380,6 +380,67 @@ async def phase_three(p):
     lab = await pg.evaluate("""() => { const t = [...document.querySelector('summary[data-k="tog-reentry:val"]').parentElement.querySelectorAll('table.t')].pop();
       const c = [...t.querySelectorAll('tbody tr')].map(r => r.firstElementChild.getBoundingClientRect()); return [Math.min(...c.map(x => x.width)), Math.max(...c.map(x => x.height))]; }""")
     ok('on a phone the valuation history table gives its labels room (first column 150 px or wider, no label over 90 px tall)', lab[0] >= 150 and lab[1] <= 90 and not errs, lab)
+    await b.close()
+    # ---------- review of phase 3 ----------
+    import datetime as _dt
+    T0 = _dt.date.today()
+    def D(n): return (T0 + _dt.timedelta(days=n)).isoformat()
+    def L(n): d = T0 + _dt.timedelta(days=n); return f"{d.day} {d.strftime('%b %Y')}"
+    COHQ = """() => { const h = [...document.querySelectorAll('h3')].find(x => x.innerText.startsWith('Mobile user-acquisition')); const q = h && h.parentElement.querySelector('blockquote.pq');
+      return [q ? q.innerText : '', h ? h.parentElement.innerText : '']; }"""
+    def coh(rows, evc_date=None, evc_est=None, errors=None):
+        def m(V):
+            with_p3(V); V['evc']['cohort'] = rows
+            pr = V['evc'].setdefault('profile', {})
+            if evc_date is not None: pr.setdefault('calendar', {})['Earnings Date'] = [evc_date]
+            if evc_est is not None: pr.setdefault('info', {})['isEarningsDateEstimate'] = evc_est
+            if errors: V['errors'] = errors
+        return m
+    async def coh_read(m):
+        b, pg, errs = await open_with(p, m)
+        await tab(pg, 'evc'); await open_tog(pg, 'evc:peers')
+        q, sec = await pg.evaluate(COHQ)
+        return b, pg, errs, q, sec
+    r = lambda s, n, e=True, last='2026-11-04': {'sym': s, 'next': D(n) if n is not None else None, 'est': e if n is not None else None, 'last': last}
+    # nobody before Entravision, a tie for first, and a member the page has no name for
+    b, pg, errs, q, sec = await coh_read(coh([r('APP', 60), r('META', 60), r('TTD', 75), r('U', 68), r('XYZ', 80, last=None)], evc_date=D(40), evc_est=True))
+    ok('cohort reading: a tie names both, and none before Entravision reads as plain English', 'AppLovin and Meta report first, on ' + L(60) in q and 'none of the five reports before Entravision' in q and L(40) in q
+       and 'undefined' not in sec and 'no of the' not in q, q)
+    await b.close()
+    # Entravision's date and one leader's date already past for the reader
+    b, pg, errs, q, sec = await coh_read(coh([r('META', -8), r('APP', 60), r('TTD', 75), r('U', 68), r('CRTO', 68)], evc_date=D(-30)))
+    ok('cohort reading: dates already past for the reader are not given as coming', q.startswith('AppLovin reports first, on ' + L(60)) and L(-30) not in q and L(-8) not in q, q)
+    await b.close()
+    # a confirmed date for Entravision is not called an estimate
+    b, pg, errs, q, sec = await coh_read(coh([r('META', 30), r('APP', 60), r('TTD', 75), r('U', 68), r('CRTO', 90)], evc_date=D(70), evc_est=False))
+    ok('cohort reading: a confirmed Entravision date is not called an estimate', 'estimated' not in q and 'Entravision' in q and L(70) in q, q)
+    await b.close()
+    # Yahoo answered with nothing: the dates say not available, and the run's notes say what failed
+    b, pg, errs, q, sec = await coh_read(coh([r(s, None, last=None) for s in ('APP', 'META', 'TTD', 'U', 'CRTO')],
+                                         errors=['dated research: the premium reference could not be read', 'yahoo info APP: no results dates']))
+    await pg.evaluate("(() => { const d = document.querySelector('[data-k=\"tog-foot:sources\"]'); if (d) d.click(); })()"); await pg.wait_for_timeout(400)
+    foot = await pg.evaluate("document.querySelector('footer.foot').innerText")
+    ok('cohort without dates: the table says not available, and the footer names the reference file and the Yahoo failure', sec.lower().count('not available') >= 5 and 'No date yet' not in sec
+       and 'premium reference' in foot and 'AppLovin' in foot and not errs, (sec[:400], foot[-400:]))
+    await b.close()
+    # one share of the float for one date: the headline figure and the record agree
+    b, pg, errs = await open_with(p, with_p3)
+    await tab(pg, 'evc')
+    head = await pg.evaluate("() => { const d = [...document.querySelectorAll('.stat')].find(x => x.querySelector('dt').innerText.startsWith('Sold short')); return d ? d.querySelector('dd').innerText : ''; }")
+    ts2 = await open_tog(pg, 'evc:short')
+    tsum = await pg.evaluate("() => document.querySelector('summary[data-k=\"tog-evc:compute\"]').innerText")
+    ok('short interest: the record gives the same share of the float as the headline figure, for the same date', bool(head) and head + ' of the free float' in ts2 and '16.3% of the free float' not in ts2 and ('16.3%' not in ts2 or 'Yahoo’s own percentage, 16.3%' in ts2), (head, ts2[:300]))
+    ok('compute teaser: the yearly change carries the date it was measured', 'in a year' not in tsum or '29 Nov' in tsum, tsum)
+    await tab(pg, 'cash'); te2 = await open_tog(pg, 'cash:euro')
+    ok('euro quote: FRED’s inflation figure is not called the latest while a newer flash estimate sits in the table', 'last one published' not in te2, te2[:400])
+    await tab(pg, 'reentry'); rr = await open_tog(pg, 'reentry:rules'); tv2 = await open_tog(pg, 'reentry:val')
+    ok('the 100-day rule reads as the code counts it, up to the week and no later', 'less than 100 days' not in rr + tv2 and '100 days' in rr, rr[:300])
+    await b.close()
+    # on an upright iPad the valuation history table fits its column
+    b, pg, errs = await open_with(p, with_p3, width=820, height=1180)
+    await tab(pg, 'reentry'); await open_tog(pg, 'reentry:val')
+    fit = await pg.evaluate("""() => { const t = [...document.querySelector('summary[data-k="tog-reentry:val"]').parentElement.querySelectorAll('.tw')].pop(); return [t.scrollWidth, t.clientWidth]; }""")
+    ok('on an upright iPad (820 px) the valuation history table fits without sideways scrolling', fit[0] <= fit[1] + 1, fit)
     await b.close()
     # without the phase-three data the page stays whole and says what is missing
     def none3(V):

@@ -1,7 +1,7 @@
 # CFO App HTML5 — Monitor del ciclo IA
 
 Monitor diario del ciclo de la IA en bolsa, entregado como un único archivo HTML5 para un CFO.
-**Estado (2026-12-09):** la página está publicada como artefacto privado en claude.ai y se alimenta de un job diario. Hecha la fase 1 del Re-Entry Cockpit (semáforo de cinco luces en cierre semanal, amplitud, VIX/VIX3M, fuerza relativa, efecto dólar) y el rediseño de lectura (pestañas arriba, un menú de periodo, desplegables con nombre). Siguiente: fase 2.
+**Estado (2026-12-09, tarde):** la página está publicada como artefacto privado en claude.ai y se alimenta de un job diario (el único programado). Hechas las tres fases del Re-Entry Cockpit: 1, semáforo de cinco luces en cierre semanal, amplitud, VIX/VIX3M, fuerza relativa y efecto dólar, más el rediseño de lectura; 2, valoración, capex frente a flujo de caja, liquidez neta de la Fed y pulso del euro; 3, Entravision (cohorte de ad-tech, short interest, deuda y caja de la SEC), filas de dated research con fecha y fuente en `page/data/analysis.json`, y el lector opcional del reparto (`tools/tranches.py`; `config/allocation.json` no existe por defecto y nunca se publica).
 
 ## Cómo está montado
 | Rama | Qué lleva |

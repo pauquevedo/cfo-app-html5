@@ -6,3 +6,5 @@ __pycache__/
 page/node_modules/
 page/dist/
 export/out/
+# Pau’s own split, if he ever adds one: it stays on the computer that holds it and never reaches GitHub
+config/allocation.json

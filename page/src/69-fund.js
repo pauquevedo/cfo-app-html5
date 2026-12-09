@@ -106,7 +106,7 @@ function euroBlock() {
   rows.push(['10-year over two-year, Germany', E.slope == null ? '–' : sgn(E.slope, 2, ' pt'), '–', 'Difference']);
   if (R) { rows.push(['US two-year yield', p2(R.us2), ldate(R.date), 'FRED']); rows.push(['German two-year yield that day', p2(R.de2), ldate(R.date), 'Bundesbank']); rows.push(['US two-year over Germany’s', sgn(R.gap, 2, ' pt'), ldate(R.date), 'Last day both have']); }
   var h = E.real != null ? pq('Euro cash earns ' + fx(E.estr, 2) + '% overnight while prices rise ' + p2(E.hicp) + ': ' + fx(Math.abs(E.real), 2) + ' points ' + (E.real < 0 ? 'lost' : 'gained') + ' a year after inflation.' + (E.bund10 != null ? ' A 10-year Bund pays ' + p2(E.bund10) + '.' : ''),
-    (R ? 'Two-year money pays ' + fx(R.gap, 2) + ' points more in dollars than in euros; a wider gap tends to favour the dollar, among other factors. ' : '') + 'The inflation figure is the last one published and lags by a month or more.') : '';
+    (R ? 'Two-year money pays ' + fx(R.gap, 2) + ' points more in dollars than in euros; a wider gap tends to favour the dollar, among other factors. ' : '') + (E.hicp_month ? 'The inflation figure is FRED’s for ' + ldate(E.hicp_month) : 'The inflation figure is FRED’s latest') + ' and lags by a month or more' + (refRow('euro', 'hicp_flash') ? '; a newer flash estimate is in the table below.' : '.')) : '';
   if (E.bund2 == null && E.bund10 == null) h += missing('the Bundesbank’s daily Bund yields could not be read.');
   if (!R) h += missing('the two-year gap between the United States and Germany.');
   return h + table(['Reading', ['Value', 'r'], 'Date', 'Source'], rows, { min: 560 }) + '<p class="note">German yields are the Bundesbank’s daily estimates from listed federal securities. ' +

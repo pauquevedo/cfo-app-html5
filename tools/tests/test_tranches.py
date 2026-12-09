@@ -65,3 +65,8 @@ def test_nothing_that_is_published_reads_the_allocation_file():
     hits = [str(p) for p in list((root / "page/src").glob("*")) + [root / "page/build.py"] + list((root / "export").glob("*.py"))
             if "allocation" in p.read_text(errors="ignore") or "config/" in p.read_text(errors="ignore")]
     assert hits == []
+
+
+def test_the_allocation_file_is_never_committed():
+    root = pathlib.Path(__file__).resolve().parents[2]
+    assert "config/allocation.json" in (root / ".gitignore").read_text().split()
