@@ -753,6 +753,20 @@ nav.bar{margin-bottom:8px}
 .rd-tog p{font-size:17px;line-height:1.6}
 .rd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px 40px}
 .rd-c p{font-size:16px;line-height:1.6;color:var(--ink-2)}
+
+/* nine tabs: a little less padding so the bar stays one row on a desktop and fits an upright iPad */
+.tab{padding:0 9px;font-size:15.5px}
+.bar .wrap{column-gap:12px}
+@media(min-width:701px) and (max-width:900px){.tab{padding:0 7px;font-size:15.5px}.tabs{gap:1px}}
+@media(min-width:1366px){.per select{width:184px}.per-r{min-width:160px}}
+.adpick{display:grid;gap:10px}
+
+/* breadth: a quiet key to each line, and the reading under it */
+.brkey{display:grid;gap:10px;margin-top:6px}
+.brkey div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;font-size:13.5px;line-height:1.45}
+.brkey dt{font-weight:700;color:var(--ink-2)}
+.brkey dd{color:var(--ink-3);margin:0}
+.brimp{margin-top:6px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -961,7 +975,7 @@ class Component extends DCLogic {
 // S.win holds the period: y, w, m, m3, m6, y1, q, ytd, so (since the sell-off began), all (with S.start 2022 or 2025) and cu (from the date in S.from).
 var PER_OPTS = [['y', 'Last session'], ['w', '7 days'], ['m', '30 days'], ['m3', '3 months'], ['m6', '6 months'], ['y1', '1 year'], ['q', 'Quarter to date'], ['ytd', 'Year to date'],
   ['so', 'Since the sell-off began'], ['all25', 'Since Jan 2025'], ['all22', 'Since Nov 2022'], ['cu', 'Custom start date']];
-var VIEWS = [['news', 'News'], ['macro', 'US macro'], ['markets', 'Markets'], ['reentry', 'Re-entry'], ['spill', 'Spillover'], ['evc', 'Entravision'], ['cash', 'Cash & bonds'], ['compare', 'Side by side'], ['dives', 'Deep dives']];
+var VIEWS = [['news', 'News'], ['macro', 'US macro'], ['markets', 'Markets'], ['reentry', 'Re-entry'], ['spill', 'Spillover'], ['adtech', 'AdTech'], ['evc', 'Entravision'], ['cash', 'Cash & bonds'], ['compare', 'Side by side'], ['dives', 'Deep dives']];
 function perValue(S) { return S.win === 'all' ? (S.start === '2022' ? 'all22' : 'all25') : S.win; }
 // The chosen period is kept in this browser, so a reload does not undo it. Storage can be missing or refuse: then nothing is kept.
 function keepPeriod(S) { try { localStorage.setItem('acm.period', JSON.stringify({ v: perValue(S), from: S.from || '' })); } catch (e) {} }
@@ -1052,7 +1066,7 @@ function applyCustom(S) {
 // ---------- tabs and toggles ----------
 // Each tab has its own address (…#us-macro), so a reload, a bookmark and the Back button keep the reader's place.
 // The names differ from the ids of the sections on purpose: the browser must not scroll to them by itself.
-var HASH = { spill: 'spillover', reentry: 're-entry', markets: 'ai-markets', evc: 'entravision', cash: 'cash-bonds', compare: 'side-by-side', dives: 'deep-dives', macro: 'us-macro', news: 'ai-news' };
+var HASH = { adtech: 'adtech', spill: 'spillover', reentry: 're-entry', markets: 'ai-markets', evc: 'entravision', cash: 'cash-bonds', compare: 'side-by-side', dives: 'deep-dives', macro: 'us-macro', news: 'ai-news' };
 function viewOfHash() { var h = '', k; try { h = (location.hash || '').replace(/^#/, ''); } catch (e) {} for (k in HASH) if (HASH[k] === h) return k; return null; }
 function setHash(v) { try { if (viewOfHash() !== v) location.hash = HASH[v]; } catch (e) {} }
 function setView(v, extra) {
@@ -1704,6 +1718,7 @@ window.addEventListener('resize', function () { EC.forEach(function (c) { c.resi
 // Every number they write was checked against those figures; a text that failed the check is not shown.
 var READ_PARTS = [['ai', 'The AI basket'], ['semis', 'Chips against the S&P 500'], ['vix', 'Volatility (VIX)'], ['hy', 'Credit: high yield and CCC'], ['y10', 'The 10-year yield and the curve'], ['layers', 'Energy, chips, infrastructure, applications'], ['breadth', 'Breadth: how many stocks hold their averages']];
 var READ_NAMES = { claude: 'Claude', gemini: 'Gemini' };
+function rdTxt(s) { return esc(String(s).replace(/\byesterday\b/gi, 'in the last session')); }
 function readingBlock(S) {
   if (!READ || !READ.models) return '';
   var ks = Object.keys(READ.models).filter(function (k) { var m = READ.models[k]; return m.ok && m.texts && Object.keys(m.texts).length; });
@@ -1712,9 +1727,9 @@ function readingBlock(S) {
   var h = '<div class="reading"><div class="rd-top"><h3 class="ft ft-l">What today\u2019s moves imply</h3>';
   if (ks.length > 1) h += pills(ks.map(function (k) { return { id: k, label: READ_NAMES[k], on: k === who, pick: function () { C.setState({ rdr: k }); } }; }), 'rdr');
   h += '</div>';
-  if (T.lead) h += '<p class="rd-lead">' + esc(T.lead) + '</p>';
-  if (T.together) h += '<div class="rd-tog"><h4>Read together</h4><p>' + esc(T.together) + '</p></div>';
-  h += '<div class="rd-grid">' + READ_PARTS.filter(function (p) { return T[p[0]]; }).map(function (p) { return '<div class="rd-c"><h4>' + p[1] + '</h4><p>' + esc(T[p[0]]) + '</p></div>'; }).join('') + '</div>';
+  if (T.lead) h += '<p class="rd-lead">' + rdTxt(T.lead) + '</p>';
+  if (T.together) h += '<div class="rd-tog"><h4>Read together</h4><p>' + rdTxt(T.together) + '</p></div>';
+  h += '<div class="rd-grid">' + READ_PARTS.filter(function (p) { return T[p[0]]; }).map(function (p) { return '<div class="rd-c"><h4>' + p[1] + '</h4><p>' + rdTxt(T[p[0]]) + '</p></div>'; }).join('') + '</div>';
   h += '<p class="note">Written by ' + READ_NAMES[who] + ' (' + esc(M.model) + ') from this morning\u2019s figures' + (READ.asof_utc ? ', ' + ago(READ.asof_utc, Date.now()) : '') + '. Every number in it was checked against the data file; a paragraph that failed the check is left out. ' +
     (ks.length > 1 ? 'The two models write without seeing each other. ' : '') + 'A reading, not a forecast. Not investment advice.</p></div>';
   return h;
@@ -2379,6 +2394,7 @@ function evcSection(S, v, D) {
     var ref = Math.max(Date.now(), Date.parse(NEWS.asof_utc));
     return '<div class="stack-s"><p class="fs">Articles that name Entravision, Smadex or Adwake; stock-alert sites are left out. ' + tag('live', 'Live, updated ' + ago(NEWS.asof_utc, Date.now())) + '</p><div class="enews">' +
       each(nw.slice(0, 30), function (i) { return '<div class="nm"><span>' + ago(i.date, ref) + '</span><a href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '</a><span>' + esc(i.source) + '</span></div>'; }) + '</div></div>'; }));
+  h += evcPeersBlock(S, v);
   h += togs(T) + '<p class="note">Public sources only: Yahoo Finance prices, SEC EDGAR filings, company releases and press coverage. Nothing here comes from inside the company.</p>';
   return h + '</div></section>';
 }
@@ -2690,6 +2706,59 @@ function compareSection(S, v, D) {
   return h + '</div></section>';
 }
 
+// Ad-tech peers: Entravision against each listed ad-tech company, with switches to show or hide each one,
+// and the AdTech tab (the sector as a group). Equal-weight, local currency, dividends included, over the chosen period.
+var AD_DEFAULT = ['APP', 'APPS', 'TTD', 'MGNI', 'PUBM', 'U'];
+function adOn(S, key, list) {
+  var on = S[key];
+  if (!on) on = key === 'adtab' ? list.map(function (a) { return a.id; }) : AD_DEFAULT.filter(function (id) { return list.some(function (a) { return a.id === id; }); });
+  return on;
+}
+function adPicker(S, key, list) {
+  var on = adOn(S, key, list);
+  function flip(id) { var cur = adOn(C.state, key, list), nx = cur.indexOf(id) >= 0 ? cur.filter(function (x) { return x !== id; }) : cur.concat([id]); var o = {}; o[key] = nx; C.setState(o); }
+  var all = list.map(function (a) { return a.id; });
+  return '<div class="adpick">' + pills(list.map(function (a) { return { id: a.id, label: esc(a.name), on: on.indexOf(a.id) >= 0, pick: function () { flip(a.id); } }; }), key) +
+    '<div class="pills">' + btn(function () { var o = {}; o[key] = all; C.setState(o); }, 'pill', 'Show all', key + '-all', false) + btn(function () { var o = {}; o[key] = []; C.setState(o); }, 'pill', 'Hide all', key + '-none', false) + '</div></div>';
+}
+function adBars(S, key, list, withEvc) {
+  var on = adOn(S, key, list), sel = list.filter(function (a) { return on.indexOf(a.id) >= 0 && fin(aCh(a, S)); });
+  var rows = sel.map(function (a) { return { l: esc(a.name), v: aCh(a, S) }; });
+  var avg = sel.length ? sel.reduce(function (s, a) { return s + aCh(a, S); }, 0) / sel.length : null;
+  var ev = withEvc ? asset('EVC') : null;
+  if (ev && fin(aCh(ev, S))) rows.push({ l: '<b>Entravision</b>', v: aCh(ev, S) });
+  if (fin(avg) && sel.length > 1) rows.push({ l: '<i>Average of those shown</i>', v: avg });
+  var sp = asset('SPY'); if (sp && fin(aCh(sp, S))) rows.push({ l: 'S&P 500', v: aCh(sp, S) });
+  rows.sort(function (a, b) { return b.v - a.v; });
+  return { html: rows.length ? dbars(rows.map(function (r) { return { l: r.l, v: r.v, t: chg(r.v, dg(r.v)) }; }), { lw: 170, vw: 66 }) : '<p class="fs">Choose at least one company above.</p>', sel: sel, avg: avg, ev: ev };
+}
+function adRead(S, R, v) {
+  if (!R.sel.length) return '';
+  var best = R.sel.slice().sort(function (a, b) { return aCh(b, S) - aCh(a, S); }), hi = best[0], lo = best[best.length - 1], e = R.ev ? aCh(R.ev, S) : null;
+  var t = cap(perTxt(S)) + ', the ' + nWord(R.sel.length) + ' companies shown moved ' + num(R.avg, dg(R.avg)) + ' on average, from ' + esc(hi.name) + ' ' + num(aCh(hi, S), dg(aCh(hi, S))) + ' to ' + esc(lo.name) + ' ' + num(aCh(lo, S), dg(aCh(lo, S))) + '.';
+  var gap = aCh(hi, S) - aCh(lo, S);
+  var wide = ({ y: 6, w: 10, m: 15, m3: 25 })[lkey(S)] || 30;
+  t += gap > wide ? ' A gap that wide says investors are picking winners inside ad tech, not trading the sector as one block.' : ' The moves are close together, so the sector is trading as one block on market mood more than on each company’s news.';
+  if (fin(e)) t += ' Entravision ' + (e > R.avg ? 'did better than' : 'did worse than') + ' that average (' + num(e, dg(e)) + ').';
+  return '<p class="fs fs-l">' + t + '</p>';
+}
+function evcPeersBlock(S, v) {
+  var list = aGroup('adtech'); if (!list.length) return '';
+  var R = adBars(S, 'evcpeers', list, true);
+  return '<div class="stack-s"><h3 class="ft ft-l">Entravision against each ad-tech company, ' + v.winLabel + '</h3>' + adRead(S, R, v) +
+    '<p class="fs">Tap a name to show or hide it. Change since the start of the period, local currency, dividends included.</p>' + adPicker(S, 'evcpeers', list) + R.html + '</div>';
+}
+function adtechSection(S, v) {
+  var list = aGroup('adtech');
+  var h = '<section class="sec wrap" id="adtech">' + secHead(S, 'adtech', 'AdTech', LIVE ? tag('live', 'Live, closes to ' + ldate(pxDate())) : tag('sample', 'Not loaded'), { rng: v.winRange, noToggle: 1 }) + '<div class="stack">';
+  if (!list.length) return h + '<p class="fs">The data file carries no ad-tech prices yet.</p></div></section>';
+  var R = adBars(S, 'adtab', list, false);
+  h += '<div class="stack-s"><h3 class="ft lead">Listed ad tech, ' + v.winLabel + '</h3>' + adRead(S, R, v) +
+    '<p class="fs">DSPs, SSPs, mobile ad networks and SDKs listed in the US and Israel. Google and Meta are left out: their size would drown the rest. Tap a name to show or hide it.</p>' +
+    adPicker(S, 'adtab', list) + R.html + '<p class="note">Equal-weight average of the companies shown. Yahoo Finance closes. Not investment advice.</p></div>';
+  return h + '</div></section>';
+}
+
 // Re-entry lights (latest.json: reentry), market internals (internals) and the dollar effect (fx).
 // Five rule-based lights read once a week on the weekly close; the pipeline locks each week when its inputs are in.
 var LIGHT = {
@@ -2955,7 +3024,7 @@ function breadthFig(S) {
       refs: [{ y: 40 }, { y: 25 }],
       series: [{ name: 'Above 200-session average', data: a200, color: k.ink, width: 1.75, dot: true, end: function (x) { return x.toFixed(0) + '%'; } }, { name: 'Above 50-session average', data: a50, color: k.c1, width: 2.5, dot: true, end: function (x) { return x.toFixed(0) + '%'; } }] }); },
     tbl: tblOf('Close', lab.map(when), [{ name: 'Above 50-session average', data: a50 }, { name: 'Above 200-session average', data: a200 }], function (x) { return x.toFixed(1) + '%'; }) }) : '<h3 class="ft ft-l">' + title + '</h3>' + q;
-  return '<div class="g21 brd">' + chart + '<div class="stack-s"><h3 class="ft">Breadth at the last close, ' + ldate(I.asof, false) + '</h3>' + meters + '<p class="note">Each stock at its own last close. The lights use the weekly close instead (' +
+  return '<div class="g21 brd">' + chart + '<div class="stack-s"><h3 class="ft">Breadth at the last close, ' + ldate(I.asof, false) + '</h3>' + meters + brKey(B) + '<p class="note">Each stock at its own last close. The lights use the weekly close instead (' +
     (reData() && reData().signals[3].r.b50 != null ? reData().signals[3].r.b50.toFixed(1) + '% above the 50-session average on ' + ldate(reData().week_ending, false) : 'not loaded') + ').</p></div></div>';
 }
 function breadthLayers() {
@@ -2964,7 +3033,8 @@ function breadthLayers() {
   var h = '<div class="tw"><table class="heat brl"><thead><tr><th class="l" scope="col">Layer</th><th scope="col">Stocks</th><th scope="col">Above 20-session average</th><th scope="col">Above 50-session average</th><th scope="col">Above 200-session average</th><th scope="col" class="gap">Within 10% of 52-week low</th></tr></thead><tbody>';
   ['energy', 'chips', 'infra', 'apps', 'all'].forEach(function (k) { var b = I.breadth[k]; if (!b) return;
     h += '<tr><th class="l" scope="row">' + (k === 'all' ? '<b>' + LN[k] + '</b>' : LN[k]) + '</th><td class="na">' + b.n + '</td>' + cell(b.a20) + cell(b.a50) + cell(b.a200) + cell(b.low10, 1).replace('<td', '<td class="gap"') + '</tr>'; });
-  return h + '</tbody></table></div><p class="note">Share of each layer’s stocks, at the close of ' + ldate(I.asof) + '. A stock too young to have an average is left out of that column. Deeper blue means more stocks above their average; deeper ruby means more stocks near their low. ' + tag('live', 'Live: Yahoo Finance') + '</p>';
+  h += '</tbody></table></div>' + brLayerRead(I);
+  return h + '<p class="note">Share of each layer’s stocks, at the close of ' + ldate(I.asof) + '. A stock too young to have an average is left out of that column. Deeper blue means more stocks above their average; deeper ruby means more stocks near their low. ' + tag('live', 'Live: Yahoo Finance') + '</p>';
 }
 function weakLayer() {
   var I = insData(), LN = { energy: 'Energy', chips: 'Chips', infra: 'Infrastructure', apps: 'Applications' }, ks = Object.keys(LN).filter(function (k) { return I.breadth[k] && I.breadth[k].a50 != null; });
@@ -3033,6 +3103,34 @@ function fxBlock() {
   return '<div class="g2"><div class="stack-s"><h3 class="ft ft-l">' + fxTitle() + '</h3><p class="fs">Quarter to ' + ldate(day) + ', the last close the two funds and the exchange rate share, whatever the period selected: the same world index held through a dollar fund and through a euro fund. ' + tag('live', 'Live: Yahoo Finance') + '</p>' + bars + pq(what, read) + '</div>' +
     '<div class="stack-s"><h3 class="ft">The euro against the dollar</h3>' + st + '<p class="note">30 days is 21 sessions. A weaker euro lifts what dollar assets are worth in euros. The two funds close at different hours (Frankfurt at 17:30, New York at 22:00, Central European Time), so the gap between them (' +
     (fin(c) ? Math.abs(c).toFixed(1) + ' points' : 'not available') + ') is not the currency move (' + fx(fq, 1) + '%) to the decimal: read it as approximate. The US-to-German two-year yield gap comes with the next phase of this page.</p></div></div>';
+}
+
+// What each breadth line means, in one short line each, and what today's figures imply.
+function brKey(B) {
+  var imp;
+  if (B.a200 < 20 && B.a20 > B.a50 + 10) imp = 'Most AI stocks are still in long downtrends, but a short-term bounce has started. A bounce becomes a turn only when the 50-session share climbs back above 40%.';
+  else if (B.a200 < 20) imp = 'Most AI stocks are in long downtrends and no bounce is visible yet. That is what a washed-out market looks like; it can also last.';
+  else if (B.a50 > 60 && B.a200 > 60) imp = 'Most stocks are in healthy trends: the rise is broad, not carried by a few names.';
+  else if (B.a50 < 40 && B.a200 > 50) imp = 'The long trend still holds for most stocks, but the last months have been weak: a correction inside an uptrend.';
+  else imp = 'Mixed: neither a broad rise nor a washout.';
+  if (B.low10 > 30) imp += ' With ' + f1(B.low10) + '% of stocks within 10% of their 52-week low, selling is still wide.';
+  return '<dl class="brkey"><div><dt>20-session</dt><dd>About a month. Moves first; a rise from very low levels is often the first sign of a bounce.</dd></div>' +
+    '<div><dt>50-session</dt><dd>About a quarter. The medium trend; the AI light needs more than 40%.</dd></div>' +
+    '<div><dt>200-session</dt><dd>About a year. The long trend; below 20% means most stocks are in downtrends.</dd></div>' +
+    '<div><dt>Near the low</dt><dd>Within 10% of the 52-week low. High means selling is wide; falling means it is easing.</dd></div></dl>' +
+    '<p class="fs brimp"><b>What it implies.</b> ' + imp + '</p>';
+}
+function brLayerRead(I) {
+  var LN = { energy: 'Energy', chips: 'Chips', infra: 'Infrastructure', apps: 'Applications' };
+  var ks = Object.keys(LN).filter(function (k) { return I.breadth[k] && I.breadth[k].a50 != null && I.breadth[k].a200 != null; });
+  if (ks.length < 2) return '';
+  ks.sort(function (a, b) { return I.breadth[b].a200 - I.breadth[a].a200; });
+  var top = ks[0], bot = ks[ks.length - 1], T = I.breadth[top], Bt = I.breadth[bot];
+  var t = LN[top] + ' holds its long trend best (' + T.a200.toFixed(1) + '% above the 200-session average); ' + LN[bot].toLowerCase() + ' the worst (' + Bt.a200.toFixed(1) + '%). ';
+  t += (bot === 'chips' || bot === 'infra') ? 'The damage sits in the hardware of the build-out, which is where spending cuts would land first. ' : 'The weakness is not concentrated in the hardware layers. ';
+  var fast = ks.slice().sort(function (a, b) { return (I.breadth[b].a20 - I.breadth[b].a50) - (I.breadth[a].a20 - I.breadth[a].a50); })[0], F = I.breadth[fast];
+  if (F.a20 - F.a50 > 15) t += LN[fast] + ' shows the clearest short-term bounce (' + F.a20.toFixed(1) + '% above the 20-session against ' + F.a50.toFixed(1) + '% above the 50-session).';
+  return '<p class="fs fs-l brimp">' + t + '</p>';
 }
 
 // ---------- phase 2: valuation, capex against cash flow, the Fed's net liquidity and the euro pulse ----------
@@ -3584,6 +3682,7 @@ function page(v, S) {
   if (S.brief) return briefView(S, v, D, X);
   var SEC = { reentry: function () { return reentrySection(S); }, markets: function () { return marketsSection(S, v, D); }, evc: function () { return evcSection(S, v, D); }, cash: function () { return cashSection(S, v, D); },
     compare: function () { return compareSection(S, v, D); }, dives: function () { return divesSection(S, v, D, X); }, macro: function () { return macroSection(S); }, news: function () { return newsSection(S, v, X); },
+    adtech: function () { return adtechSection(S, v); },
     spill: function () { return '<section class="sec wrap" id="spill">' + DIVE.spill(S, v, D) + '</section>'; } };
   // one tab at a time; with ?all=1 every section is written out with its toggles open (the static export and printing read that)
   var body = S.all ? VIEWS.map(function (t) { return SEC[t[0]](); }).join('') : (SEC[S.view] || SEC.reentry)();
