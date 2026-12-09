@@ -272,6 +272,71 @@ def collect_company(now, feeds=COMPANY_FEEDS, fetcher=fetch):
     return sorted(items, key=lambda x: x["date"], reverse=True), status
 
 
+# ---- ad tech: trade press and Google News searches, kept when a headline is about advertising technology
+ADTECH_FEEDS = [
+    ("AdExchanger", "https://www.adexchanger.com/feed/", 1.0),
+    ("Digiday", "https://digiday.com/feed/", 0.9),
+    ("Adweek", "https://www.adweek.com/feed/", 0.8),
+    ("MediaPost", "https://www.mediapost.com/publications/rss/", 0.7),
+    ("Mobile Dev Memo", "https://mobiledevmemo.com/feed/", 1.0),
+    ("Google News · ad tech", gnews('"ad tech" OR adtech OR "programmatic advertising"', days=21), 0.9),
+    ("Google News · ad-tech companies", gnews('AppLovin OR "The Trade Desk" OR Magnite OR PubMatic OR Criteo OR "Digital Turbine" OR "Unity Ads" OR Viant OR Taboola OR Nexxen', days=21), 1.0),
+    ("Google News · CTV and mobile ads", gnews('"connected TV advertising" OR "in-app advertising" OR "mobile ad network" OR "retail media"', days=21), 0.8),
+]
+ADTECH_COS = [("AppLovin", r"applovin"), ("The Trade Desk", r"trade desk|\bttd\b"), ("Magnite", r"magnite"), ("PubMatic", r"pubmatic"), ("Criteo", r"criteo"),
+              ("Viant", r"\bviant\b"), ("Perion", r"perion"), ("Digital Turbine", r"digital turbine"), ("Unity", r"\bunity\b"), ("Nexxen", r"nexxen"),
+              ("Zeta Global", r"zeta global"), ("Taboola", r"taboola"), ("MNTN", r"\bmntn\b"), ("Entravision", r"entravision|smadex"),
+              ("Google", r"google|alphabet"), ("Meta", r"\bmeta\b|facebook|instagram"), ("Amazon", r"amazon"), ("Moloco", r"moloco"), ("Liftoff", r"liftoff")]
+ADTECH_WORDS = r"(?i)\bad ?tech\b|advertis|programmatic|\bdsp\b|\bssp\b|\bctv\b|connected tv|streaming ads?|retail media|\bcpm|ad (spend|revenue|network|exchange|server|market|business|sales|budgets?)|ads business|in-app|mobile ads?|cookies?|attribution|\bidfa\b|\batt\b|privacy sandbox|ad[- ]supported|media buy|ad fraud|upfronts?|header bidding|supply path|identity"
+ADTECH_TOPICS = [
+    (r"(?i)results|earnings|quarter|\bq[1-4]\b|revenue|guidance|beats|misses|outlook|forecast", "Results"),
+    (r"(?i)\bctv\b|connected tv|streaming|netflix|disney|roku|upfront", "CTV"),
+    (r"(?i)antitrust|\bdoj\b|\bftc\b|\beu\b|fine|lawsuit|court|regulat|privacy|cookie|consent|gdpr|\batt\b|idfa|sandbox", "Regulation and privacy"),
+    (r"(?i)acquir|acquisition|merger|deal|buys|to buy|raises|funding|ipo|stake", "Deals"),
+    (r"(?i)\bai\b|artificial intelligence|machine learning|agentic|llm|chatgpt|gemini", "AI"),
+    (r"(?i)mobile|in-app|app store|gaming|games|sdk|user acquisition", "Mobile and in-app"),
+    (r"(?i)retail media|commerce|amazon ads|walmart", "Retail media"),
+]
+
+
+def classify_adtech(title, summary=""):
+    text = f"{title} {summary}"
+    co = next((n for n, r in ADTECH_COS if re.search(r, title, re.I)), None)
+    if not co and not re.search(ADTECH_WORDS, text):
+        return None
+    topic = next((n for r, n in ADTECH_TOPICS if re.search(r, title)), "Market")
+    return {"co": co, "topic": topic}
+
+
+def collect_adtech(now, feeds=ADTECH_FEEDS, fetcher=fetch):
+    """Ad-tech headlines, newest first, each tagged with the company it names (if any) and a topic; picture kept when the feed has one."""
+    items, status = [], []
+    for name, url, w in feeds:
+        try:
+            entries = fetcher(name, url)
+        except Exception as e:
+            status.append({"source": name, "ok": False, "n": 0, "err": type(e).__name__}); continue
+        kept = 0
+        for e in entries:
+            when = published(e)
+            if not when or when > now + dt.timedelta(hours=2) or when < now - dt.timedelta(days=60):
+                continue
+            title, pub = split_gnews_title(clean(e.get("title"), 300), name)
+            link = e.get("link") or ""
+            if not title or not link.startswith("http") or re.match(r"(?i)sponsored\b", title):
+                continue
+            c = classify_adtech(title, clean(e.get("summary") or e.get("description"), 400))
+            if not c:
+                continue
+            kept += 1
+            it = {"title": title, "link": link, "source": pub or name, "date": when.strftime("%Y-%m-%dT%H:%MZ"), "co": c["co"], "topic": c["topic"], "w": w}
+            if feed_image(e):
+                it["img"] = feed_image(e)
+            items.append(it)
+        status.append({"source": name, "ok": True, "n": len(entries), "kept": kept})
+    return sorted(items, key=lambda x: x["date"], reverse=True), status
+
+
 def merge(old, new):
     seen, out = {}, []
     for it in sorted(new + old, key=lambda x: x["date"], reverse=True):
@@ -300,8 +365,14 @@ def main(argv=None):
     co_new, co_status = collect_company(now)
     co_items = [i for i in merge(co_old, co_new) if i["date"] >= (now - dt.timedelta(days=400)).strftime("%Y-%m-%d")]
     co_path.write_text(json.dumps(co_items, separators=(",", ":")))
+    ad_path = out_dir / "adtech_news_archive.json"
+    ad_old = json.loads(ad_path.read_text()) if ad_path.exists() else []
+    ad_new, ad_status = collect_adtech(now)
+    ad_items = [i for i in merge(ad_old, ad_new) if i["date"] >= (now - dt.timedelta(days=60)).strftime("%Y-%m-%d")]
+    add_images(ad_items[:60], limit=30)
+    ad_path.write_text(json.dumps(ad_items, separators=(",", ":")))
     doc = {"asof_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "method": "rule-based: AI value-chain keywords, financing terms, source weight; ranked by relevance and recency",
-           "sources": status, "items": items[:600], "evc": {"sources": co_status, "items": co_items[:120]}}
+           "sources": status, "items": items[:600], "evc": {"sources": co_status, "items": co_items[:120]}, "adtech": {"sources": ad_status, "items": ad_items[:300]}}
     (out_dir / "news.json").write_text(json.dumps(doc, separators=(",", ":")))
     ok = sum(1 for s in status if s["ok"])
     print(f"news: {len(new)} new relevant items, {len(items)} in archive, {ok}/{len(status)} feeds ok; company feed: {len(co_new)} new, {len(co_items)} kept")

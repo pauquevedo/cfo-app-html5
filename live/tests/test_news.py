@@ -143,3 +143,21 @@ def test_add_images_fills_missing_ones_from_the_article_but_skips_google_redirec
     asked.clear(); items2 = [{"link": f"https://s.com/{i}"} for i in range(10)]
     add_images(items2, getter, limit=3)
     assert len(asked) == 3
+
+
+def test_adtech_items_are_kept_tagged_by_company_and_topic():
+    from live.news import collect_adtech
+    def fetcher(name, url):
+        return [entry("AppLovin beats estimates as in-app ad revenue jumps", 3, "https://adexchanger.com/a"),
+                entry("The Trade Desk signs CTV deal with Disney", 5, "https://digiday.com/b"),
+                entry("Recipe: the best summer salads", 2, "https://digiday.com/c"),
+                entry("Google faces EU fine over ad tech business", 8, "https://adweek.com/d")]
+    items, status = collect_adtech(NOW, [("AdExchanger", "x", 1.0)], fetcher)
+    titles = [i["title"] for i in items]
+    assert "Recipe: the best summer salads" not in titles and len(items) == 3
+    app = next(i for i in items if i["title"].startswith("AppLovin"))
+    assert app["co"] == "AppLovin" and app["topic"] == "Results"
+    ttd = next(i for i in items if "Trade Desk" in i["title"])
+    assert ttd["co"] == "The Trade Desk" and ttd["topic"] == "CTV"
+    g = next(i for i in items if i["title"].startswith("Google"))
+    assert g["topic"] == "Regulation and privacy" and status[0]["ok"]

@@ -49,3 +49,16 @@ def test_labels_and_years_are_not_mistaken_for_figures():
 def test_yesterday_becomes_the_last_session():
     out, _ = checked({"layers": "Apps rose yesterday while chips fell."}, F)
     assert out["layers"] == "Apps rose in the last session while chips fell."
+
+
+def test_adtech_facts_and_reading_are_checked_like_the_markets_reading():
+    from live.reading import adtech_facts, run_adtech
+    news = {"adtech": {"items": [{"title": "AppLovin beats estimates", "source": "AdExchanger", "date": "2026-12-08T10:00Z", "co": "AppLovin", "topic": "Results"}]}}
+    af = adtech_facts(D, news)
+    assert "AppLovin" in af["change_pct_by_company"] and af["headlines"][0]["title"] == "AppLovin beats estimates"
+    assert "Entravision" in af["change_pct_by_company"]
+    app = af["change_pct_by_company"]["AppLovin"]["y1"]
+    def fine(prompt, key): return json.dumps({"lead": f"AppLovin is up {app}% in a year.", "watch": "Watch the 99.9% jump."}), {}
+    doc = run_adtech(D, news, {"claude": ("m", fine, "k")})
+    m = doc["models"]["claude"]
+    assert "lead" in m["texts"] and "watch" not in m["texts"]

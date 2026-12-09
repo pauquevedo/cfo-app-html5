@@ -143,10 +143,10 @@ def parse(text):
     return j if isinstance(j, dict) else None
 
 
-def checked(raw, f):
+def checked(raw, f, fields=FIELDS):
     """Keep only fields that are short strings, give no advice and use only numbers from the facts."""
     allowed, out, dropped = allowed_numbers(f), {}, []
-    for k in FIELDS:
+    for k in fields:
         v = raw.get(k) if raw else None
         if not isinstance(v, str) or not v.strip():
             dropped.append(k); continue
@@ -162,9 +162,9 @@ def checked(raw, f):
     return out, dropped
 
 
-def run(d, callers, now=None):
-    f = facts(d)
-    prompt = PROMPT + json.dumps(f, separators=(",", ":"))
+def run(d, callers, now=None, f=None, prompt_head=PROMPT, fields=FIELDS):
+    f = f if f is not None else facts(d)
+    prompt = prompt_head + json.dumps(f, separators=(",", ":"))
     doc = {"asof_utc": (now or dt.datetime.now(dt.timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ"), "data_asof_utc": d.get("asof_utc"), "models": {}}
     for name, (model, fn, key) in callers.items():
         if not key:
@@ -172,11 +172,50 @@ def run(d, callers, now=None):
         try:
             text, usage = fn(prompt, key)
             raw = parse(text)
-            texts, dropped = checked(raw, f)
+            texts, dropped = checked(raw, f, fields)
             doc["models"][name] = {"model": model, "ok": bool(texts), "texts": texts, "dropped": dropped, "usage": usage, "parsed": raw is not None, "chars": len(text)}
         except Exception as e:
             doc["models"][name] = {"model": model, "ok": False, "err": type(e).__name__}
     return doc
+
+
+# ---- ad tech: the listed ad-tech companies, Entravision among them, and the latest trade headlines
+AD_PERIODS = ("y", "w", "m", "q", "ytd", "y1")
+AD_FIELDS = ("lead", "leaders", "laggards", "themes", "entravision", "watch")
+
+
+def adtech_facts(d, news):
+    assets = [a for a in d.get("assets") or [] if a.get("grp") == "adtech" or a.get("id") == "EVC"]
+    by = {a["name"]: {p: r2((a.get("ch") or {}).get(p)) for p in AD_PERIODS} for a in assets}
+    sp = next((a for a in d.get("assets") or [] if a.get("id") == "SPY"), None)
+    heads = [{"title": i["title"], "source": i["source"], "date": i["date"][:10], "company": i.get("co"), "topic": i.get("topic")}
+             for i in ((news or {}).get("adtech") or {}).get("items", [])[:25]]
+    return {"asof_utc": d.get("asof_utc"), "periods": {"y": "last session", "w": "7 days", "m": "30 days", "q": "quarter to date", "ytd": "year to date", "y1": "one year"},
+            "change_pct_by_company": by, "sp500_change_pct": {p: r2(((sp or {}).get("ch") or {}).get(p)) for p in AD_PERIODS},
+            "headlines": heads}
+
+
+AD_PROMPT = """You are a senior ad-tech analyst writing for executives of a mobile and CTV ad-tech company who know the industry well. Below are share-price changes for listed ad-tech companies (Entravision included) and the latest trade headlines (JSON). Say where the industry is heading and what the market is rewarding or punishing.
+
+Rules:
+- Use only numbers that appear in the JSON. Do not compute new numbers and do not bring in any figure or fact from memory; when you mention news, it must be one of the headlines.
+- No advice: never say buy, sell, or what anyone should do.
+- Plain English, short sentences. Each field at most 70 words. Say "in the last session", never "yesterday".
+
+Return only a JSON object with these string fields:
+"lead": one or two sentences: the main story in ad tech right now.
+"leaders": who the market rewards and what they have in common.
+"laggards": who is punished and the likely reason, from the headlines.
+"themes": the two or three themes running through the headlines (for example CTV, AI, privacy, retail media, mobile).
+"entravision": how Entravision sits against the group.
+"watch": what to watch in the coming weeks, from the headlines.
+
+Figures and headlines:
+"""
+
+
+def run_adtech(d, news, callers, now=None):
+    return run(d, callers, now, f=adtech_facts(d, news), prompt_head=AD_PROMPT, fields=AD_FIELDS)
 
 
 def main(argv=None):
@@ -187,9 +226,14 @@ def main(argv=None):
     callers = {"claude": (CLAUDE_MODEL, call_claude, os.environ.get("ANTHROPIC_API_KEY")),
                "gemini": (GEMINI_MODEL, call_gemini, os.environ.get("GEMINI_API_KEY"))}
     doc = run(d, callers)
+    news_p = src.parent / "news.json"
+    news = json.loads(news_p.read_text()) if news_p.exists() else {}
+    doc["adtech"] = run_adtech(d, news, callers)["models"]
     out.write_text(json.dumps(doc, indent=1))
     for k, v in doc["models"].items():
         print(f"reading {k}: ok={v.get('ok')} kept={len(v.get('texts') or {})} dropped={v.get('dropped') or v.get('err')} usage={v.get('usage')}")
+    for k, v in doc["adtech"].items():
+        print(f"adtech reading {k}: ok={v.get('ok')} kept={len(v.get('texts') or {})} dropped={v.get('dropped') or v.get('err')} usage={v.get('usage')}")
     return 0  # a failed reading never fails the daily job: the page falls back to its rule-based sentences
 
 
