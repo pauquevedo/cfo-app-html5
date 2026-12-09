@@ -31,6 +31,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add live/out/latest.json live/out/news.json live/out/news_archive.json live/out/evc_news_archive.json
+          # the weekly record of the re-entry lights; a week that is final is never recalculated, so it has to be saved
+          if [ -f live/out/reentry_history.json ]; then git add live/out/reentry_history.json; fi
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "live: daily snapshot $(date -u +%FT%TZ) [bot]"
           git pull --rebase origin live-data
