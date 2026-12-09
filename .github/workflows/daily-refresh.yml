@@ -42,6 +42,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ -f live/out/reading.json ]; then git add live/out/reading.json; fi
+          if [ -f live/out/adtech_news_archive.json ]; then git add live/out/adtech_news_archive.json; fi
           git add live/out/latest.json live/out/news.json live/out/news_archive.json live/out/evc_news_archive.json
           # the weekly record of the re-entry lights; a week that is final is never recalculated, so it has to be saved
           if [ -f live/out/reentry_history.json ]; then git add live/out/reentry_history.json; fi
