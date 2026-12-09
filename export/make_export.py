@@ -178,9 +178,9 @@ async def capture():
           q('#markets .kpis').parentElement.dataset.x = '1';        // the headline block goes to its own section of the export
           o.verdict = q('#reentry h1').innerText.trim();
           for (const id of ['reentry', 'markets', 'news', 'evc', 'cash', 'compare', 'macro']) o[id] = S.blocks(q('#' + id));
-          o.spill = S.blocks(q('#dives .panel'));
+          o.spill = S.blocks(q('#spill'));
           o.footer = S.blocks(q('#app > footer'));
-          o.titles = [...document.querySelectorAll('#reentry .ft, #markets .ft-l, #evc .ft-l, #cash .ft-l, #compare .ft-l, #macro .ft-l, #dives .panel .ft-l')].filter(e => !e.closest('[data-x="1"]')).map(e => [e.closest('section').id, e.innerText.trim()]);
+          o.titles = [...document.querySelectorAll('#reentry .ft, #markets .ft-l, #evc .ft-l, #cash .ft-l, #compare .ft-l, #macro .ft-l, #spill .ft-l')].filter(e => !e.closest('[data-x="1"]')).map(e => [e.closest('section').id, e.innerText.trim()]);
           return o; }""")
         cap['errs'] = errs
         await b.close()
@@ -312,7 +312,7 @@ def build(cap):
     out.append('<section id="evc"><h2>Entravision (NYSE: EVC)</h2>' + strip_h2(m['evc']).replace('<!--EVCNEWS-->', evc_table(cap['evc_order'])) + '</section>')
     out.append('<section id="cash"><h2>Cash and bonds</h2>' + strip_h2(m['cash']) + '</section>')
     out.append('<section id="compare"><h2>Side by side: every asset in one place</h2>' + strip_h2(m['compare']) + '</section>')
-    out.append('<section id="spill"><h2>Spillover beyond AI</h2><p class="s">From the page’s deep dives. This is the one deep dive built on live figures; the others hold sample values and are left out. Shown in its default frame, since the sell-off began.</p>' + m['spill'] + '</section>')
+    out.append('<section id="spill"><h2>Spillover beyond AI</h2><p class="s">From the page’s Spillover tab, shown in its default frame, since the sell-off began. The deep dives hold sample values and are left out.</p>' + m['spill'] + '</section>')
     out.append('<section id="macro"><h2>US macro</h2>' + strip_h2(m['macro']) + '</section>')
     out.append('<section id="stocks"><h2>The 84 stocks in the AI basket</h2>' + stocks + '</section>')
     out.append('<section id="paths"><h2>Paths this year, week by week</h2><p class="s">The tables behind three of the page’s charts in its year-to-date window: change since 31 Dec 2025, with dividends and distributions included. They show the high of 22 Jun, the summer fall and the second high of 6 Oct.</p>'

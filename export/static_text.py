@@ -16,6 +16,7 @@ REWRITES = [
     (r'(<p[^>]*>)?(<b>)?Tabs, period and toggles\.(</b>)?.*?(</p>|$)', ''),
     (r'The quotes under the charts are written by a rule from the numbers on screen, so they change with the period\.', 'The quoted sentences are written by a rule from the numbers; here they are for the quarter to date.'),
     (r' The chart shows the last ten sessions; changes are measured from the close before the last one\.', ''),
+    (r'(from this morning’s figures), \d+ (?:min|h) ago\.', r'\1.'),
 ]
 
 

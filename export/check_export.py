@@ -38,11 +38,11 @@ PAGE_JS = r"""() => {
   hide('#news ol.nl, #evc .enews');
   document.querySelectorAll('#news .nm').forEach(e => { (e.closest('details.tog') || e.parentElement).style.display = 'none'; });
   document.querySelectorAll('.tg').forEach(t => { if (/ ago\b/.test(t.innerText)) t.style.display = 'none'; });
-  const roots = { reentry: ['#reentry'], markets: ['#markets'], news: ['#news'], evc: ['#evc'], cash: ['#cash'], compare: ['#compare'], spill: ['#dives .panel'], macro: ['#macro'], footer: ['#app > footer'] };
+  const roots = { reentry: ['#reentry'], markets: ['#markets'], news: ['#news'], evc: ['#evc'], cash: ['#cash'], compare: ['#compare'], spill: ['#spill'], macro: ['#macro'], footer: ['#app > footer'] };
   const out = {};
   for (const k in roots) out[k] = roots[k].map(s => { const e = document.querySelector(s); return e ? e.innerText : ''; }).join('\n');
   out.status = document.querySelector('header.band .mast') ? document.querySelector('header.band .mast').innerText : '';
-  out.tables = document.querySelectorAll('#reentry table, #markets table, #evc table, #cash table, #compare table, #dives .panel table, #macro table').length;
+  out.tables = document.querySelectorAll('#reentry table, #markets table, #evc table, #cash table, #compare table, #spill table, #macro table').length;
   out.togs = [...document.querySelectorAll('main details.tog')].filter(d => d.style.display !== 'none' && !d.closest('#dives')).map(d => d.querySelector('.tog-t').innerText.trim());
   return out; }"""
 
