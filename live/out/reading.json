@@ -1,0 +1,46 @@
+{
+ "asof_utc": "2026-12-09T19:51:30Z",
+ "data_asof_utc": "2026-12-09T19:50:21Z",
+ "models": {
+  "claude": {
+   "model": "claude-sonnet-5-5",
+   "ok": false,
+   "texts": {},
+   "dropped": [
+    "lead",
+    "ai",
+    "semis",
+    "vix",
+    "hy",
+    "y10",
+    "layers",
+    "breadth",
+    "together"
+   ],
+   "usage": {
+    "in": 1429,
+    "out": 1500
+   }
+  },
+  "gemini": {
+   "model": "gemini-4-carbon",
+   "ok": false,
+   "texts": {},
+   "dropped": [
+    "lead",
+    "ai",
+    "semis",
+    "vix",
+    "hy",
+    "y10",
+    "layers",
+    "breadth",
+    "together"
+   ],
+   "usage": {
+    "in": 1314,
+    "out": null
+   }
+  }
+ }
+}
