@@ -2,18 +2,18 @@
 class DCLogic { constructor(props) { this.props = props || {}; } setState(o) { Object.assign(this.state, o); draw(); } }
 
 class Component extends DCLogic {
-  constructor(p){ super(p); this.state = { win: 'y', tab: 'spill', region: 'us', layer: 'chips', co: 'MSFT', more: false, start: '2022', st: { r: 100, c: 20, s: 150 }, brief: false, nl: 'all', nr: 'all', tv: {} }; }
+  constructor(p){ super(p); this.state = { view: 'reentry', win: 'y', tab: 'spill', region: 'us', layer: 'chips', co: 'MSFT', more: false, start: '2022', from: '', st: { r: 100, c: 20, s: 150 }, brief: false, nl: 'all', nr: 'all', tv: {},
+      open: {}, oa: {}, all: false }; }
   hsh(s){ let x = 2166136261; for (let i = 0; i < s.length; i++){ x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return ((x >>> 0) % 10000) / 10000; }
   pts(arr, w, h){ const mn = Math.min(...arr), mx = Math.max(...arr), r = (mx - mn) || 1;
     return arr.map((v, i) => (i * w / (arr.length - 1)).toFixed(1) + ',' + (h - 3 - (v - mn) / r * (h - 6)).toFixed(1)).join(' '); }
   series(n, seed, drift, amp){ const a = []; let v = 50; for (let i = 0; i < n; i++){ v += drift + Math.sin(i * 0.37 + seed) * amp + Math.cos(i * 0.11 + seed * 2) * amp * 0.6; a.push(v); } return a; }
   renderVals(){
-    const S = this.state, W = S.win, go = (o) => () => this.setState(o);
+    const S = this.state, W = sampleKey(S.win), go = (o) => () => this.setState(o);
     const pct = (v) => (Math.abs(v) < 0.05 ? '' : v > 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%';
     const arrow = (v) => (Math.abs(v) < 0.05 ? '' : v > 0 ? '▲ +' : '▼ −') + Math.abs(v).toFixed(1) + '%';
     const startTxt = S.start === '2022' ? '30 Nov 2022' : '1 Jan 2025';
-    const winDefs = [['y','Yesterday'],['w','7 days'],['m','30 days'],['q','Quarter'],['ytd','Year'],['all','Since ' + (S.start === '2022' ? 'Nov 2022' : 'Jan 2025')]];
-    const winLabel = { y: 'yesterday', w: 'last 7 days', m: 'last 30 days', q: 'quarter to date', ytd: 'year to date', all: 'since ' + startTxt }[W];
+    const winLabel = perWords(S).lab;
     const ranges = { y: '8 Dec 2026', w: '1 Dec – 8 Dec 2026', m: '7 Nov – 8 Dec 2026', q: '1 Oct – 8 Dec 2026', ytd: '2 Jan – 8 Dec 2026', all: startTxt + ' – 8 Dec 2026' };
     const sc = { y: 2.2, w: 5, m: 9, q: 13, ytd: 26, all: S.start === '2022' ? 150 : 55 }[W];
     const dr = { y: 0.1, w: 0.6, m: 1.4, q: 3, ytd: 9, all: S.start === '2022' ? 110 : 32 }[W];
@@ -39,7 +39,7 @@ class Component extends DCLogic {
     const bigW = ['MSFT','NVDA','GOOGL','AMZN','META','AVGO','2330'];
     const SRC = LIVE ? lCos() : U, LK = LIVE ? lkey(S) : null, fin = (x) => x == null ? NaN : x, sk = (c) => Number.isFinite(c.chg) ? c.chg : -1e9;
     const cos = SRC.map(([name, t, layer, sub, reg, lv]) => {
-      const r = this.hsh(t + W + S.start), chg = lv ? fin(lv.ch[LK]) : (r - 0.47) * sc + dr * (1 + LB[layer] + RB[reg]);
+      const r = this.hsh(t + S.win + S.start), chg = lv ? fin(lv.ch[LK]) : (r - 0.47) * sc + dr * (1 + LB[layer] + RB[reg]);
       const ma = lv ? fin(lv.ma200) : (this.hsh(t + 'ma') - 0.4) * 30 + LB[layer] * 10;
       const w = lv ? (100 / SRC.length).toFixed(2) + '%' : (this.hsh(t + 'w') * (bigW.includes(t) ? 4 : 0.25)).toFixed(2) + '%';
       return { name, t, layer, sub, reg, lv, chg, chgTxt: Number.isFinite(chg) ? pct(chg) : '—', ma, maTxt: Number.isFinite(ma) ? pct(ma) : '—', wTxt: w, subName: SN[sub], regName: RN[reg],
@@ -159,7 +159,6 @@ class Component extends DCLogic {
     return {
       cos, sorted, subs, mean, pct, arrow, LN, RN, RS, SN, regs, layers, qv, lastR, W,
       updMsg: LIVE_MSG, doUpdate: () => loadLive(true),
-      wins: winDefs.map(([id, label]) => ({ id, label, on: W === id, pick: go({ win: id }) })),
       pickStart: (e) => this.setState({ start: e.target.value }), winRange: LIVE ? lRange(S) : ranges[W], winLabel, startLabel: startTxt,
       idxDelta: tDelta(TEMP.idx, S) + ' ' + { y: 'vs previous session', w: 'vs 7 days ago', m: 'vs 30 days ago', q: 'since 1 Oct', ytd: 'since 2 Jan', all: 'since ' + startTxt }[W],
       blocks: TB.map((b, k) => { const val = TEMP.blocks[k][TEMP.n - 1]; return { name: k === 4 ? 'Geopol.' : b[0], v: Math.round(val), d: tDelta(TEMP.blocks[k], S), color: val >= 80 ? 'alarm' : val >= 60 ? 'warm' : 'mute' }; }),

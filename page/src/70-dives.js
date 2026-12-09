@@ -1,7 +1,7 @@
 // Deep dives: a left rail and one panel per view.
 var RAIL = [
   ['Beyond AI', [['spill', 'Spillover to other industries']]],
-  ['Analysis', [['global', 'Model analysis'], ['track', 'Track record']]],
+  ['Analysis', [['temp', 'AI Temperature'], ['global', 'Model analysis'], ['track', 'Track record']]],
   ['Markets', [['regions', 'Regions'], ['layers', 'Layers'], ['companies', 'Companies'], ['big', 'Big 5 listed']]],
   ['Money', [['calls', 'Earnings calls'], ['debt', 'AI debt'], ['bubble', 'Bubble check']]],
   ['Positioning', [['etf', 'Index funds'], ['insiders', 'Insider trading']]],
@@ -21,6 +21,11 @@ function coTable(list, S, withReg) {
 function gdChip(word, tone) { return chip(word, tone === 'cool' ? 'cool' : tone === 'alarm' ? 'alarm' : 'mute'); }
 
 var DIVE = {};
+// The sample AI Temperature: its reading, the thermal strip of the cycle, the chart and the five blocks behind it.
+DIVE.temp = function (S) {
+  return ph('AI Temperature', 'One number from 0 to 100 for how hot the AI cycle runs, built from five blocks of indicators. The daily index run is not connected yet, so every value in this view is a sample.', tag('sample', 'Sample values')) +
+    '<div class="tband">' + tempRead(S) + thermalStrip(S) + '</div>' + tempBody(S);
+};
 DIVE.global = function (S, v) {
   var h = ph('What the models say', 'Each morning Claude and Gemini read the same data without seeing each other’s scores. This view shows where they agree, where they split and what each expects next.', tag('sample', 'Sample text and probabilities'));
   h += '<div class="g21"><div class="stack-s"><h4 class="ft ft-l">' + v.headline + '</h4><p class="read-b">' + v.verdict + '</p>';
@@ -94,8 +99,8 @@ DIVE.companies = function (S, v) {
   if (co.lv) {
     var pp = pricePath(co.lv, S), n = pp.vals.length, yr = niceRange(Math.min.apply(null, pp.vals), Math.max.apply(null, pp.vals), 0.08), dg = pp.vals[n - 1] >= 1000 ? 0 : 2;
     var pf = function (x) { return x.toLocaleString('en-US', { minimumFractionDigits: dg, maximumFractionDigits: dg }); };
-    price = fig('coP', esc(co.name) + (Math.abs(co.chg) < 0.05 ? ' was flat ' : co.chg > 0 ? ' rose ' + big(co.chg) + '% ' : ' fell ' + big(co.chg) + '% ') + per, { h: 250, sub: (S.win === 'ytd' || S.win === 'all' ? 'Weekly' : 'Daily') + ' closes in local currency, dividends included.' + (S.win === 'y' ? ' The last 10 sessions are shown.' : ''),
-      opt: function () { var k = tok(); return lineOpt({ x: pp.dates.map(S.win === 'ytd' || S.win === 'all' ? dMon : dShort), xl: pp.dates.map(function (d) { return ldate(d); }), ticks: ticks(n, n < 8 ? n : 4), min: yr[0], max: yr[1], step: yr[2], right: 64, yfmt: function (y) { return y.toLocaleString('en-US'); }, vfmt: pf,
+    price = fig('coP', esc(co.name) + (Math.abs(co.chg) < 0.05 ? ' was flat ' : co.chg > 0 ? ' rose ' + big(co.chg) + '% ' : ' fell ' + big(co.chg) + '% ') + per, { h: 250, sub: (!isDaily(S) ? 'Weekly' : 'Daily') + ' closes in local currency, dividends included.' + (S.win === 'y' ? ' The last 10 sessions are shown.' : ''),
+      opt: function () { var k = tok(); return lineOpt({ x: pp.dates.map(!isDaily(S) ? dMon : dShort), xl: pp.dates.map(function (d) { return ldate(d); }), ticks: ticks(n, n < 8 ? n : 4), min: yr[0], max: yr[1], step: yr[2], right: 64, yfmt: function (y) { return y.toLocaleString('en-US'); }, vfmt: pf,
         series: [{ name: co.name, data: pp.vals, color: k.c1, area: true, dot: true, end: pf }] }); },
       tbl: tblOf('Date', pp.dates.map(function (d) { return ldate(d); }), [{ name: 'Close', data: pp.vals }], pf) });
   }
@@ -234,8 +239,8 @@ DIVE.method = function () {
   return h;
 };
 function divesSection(S, v, D, X) {
-  var h = '<section class="sec wrap" id="dives"><div class="sh"><h2>Deep dives</h2><span class="rng">' + v.winRange + '</span></div><div class="dives"><nav class="rail" aria-label="Deep dives">';
-  h += each(RAIL, function (g) { return '<div><h3>' + g[0] + '</h3>' + each(g[1], function (t) { return '<button type="button" data-a="' + act(function () { openDive({ tab: t[0] }); }) + '" data-k="tab-' + t[0] + '"' + (S.tab === t[0] ? ' aria-current="true"' : '') + '>' + t[1] + '</button>'; }) + '</div>'; });
+  var h = '<section class="sec wrap" id="dives">' + secHead(S, 'dives', 'Deep dives', '', { rng: v.winRange, noToggle: 1 }) + '<div class="dives"><nav class="rail" aria-label="Deep dives">';
+  h += each(RAIL, function (g) { return '<div><h3>' + g[0] + '</h3>' + each(g[1], function (t) { return '<button type="button" data-a="' + act(function () { openDive({ tab: t[0] }); }) + '" data-k="dive-' + t[0] + '"' + (S.tab === t[0] ? ' aria-current="true"' : '') + '>' + t[1] + '</button>'; }) + '</div>'; });
   h += '</nav><div class="panel">' + (DIVE[S.tab] || DIVE.global)(S, v, D, X) + '</div></div></section>';
   return h;
 }

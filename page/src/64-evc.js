@@ -19,10 +19,10 @@ function evcInsiders(E) {
     lastSale: sold.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0], since: E.sec && E.sec.since, f144: E.sec && E.sec.form144 };
 }
 function evcSection(S, v, D) {
-  var h = '<section class="sec wrap" id="evc"><div class="sh"><h2>Entravision</h2>', a = asset('EVC'), E = LIVE && LIVE.evc, AI = LIVE && LIVE.ai;
-  if (!a || !E || !E.hi52 || !AI) return h + tag('sample', 'Not loaded') + '</div><p class="fs">Entravision prices come from the data file, which does not carry them yet. Press “Refresh data” to try again.</p></section>';
+  var a = asset('EVC'), E = LIVE && LIVE.evc, AI = LIVE && LIVE.ai, T = [];
+  if (!a || !E || !E.hi52 || !AI) return '<section class="sec wrap" id="evc">' + secHead(S, 'evc', 'Entravision', tag('sample', 'Not loaded'), { noToggle: 1 }) + '<p class="fs">Entravision prices come from the data file, which does not carry them yet. Press “Refresh data” to try again.</p></section>';
   var info = (E.profile && E.profile.info) || {}, cal = (E.profile && E.profile.calendar) || {}, X = ANA && ANA.evc, per = perTxt(S), e = aCh(a, S), b = D.basket;
-  h += tag('live', 'Live: NYSE: EVC, close of ' + ldate(a.last_date)) + (X ? tag('ref', 'Company figures as reported on ' + sdate(X.report.date)) : '') + '<span class="rng">' + v.winRange + '</span></div><div class="stack">';
+  var h = '<section class="sec wrap" id="evc">' + secHead(S, 'evc', 'Entravision', tag('live', 'Live: NYSE: EVC, close of ' + ldate(a.last_date)) + (X ? tag('ref', 'Company figures as reported on ' + sdate(X.report.date)) : ''), { rng: v.winRange }) + '<div class="stack">';
 
   // --- EVC against the AI trend
   var ad = aGroup('adtech'), tv = aGroup('media'), spy = asset('SPY');
@@ -44,7 +44,7 @@ function evcSection(S, v, D) {
     : c52 < 0.3 ? 'The share trades mostly on its own news (results, the ad tech segment, the future of the TV business).' : 'The share is trading as part of the AI complex: a further fall in AI stocks would be expected to pull it down too.';
   var lines = function (k) { return [{ k: 'spx', name: 'S&P 500', color: k.cx, width: 1.5 }, { k: 'tv', name: 'Broadcast peers', color: k.c3 }, { k: 'ad', name: 'Ad-tech peers', color: k.c2 }, { k: 'ai', name: 'AI basket', color: k.c1, width: 2.25, end: true }, { k: 'evc', name: 'Entravision', color: k.ink, width: 3, end: true }]; };
   if (P) h += fig('evcline', title, { hx: 'h3', big: 1, h: 320, q: pq(what, read),
-    sub: 'Change since the start of the window, dividends included, in dollars. Peers are equal-weight averages of ' + ad.length + ' ad-tech and ' + tv.length + ' broadcast companies.',
+    sub: 'Change since the start of the period, dividends included, in dollars. Peers are equal-weight averages of ' + ad.length + ' ad-tech and ' + tv.length + ' broadcast companies.',
     legend: [['Entravision', 'var(--ink)'], ['AI basket, ' + D.n + ' stocks', 'var(--c1)'], ['Ad-tech peers', 'var(--c2)'], ['Broadcast peers', 'var(--c3)'], ['S&P 500', 'var(--cx)']],
     opt: function () { return pathsOpt(P, lines(tok()), { right: 70 }); }, tbl: pathsTbl(P, lines({}).reverse()) });
 
@@ -88,11 +88,12 @@ function evcSection(S, v, D) {
         return ['<span class="hi">' + esc(c.ch) + '</span><small>' + esc(c.how) + '</small>', esc(c.ev) + (c.live ? ' <span class="srcs">live data</span>' : srcs(c.src)), chip(esc(c.dir), c.tone), '<span class="mute">' + esc(c.size) + '</span>'];
       }), { min: 640, cls: 't-chn' }) + '</div>';
   }
-  var right = '<div class="stack"><div class="stack-s"><h3 class="ft">Against its peers, ' + v.winLabel + '</h3>' + dbars(bars, { lw: 150, vw: 62 }) +
+  var right = '<div class="g3"><div class="stack-s"><h3 class="ft">Against its peers, ' + v.winLabel + '</h3>' + dbars(bars, { lw: 150, vw: 62 }) +
     '<p class="note">Peer figures are equal-weight averages. Ad tech: median ' + num(medOf(ad), 1) + ', from ' + ends(ad) + '. Broadcast: median ' + num(medOf(tv), 1) + ', from ' + ends(tv) + '.</p></div>' +
     '<div class="stack-s"><h3 class="ft">How the share behaves against the AI basket</h3>' + table(['Measure', ['Entravision', 'r'], ['S&P 500', 'r']], beh) + '<p class="note">Weekly returns, dividends included. The worst weeks are the ten largest weekly falls of the basket in the past two years; a stock whose market was closed all week is left out of that week’s basket average.' + (hasW && fin(a.worst) && a.worst * med < 0 ? ' The median and the average disagree because one or two weeks of company news outweigh the rest.' : '') + '</p></div>' +
     (ww.length ? '<div class="stack-s"><h3 class="ft">The basket’s worst weeks, one by one</h3>' + table(['Week to', ['AI basket', 'r'], ['Entravision', 'r']], ww.slice().sort(function (x, y) { return x[0] < y[0] ? 1 : -1; }).map(function (r) { return [ldate(r[0]), chg(r[1], 1), chg(r[2], 1)]; })) + '<p class="note">Newest first. Entravision fell in ' + ww.filter(function (r) { return r[2] < 0; }).length + ' of ' + ww.length + '.</p></div>' : '') + '</div>';
-  h += '<div class="g21">' + (chn || '<p class="fs">The analysis file could not be loaded.</p>') + right + '</div>';
+  if (chn) T.push(tog(S, 'evc:channels', 'How an AI correction would reach Entravision', (first.length + X.channels.length) + ' channels, with what is known about each and how much of the business it touches', function () { return chn; }));
+  T.push(tog(S, 'evc:peers', 'Against its peers and in the AI basket’s worst weeks', 'Entravision ' + num(e, dg(e)) + (fin(adAvg) ? ', ad-tech peers ' + num(adAvg, 1) : '') + (fin(tvAvg) ? ', broadcast peers ' + num(tvAvg, 1) : '') + ' ' + per, function () { return right; }));
 
   // --- the business as last reported, and the dates ahead
   if (X) {
@@ -100,19 +101,19 @@ function evcSection(S, v, D) {
     var mm = Q.map(function (q) { return q.media; }), rt = 'Ad tech is ' + Math.round(share * 100) + '% of revenue: it ' + (yoy >= 100 ? 'more than doubled' : 'grew ' + yoy.toFixed(0) + '%') + ' in a year and ' + (qoq < 0 ? 'slipped ' + Math.abs(qoq).toFixed(0) + '% from the quarter before' : 'grew ' + qoq.toFixed(0) + '% on the quarter before');
     var rq = pq('Ad tech revenue went from $' + Y.ats.toFixed(1) + 'm to $' + L.ats.toFixed(1) + 'm a quarter in a year, while Media stayed between $' + Math.min.apply(null, mm).toFixed(0) + 'm and $' + Math.max.apply(null, mm).toFixed(0) + 'm.',
       esc(X.guidance) + ' With most of the revenue in one segment, its path from quarter to quarter is the number the share price follows.');
-    var rev = fig('evcrev', rt, { h: 250, q: rq, sub: 'Revenue by segment, millions of dollars, as reported.' + srcs(X.report.src), legend: [['Advertising technology and services', 'var(--c1)', 'q'], ['Media', 'var(--c2)', 'q']],
+    var revFig = function () { return fig('evcrev', rt, { h: 250, q: rq, sub: 'Revenue by segment, millions of dollars, as reported.' + srcs(X.report.src), legend: [['Advertising technology and services', 'var(--c1)', 'q'], ['Media', 'var(--c2)', 'q']],
       opt: function () { var k = tok(); return colOpt({ x: Q.map(function (q) { return q.q; }), yfmt: function (y) { return '$' + y; }, vfmt: function (x) { return '$' + x.toFixed(1) + 'm'; },
         series: [{ name: 'Advertising technology and services', data: Q.map(function (q) { return q.ats; }), color: k.c1, label: function (i) { return '$' + Q[i].ats.toFixed(0) + 'm'; } }, { name: 'Media', data: Q.map(function (q) { return q.media; }), color: k.c2 }] }); },
-      tbl: { head: ['Quarter', ['Ad tech, $m', 'r'], ['Media, $m', 'r'], ['Total, $m', 'r'], ['Ad tech operating profit, $m', 'r']], rows: Q.map(function (q) { return [q.q + (q.note ? '<small>' + esc(q.note) + '</small>' : ''), q.ats.toFixed(1), q.media.toFixed(1), (q.ats + q.media).toFixed(1), q.atsOp == null ? '–' : q.atsOp.toFixed(1)]; }).reverse() } });
+      tbl: { head: ['Quarter', ['Ad tech, $m', 'r'], ['Media, $m', 'r'], ['Total, $m', 'r'], ['Ad tech operating profit, $m', 'r']], rows: Q.map(function (q) { return [q.q + (q.note ? '<small>' + esc(q.note) + '</small>' : ''), q.ats.toFixed(1), q.media.toFixed(1), (q.ats + q.media).toFixed(1), q.atsOp == null ? '–' : q.atsOp.toFixed(1)]; }).reverse() } }); };
     var dates = X.dates.slice();
     if (ed) dates.push({ d: ed, e: 'Q4 2026 results' + (info.isEarningsDateEstimate === false ? '' : ' (estimated date)'), n: X.lastCall, live: 1 });
     dates.sort(function (x, y) { var ax = /^\d{4}-/.test(x.d) ? x.d : x.d === 'pending' ? '9999' : '2027-02-01', ay = /^\d{4}-/.test(y.d) ? y.d : y.d === 'pending' ? '9999' : '2027-02-01'; return ax < ay ? -1 : ax > ay ? 1 : 0; });
     var side = '<div class="stack-s"><h3 class="ft">As reported for ' + esc(X.report.period) + '</h3>' + table(['Measure', ['Value', 'r'], ''], X.kpis.map(function (k) { return [esc(k.l), '<b>' + esc(k.v) + '</b>', '<span class="mute">' + esc(k.s) + '</span>']; })) +
       '<p class="note">Company release of ' + sdate(X.report.date) + '.' + srcs([X.report.src, 'evc-call']) + '</p></div>';
-    h += '<div class="g21">' + rev + side + '</div>';
-    h += '<div class="stack-s"><h3 class="ft">Dates and decisions ahead</h3><div class="wk wk3">' + each(dates, function (d) {
-      return '<div><time>' + (/^\d{4}-/.test(d.d) ? ldate(d.d) : cap(d.d)) + '</time><b>' + esc(d.e) + '</b>' + (d.n ? '<p>' + esc(d.n) + (d.live ? ' <span class="srcs">(Yahoo Finance)</span>' : srcs(d.src)) + '</p>' : '') + '</div>';
-    }) + '</div></div>';
+    T.push(tog(S, 'evc:business', 'The business as last reported, and the dates ahead', 'Ad tech is ' + Math.round(share * 100) + '% of revenue' + (ed ? '; next results ' + ldate(ed, false) : ''), function () {
+      return '<div class="stack"><div class="g21">' + revFig() + side + '</div><div class="stack-s"><h3 class="ft">Dates and decisions ahead</h3><div class="wk wk3">' + each(dates, function (d) {
+        return '<div><time>' + (/^\d{4}-/.test(d.d) ? ldate(d.d) : cap(d.d)) + '</time><b>' + esc(d.e) + '</b>' + (d.n ? '<p>' + esc(d.n) + (d.live ? ' <span class="srcs">(Yahoo Finance)</span>' : srcs(d.src)) + '</p>' : '') + '</div>';
+      }) + '</div></div></div>'; }));
   }
 
   // --- insiders, holders, filings
@@ -132,17 +133,15 @@ function evcSection(S, v, D) {
   if (hold && hold.length) rgt += '<div class="stack-s"><h3 class="ft">Largest institutional holders</h3>' + table(['Holder', ['Share of the company', 'r'], ['Reported', 'r']], hold.slice(0, 7).map(function (x) { var sh = E.mcap && E.mcap.shares && x.shares ? x.shares / E.mcap.shares * 100 : x.pct; return [esc(x.name), sh == null ? '–' : sh.toFixed(1) + '%', '<span class="mute">' + (x.date ? ldate(x.date) : '') + '</span>']; })) +
     '<p class="note">Shares held, from 13F filings as listed by Yahoo Finance' + (E.mcap && E.mcap.shares ? ', as a share of all ' + (E.mcap.shares / 1e6).toFixed(1) + 'm shares of both classes' : '') + '.</p></div>';
   var filings = fl && fl.length ? '<div class="stack-s"><h3 class="ft">Latest SEC filings</h3><div class="efil">' + each(fl.slice(0, 9), function (f) { return '<div class="nm"><span>' + ldate(f.date, false) + '</span><a href="' + safeUrl(f.url) + '" target="_blank" rel="noopener noreferrer">' + esc(f.desc) + '</a><span>' + esc(f.form.replace('SCHEDULE ', '')) + '</span></div>'; }) + '</div><p class="note">SEC EDGAR. 13G forms are reports by holders of more than 5%.</p></div>' : '';
-  if (left || rgt) h += '<div class="g21">' + (left || '<p class="fs">Insider filings were not loaded in this snapshot.</p>') + '<div class="stack">' + rgt + '</div></div>';
+  if (left || rgt || filings) T.push(tog(S, 'evc:insiders', 'Insiders, holders and filings', I.any ? 'Insiders sold ' + usd(I.soldVal) + ' in the open market since ' + ldate(I.since, false) + (I.nBuy ? ' and bought ' + usd(I.boughtVal) : ' and bought none') : (fl ? fl.length : 0) + ' recent filings', function () {
+    return '<div class="g21">' + (left || '<p class="fs">Insider filings were not loaded in this snapshot.</p>') + '<div class="stack">' + rgt + filings + '</div></div>'; }));
 
   // --- news
   var nw = NEWS && NEWS.evc && NEWS.evc.items ? NEWS.evc.items.filter(function (i) { return i.tier < 3 && !tipLike(i.title); }) : [];
-  if (nw.length) {
-    var ref = Date.parse(NEWS.asof_utc), show = nw.slice(0, S.en ? 30 : 8), kinds = {};
-    nw.forEach(function (i) { kinds[i.kind] = (kinds[i.kind] || 0) + 1; });
-    h += '<div class="g21"><div class="stack-s"><h3 class="ft ft-l">Entravision in the news</h3><p class="fs">' + nw.length + ' articles that name Entravision, Smadex or Adwake in the last 45 days, newest first; stock-alert sites are left out. ' + tag('live', 'Live, updated ' + ago(NEWS.asof_utc, Date.now())) + '</p><div class="enews">' +
-      each(show, function (i) { return '<div class="nm"><span>' + ago(i.date, ref) + '</span><a href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '</a><span>' + esc(i.source) + '</span></div>'; }) + '</div>' +
-      (nw.length > 8 ? '<div>' + btn(function () { C.setState({ en: !S.en }); }, 'b', S.en ? 'Show fewer articles' : 'Show ' + (Math.min(nw.length, 30) - 8) + ' more articles', 'enmore') + '</div>' : '') + '</div>' + filings + '</div>';
-  } else if (filings) h += filings;
-  h += '<p class="note">Public sources only: Yahoo Finance prices, SEC EDGAR filings, company releases and press coverage. Nothing here comes from inside the company.</p>';
+  if (nw.length) T.push(tog(S, 'evc:news', 'Entravision in the news', nw.length + ' articles in the last 45 days, newest first', function () {
+    var ref = Date.parse(NEWS.asof_utc);
+    return '<div class="stack-s"><p class="fs">Articles that name Entravision, Smadex or Adwake; stock-alert sites are left out. ' + tag('live', 'Live, updated ' + ago(NEWS.asof_utc, Date.now())) + '</p><div class="enews">' +
+      each(nw.slice(0, 30), function (i) { return '<div class="nm"><span>' + ago(i.date, ref) + '</span><a href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '</a><span>' + esc(i.source) + '</span></div>'; }) + '</div></div>'; }));
+  h += togs(T) + '<p class="note">Public sources only: Yahoo Finance prices, SEC EDGAR filings, company releases and press coverage. Nothing here comes from inside the company.</p>';
   return h + '</div></section>';
 }

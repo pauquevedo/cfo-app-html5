@@ -1,7 +1,6 @@
 // Pull quotes for the charts and fixed tables of the main page. Each is written by a rule from the numbers on screen,
 // so it follows the selected window and every data refresh: first what the chart says, then how to read it.
 var RADJ = { us: 'US', eu: 'European', cn: 'Chinese', as: 'Asian' }, RNOUN = { us: 'the United States', eu: 'Europe', cn: 'China and Hong Kong', as: 'the rest of Asia' };
-var NPER = { y: 'in the last day', w: 'in the last week', m: 'in the last month', q: 'this quarter', ytd: 'this year', all: 'in the archive' };
 function qLayers(S, D, v) {
   var ly = D.layers.filter(function (l) { return fin(l.chg); }).sort(function (a, b) { return b.chg - a.chg; });
   if (ly.length < 2) return '';
@@ -80,13 +79,13 @@ function qTemp(S) {
   var i0 = tStart(S), L = TEMP.n - 1, b0 = tBase(S), t = TEMP.idx[L], d = t - TEMP.idx[b0], hot = 0, i;
   for (i = i0; i <= L; i++) if (TEMP.idx[i] >= 60) hot++;
   var share = Math.round(hot / (L - i0 + 1) * 100);
-  var a = 'The index reads ' + Math.round(t) + ', ' + zoneOf(t).name.toLowerCase() + ', ' + (Math.abs(d) < 0.5 ? 'about where it started the window' : Math.abs(d).toFixed(1) + ' points ' + (d > 0 ? 'above' : 'below') + ' where it started the window') + (L - i0 > 15 ? '; it spent ' + share + '% of that time at 60 or higher.' : '.');
+  var a = 'The index reads ' + Math.round(t) + ', ' + zoneOf(t).name.toLowerCase() + ', ' + (Math.abs(d) < 0.5 ? 'about where it started the period' : Math.abs(d).toFixed(1) + ' points ' + (d > 0 ? 'above' : 'below') + ' where it started the period') + (L - i0 > 15 ? '; it spent ' + share + '% of that time at 60 or higher.' : '.');
   return pq(a, 'A high reading says how exposed the market is to a shock, not when the shock comes.', { tag: tag('sample', 'Written from the sample series above') });
 }
 function qBlocks(S) {
   var L = TEMP.n - 1, b0 = tBase(S), vals = TB.map(function (b, q) { var x = TEMP.blocks[q][L]; return { n: b[0], x: x, d: x - TEMP.blocks[q][b0] }; });
   var hi = vals.slice().sort(function (a, b) { return b.x - a.x; })[0], lo = vals.slice().sort(function (a, b) { return a.x - b.x; })[0], mv = vals.slice().sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); })[0];
-  var a = hi.n + ' is the hottest block at ' + Math.round(hi.x) + ' and ' + lo.n.toLowerCase() + ' the coolest at ' + Math.round(lo.x) + '.' + (Math.abs(mv.d) >= 1 ? ' ' + mv.n + ' moved most over the window (' + sgn(mv.d, 1, ' points') + ').' : '');
+  var a = hi.n + ' is the hottest block at ' + Math.round(hi.x) + ' and ' + lo.n.toLowerCase() + ' the coolest at ' + Math.round(lo.x) + '.' + (Math.abs(mv.d) >= 1 ? ' ' + mv.n + ' moved most over the period (' + sgn(mv.d, 1, ' points') + ').' : '');
   var b = hi.x - lo.x > 25 ? 'A wide gap between blocks means the heat is not general: it comes from ' + hi.n.toLowerCase() + ', not from the whole market.' : 'The blocks sit close together, so the reading is broad and not driven by one measure.';
   return pq(a, b, { tag: tag('sample', 'Written from the sample series above') });
 }
@@ -95,8 +94,8 @@ function qNews(S, pool) {
   var finN = top.filter(function (p) { return p.i.fin; }).length, k = {}, lead = null;
   top.forEach(function (p) { k[p.i.layer] = (k[p.i.layer] || 0) + 1; });
   Object.keys(k).forEach(function (L) { if (!lead || k[L] > k[lead]) lead = L; });
-  var a = cap(nWord(finN)) + ' of the ' + top.length + ' highest-ranked stories ' + NPER[S.win] + ' are about financing or earnings; ' + lead.toLowerCase() + ' has the most coverage (' + k[lead] + ').';
-  var b = finN >= top.length * 0.5 ? 'When money stories crowd the top of the list, the market is asking who pays for the build-out, not who builds it.' : 'Most of the flow is about products and capacity; financing is not the dominant story in this window.';
+  var a = cap(nWord(finN)) + ' of the ' + top.length + ' highest-ranked stories ' + perWords(S).news + ' are about financing or earnings; ' + lead.toLowerCase() + ' has the most coverage (' + k[lead] + ').';
+  var b = finN >= top.length * 0.5 ? 'When money stories crowd the top of the list, the market is asking who pays for the build-out, not who builds it.' : 'Most of the flow is about products and capacity; financing is not the dominant story in this period.';
   return pq(a, b);
 }
 function fedMove() { var M = LIVE.macro, s = M.fed_upper ? lastMove(M.fed_upper) : '', m = /^(Raised|Cut) (\d+) bp, (.+)$/.exec(s); return m ? { up: m[1] === 'Raised', bp: +m[2], when: m[3].replace(/^1 /, '') } : null; }

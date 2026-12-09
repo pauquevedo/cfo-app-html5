@@ -64,10 +64,28 @@ function srcLink(id) {
 }
 function srcs(ids) { ids = Array.isArray(ids) ? ids : ids ? [ids] : []; var l = ids.map(srcLink).filter(Boolean); return l.length ? ' <span class="srcs">(' + l.join('; ') + ')</span>' : ''; }
 
-// A pull quote: what the chart says, then the reading. o.tag adds a small marker line under it.
+// Sentences of a passage. Markup is left whole: a passage is only split before its first tag.
+function sentences(s) {
+  var cut = s.indexOf('<'), text = cut < 0 ? s : s.slice(0, cut), tail = cut < 0 ? '' : s.slice(cut), out = [], re = /[.!?](?=\s+[A-Z“"(])/g, m, from = 0;
+  while ((m = re.exec(text))) {
+    var word = text.slice(from, m.index + 1).trim();
+    if (/(^|[\s.(])[A-Z]\.$/.test(word) || word.length < 24) continue;   // an initial, or too short to stand alone
+    out.push(word); from = m.index + 1;
+  }
+  var rest = (text.slice(from) + tail).trim(); if (rest) out.push(rest);
+  return out;
+}
+// A pull quote in a box: one short sentence that says what the figures show, in large type; then the reading.
+// A long reading keeps its first sentences in view and folds the rest under "Full reading". o.tag adds a marker line.
+var QOPEN = {};
 function pq(what, read, o) {
   if (!what) return '';
-  return '<blockquote class="pq"><p><b>' + what + '</b>' + (read ? ' ' + read : '') + '</p>' + (o && o.tag ? '<footer>' + o.tag + '</footer>' : '') + '</blockquote>';
+  var ws = sentences(what), lead = ws[0], more = (ws.slice(1).join(' ') + (read ? ' ' + read : '')).trim(), rs = more ? sentences(more) : [], keep = [], n = 0, i = 0;
+  while (i < rs.length && (i === 0 || n + plain(rs[i]).length <= 300)) { keep.push(rs[i]); n += plain(rs[i]).length; i++; }
+  var rest = rs.slice(i).join(' '), key = 'q' + Math.round(C.hsh(plain(lead)) * 1e4);
+  return '<blockquote class="pq"><p class="pq-k">' + lead + '</p>' + (keep.length ? '<p class="pq-r">' + keep.join(' ') + '</p>' : '') +
+    (rest ? '<details class="pq-m" data-q="' + key + '"' + (C.state.all || PRINTING || QOPEN[key] ? ' open' : '') + '><summary>Full reading</summary><p class="pq-r">' + rest + '</p></details>' : '') +
+    (o && o.tag ? '<footer>' + o.tag + '</footer>' : '') + '</blockquote>';
 }
 
 // Rebased paths (100 at the start of the window) for several groups on one date grid.
@@ -76,7 +94,7 @@ function groupPaths(S, groups) {
   var keys = Object.keys(groups), all = [], G = {};
   keys.forEach(function (k) { G[k] = groups[k].filter(function (m) { return m && m.lv && m.lv.daily && m.lv.weekly && Number.isFinite(m.chg); }); all = all.concat(G[k]); });
   if (!all.length || keys.some(function (k) { return !G[k].length; })) return null;
-  var daily = S.win !== 'ytd' && S.win !== 'all', lastDate = all.reduce(function (a, m) { return m.lv.last_date > a ? m.lv.last_date : a; }, ''), grid;
+  var daily = isDaily(S), lastDate = all.reduce(function (a, m) { return m.lv.last_date > a ? m.lv.last_date : a; }, ''), grid;
   if (daily) {
     var firsts = all.map(function (m) { return lSlice(m.lv.daily, m.lv.weekly, S)[0][0]; }).sort(), g0 = firsts[firsts.length - 1], set = {};
     all.forEach(function (m) { m.lv.daily.forEach(function (p) { if (p[0] >= g0) set[p[0]] = 1; }); });
@@ -88,7 +106,7 @@ function groupPaths(S, groups) {
   function row(m) { var s = daily ? m.lv.daily : m.lv.weekly, f = (1 + m.chg / 100) / m.lv.last, j = 0; return grid.map(function (d) { while (j < s.length && s[j][0] <= d) j++; return j ? f * s[j - 1][1] : 1; }); }
   var out = { daily: daily, dates: grid.map(function (d) { return d > lastDate ? lastDate : d; }), by: {} };
   keys.forEach(function (k) { var rs = G[k].map(row); out.by[k] = grid.map(function (_, t) { return 100 * rs.reduce(function (a, r) { return a + r[t]; }, 0) / rs.length; }); });
-  if (!daily) { out.dates.unshift(S.win === 'ytd' ? prevDay(LIVE.year_start) : S.start === '2022' ? '2022-11-30' : '2024-12-31'); keys.forEach(function (k) { out.by[k].unshift(100); }); }
+  if (!daily) { out.dates.unshift(baseLabel(S)); keys.forEach(function (k) { out.by[k].unshift(100); }); }
   return out;
 }
 // Line chart of rebased paths. lines: [{k, name, color, width, dash, end}]

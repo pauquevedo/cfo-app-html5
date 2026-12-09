@@ -5,6 +5,8 @@ function briefView(S, v, D, X) {
   for (i = i0; i <= L; i += 4) pts.push(((i - i0) / n * 300).toFixed(1) + ',' + (90 - TEMP.idx[i] * 0.9).toFixed(1));
   var lines = [];
   if (LIVE) lines.push(['Markets', HT.h + '.']);
+  var RE = reData();
+  if (RE) lines.push(['Re-entry', countsTxt(RE) + ' in the week to ' + ldate(RE.week_ending, false) + (RE.final ? '' : ' (provisional)') + '. ' + dragTxt(RE) + ' A light describes a condition, not a recommendation.']);
   var ev = asset('EVC');
   if (ev && hasAssets()) lines.push(['Entravision', 'EVC closed at $' + ev.last.toFixed(2) + ' and ' + moved(aCh(ev, S)) + ' ' + perTxt(S) + '. ' + (fin(ev.worst_med) && ev.worst_n >= 6 ? 'In the AI basket’s ' + nWord(ev.worst_n) + ' worst weeks of two years it fell in ' + nWord(ev.worst_dn) + ', median ' + num(ev.worst_med, 1) + '.' : 'Its correlation with the AI basket over a year is ' + (fin(ev.c52) ? cf(ev.c52) : '–') + '.')]);
   if (hasAssets() && asset('GS') && asset('SPY') && asset('RSP')) lines.push(['Spillover', 'Since the sell-off began on ' + soTxt() + ' the AI basket has lost ' + Math.abs(aiSo()).toFixed(0) + '%; the S&P 500 ' + num(so(asset('SPY')), 1) + ', its equal-weight version ' + num(so(asset('RSP')), 1) + ', Goldman Sachs ' + num(so(asset('GS')), 0) + '.' + (M && M.ccc && M.hy ? ' Credit: CCC spread ' + pc(M.ccc.last, 1) + ', high-yield index ' + pc(M.hy.last) + '.' : '')]);
@@ -27,30 +29,64 @@ function briefView(S, v, D, X) {
   h += '<div><h3>AI revenue as share of AI capex</h3><div class="cols8">' + each(R.q, function (q, j) { var p = Math.round(R.rv[j] / R.cx[j] * 100); return '<div><span>' + p + '%</span><i style="height:' + (p * 1.7) + 'px"></i></div>'; }) + '</div><div class="mute" style="font-size:13px">' + R.q[0] + ' to ' + R.q[R.q.length - 1] + '</div></div></div>';
   h += '<div class="b2"><div><h3>Scenarios</h3>' + table(['Scenario', ['Claude', 'r'], ['Gemini', 'r']], v.scen.map(function (s) { return [s.name, s.c, s.g]; })) + '</div>';
   h += '<div><h3>What to watch</h3>' + table(['Date', 'Event'], X.week.slice(0, 4).map(function (w) { return ['<span class="wn">' + w.d + '</span>', w.e]; })) + '</div></div>';
-  h += '<p class="fine">Analysis written by Claude Fable 5.2 and Gemini, not reviewed by a person. Informational only, not investment advice. ' + (LIVE ? 'The Markets and Macro lines come from the data files; every other figure on this sheet is a sample.' : 'Every figure on this sheet is a sample.') + '</p></article></div>';
+  h += '<p class="fine">Analysis written by Claude Fable 5.2 and Gemini, not reviewed by a person. Informational only, not investment advice. ' + (LIVE ? 'Numbered lines without a “Sample” mark come from the data files; the temperature, the three charts, the scenarios and the calendar are samples.' : 'Every figure on this sheet is a sample.') + '</p></article></div>';
   return h;
 }
 function loadingView() {
-  return '<header class="band"><div class="wrap"><div class="mast"><div class="brand">AI Cycle Monitor</div><div class="mast-r"><span role="status">Loading the data files…</span></div></div><div class="hero"><div><h1>Loading prices, macro and news</h1><p class="dek">This takes a moment on a slow connection.</p></div></div></div></header>';
+  return '<header class="band"><div class="wrap"><div class="mast"><div class="mast-l"><div class="brand">AI Cycle Monitor</div></div><div class="mast-r"><span role="status">Loading the data files…</span></div></div><div class="hero"><div><h1>Loading prices, macro and news</h1><p class="dek">This takes a moment on a slow connection.</p></div></div></div></header>';
 }
 function page(v, S) {
   var X = extraData(); liveWeek(X);
   var D = derive(S, v);
   if (S.brief) return briefView(S, v, D, X);
-  return bandView(S, v, D) + barView(S, v) + '<main>' + marketsSection(S, v, D) + tempSection(S) + newsSection(S, v, X) + evcSection(S, v, D) + cashSection(S, v, D) + compareSection(S, v, D) + divesSection(S, v, D, X) + macroSection() + '</main>' + footView(D);
+  var SEC = { reentry: function () { return reentrySection(S); }, markets: function () { return marketsSection(S, v, D); }, evc: function () { return evcSection(S, v, D); }, cash: function () { return cashSection(S, v, D); },
+    compare: function () { return compareSection(S, v, D); }, dives: function () { return divesSection(S, v, D, X); }, macro: function () { return macroSection(S); }, news: function () { return newsSection(S, v, X); } };
+  // one tab at a time; with ?all=1 every section is written out with its toggles open (the static export and printing read that)
+  var body = S.all ? VIEWS.map(function (t) { return SEC[t[0]](); }).join('') : (SEC[S.view] || SEC.reentry)();
+  return bandView(S, v) + barView(S, v) + '<main>' + body + '</main>' + footView(D);
 }
-
 var C = new Component({}), APP = document.getElementById('app');
+if (/[?&]all=1/.test(location.search)) C.state.all = true;
+// The page is redrawn whole, so the tab strip would jump back to its start: keep its place and bring the open tab into view, with a neighbour peeking.
+function tabInView(sl) {
+  var ts = APP.querySelector('.tabs'); if (!ts) return;
+  ts.scrollLeft = sl;
+  var cur = ts.querySelector('[aria-current="page"]'); if (!cur) return;
+  var a = ts.getBoundingClientRect(), r = cur.getBoundingClientRect(), pad = Math.min(28, Math.max(0, (a.width - r.width) / 2));
+  if (r.left < a.left + pad) ts.scrollLeft += r.left - a.left - pad;
+  else if (r.right > a.right - pad) ts.scrollLeft += r.right - a.right + pad;
+  tabEdges(ts);
+}
+// A strip that continues past the screen fades at that edge.
+function tabEdges(ts) {
+  ts.classList.toggle('more-l', ts.scrollLeft > 2);
+  ts.classList.toggle('more-r', ts.scrollLeft + ts.clientWidth < ts.scrollWidth - 2);
+}
+document.addEventListener('scroll', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('tabs')) tabEdges(t); }, true);
+window.addEventListener('resize', function () { var ts = APP && APP.querySelector('.tabs'); if (ts) tabEdges(ts); });
+// Paper has no toggles: print the open tab with its breakdowns open, then put the page back as it was.
+var QHOLD = null;
+window.addEventListener('beforeprint', function () { if (LOADING || C.state.brief || PRINTING) return; PRINTING = true; draw(); QHOLD = Object.assign({}, QOPEN); });
+window.addEventListener('afterprint', function () { if (!PRINTING) return; PRINTING = false; QOPEN = QHOLD || {}; draw(); QHOLD = null; });
 function draw() {
-  var ae = document.activeElement, key = ae && ae.getAttribute ? ae.getAttribute('data-k') : null, fid = ae && ae.id;
+  var ae = document.activeElement, key = ae && ae.getAttribute ? ae.getAttribute('data-k') : null, fid = ae && ae.id, qo = APP.querySelectorAll('details.pq-m[open]'), i;
+  if (!QHOLD) { QOPEN = {}; for (i = 0; i < qo.length; i++) QOPEN[qo[i].getAttribute('data-q')] = 1; }       // "Full reading" stays open across a redraw
+  if (LIVE && !perOk(perValue(C.state))) C.state.win = 'y';                                  // a period the loaded file cannot serve
+  applyCustom(C.state);
+  var ts = APP.querySelector('.tabs'), sl = ts ? ts.scrollLeft : 0;
   disposeCharts(); ACTIONS = []; CH = [];
   APP.innerHTML = LOADING ? loadingView() : page(C.renderVals(), C.state);
+  tabInView(sl);
   mountCharts(); markWide();
   if (!LOADING) INTRO = false;
   var el = key ? APP.querySelector('[data-k="' + key + '"]') : fid ? document.getElementById(fid) : null;
   if (el && el.focus) el.focus({ preventScroll: true });
 }
-document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-a]'); if (b) { var f = ACTIONS[+b.getAttribute('data-a')]; if (f) f(); } });
+document.addEventListener('click', function (e) {
+  var t = e.target.closest && e.target.closest('summary[data-tog]');
+  if (t) { e.preventDefault(); flipTog(t.getAttribute('data-tog')); return; }     // the state lives in the app, so a toggle survives every redraw
+  var b = e.target.closest && e.target.closest('[data-a]'); if (b) { var f = ACTIONS[+b.getAttribute('data-a')]; if (f) f(); }
+});
 document.addEventListener('input', function (e) {
   var k = e.target.getAttribute && e.target.getAttribute('data-st'); if (!k) return;
   C.state.st[k] = +e.target.value;
@@ -58,7 +94,8 @@ document.addEventListener('input', function (e) {
   document.getElementById('stressOut').innerHTML = stressOutHtml(C.state.st);
 });
 document.addEventListener('change', function (e) {
-  if (e.target.id === 'start') C.setState({ start: e.target.value });
+  if (e.target.id === 'period') { var pv = e.target.value; C.setState(Object.assign(perState(pv), pv === 'cu' && !C.state.from ? { from: cuFrom(C.state) } : {})); }
+  else if (e.target.id === 'pfrom') { var d = e.target.value, last = lastClose(); if (/^\d{4}-\d\d-\d\d$/.test(d)) C.setState({ from: d < '2022-11-30' ? '2022-11-30' : d >= last ? prevDay(last) : d }); }
   else if (e.target.id === 'cosel') C.setState({ co: e.target.value });
   else if (e.target.getAttribute && e.target.getAttribute('data-st')) draw();
 });

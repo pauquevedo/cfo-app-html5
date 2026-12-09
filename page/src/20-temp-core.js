@@ -23,7 +23,10 @@ function tDate(d, yr) { return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + (yr
 function tFirst(y, m, dd) { var t = Date.UTC(y, m, dd); for (var i = 0; i < TEMP.n; i++) if (TEMP.dates[i].getTime() >= t) return i; return 0; }
 function tStart(S) {
   var L = TEMP.n - 1;
-  return { y: L - 9, w: L - 5, m: L - 21, q: tFirst(2026, 9, 1), ytd: tFirst(2026, 0, 2), all: S.start === '2022' ? 0 : tFirst(2025, 0, 1) }[S.win];
+  function at(iso) { var p = iso.split('-'); return tFirst(+p[0], +p[1] - 1, +p[2]); }
+  var i = { y: L - 9, w: L - 5, m: L - 21, m3: L - 63, m6: L - 126, y1: L - 252, q: tFirst(2026, 9, 1), ytd: tFirst(2026, 0, 2), all: S.start === '2022' ? 0 : tFirst(2025, 0, 1) }[S.win];
+  if (S.win === 'so') i = at(sellOff()); else if (S.win === 'cu') i = at(cuFrom(S));
+  return Math.max(0, Math.min(L - 1, i == null ? L - 9 : i));
 }
 function tBase(S) { var L = TEMP.n - 1; return S.win === 'y' ? L - 1 : tStart(S); }
 function tDelta(a, S) { var x = a[TEMP.n - 1] - a[tBase(S)]; return (Math.abs(x) < 0.05 ? '0.0' : (x > 0 ? '▲ +' : '▼ −') + Math.abs(x).toFixed(1)); }
@@ -43,5 +46,5 @@ function tempHeadline(S) {
   TEMP.blocks.forEach(function (a, k) { var c = (a[L] - a[b0]) * TB[k][1]; if (Math.abs(c) > bv) { bv = Math.abs(c); best = k; } });
   var dir = Math.abs(dI) < 0.5 ? 'Temperature flat' : dI > 0 ? 'Temperature up ' + dI.toFixed(1) + ' points' : 'Temperature down ' + Math.abs(dI).toFixed(1) + ' points';
   var blk = TEMP.blocks[best][L] - TEMP.blocks[best][b0];
-  return dir + ' ' + ({ y: 'yesterday', w: 'in 7 days', m: 'in 30 days', q: 'this quarter', ytd: 'this year', all: 'since the cycle began' })[S.win] + '; ' + TB[best][0].toLowerCase() + ' moved it most (' + (blk >= 0 ? '+' : '−') + Math.abs(blk).toFixed(1) + ')';
+  return dir + ' ' + perWords(S).tin + '; ' + TB[best][0].toLowerCase() + ' moved it most (' + (blk >= 0 ? '+' : '−') + Math.abs(blk).toFixed(1) + ')';
 }

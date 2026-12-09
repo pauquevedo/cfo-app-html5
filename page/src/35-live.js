@@ -33,7 +33,7 @@ function lagNote() {
 function basketPaths(S, cos) {
   var live = cos.filter(function (c) { return c.lv && Number.isFinite(c.chg); });
   if (live.length < 3) return null;
-  var daily = S.win !== 'ytd' && S.win !== 'all', lastDate = live[0].lv.last_date, grid;
+  var daily = isDaily(S), lastDate = live[0].lv.last_date, grid;
   if (daily) {
     var firsts = live.map(function (c) { return lSlice(c.lv.daily, c.lv.weekly, S)[0][0]; }).sort(), g0 = firsts[firsts.length - 1], set = {};
     live.forEach(function (c) { c.lv.daily.forEach(function (p) { if (p[0] >= g0) set[p[0]] = 1; }); });
@@ -50,7 +50,7 @@ function basketPaths(S, cos) {
   var out = { daily: daily, dates: grid.map(function (d) { return d > lastDate ? lastDate : d; }), all: avg(function () { return true; }), by: {} };
   ['energy', 'chips', 'infra', 'apps'].forEach(function (L) { out.by[L] = avg(function (c) { return c.layer === L; }); });
   if (!daily) {
-    out.dates.unshift(S.win === 'ytd' ? prevDay(LIVE.year_start) : S.start === '2022' ? '2022-11-30' : '2024-12-31');
+    out.dates.unshift(baseLabel(S));
     out.all.unshift(100); Object.keys(out.by).forEach(function (L) { out.by[L].unshift(100); });
   }
   return out;
@@ -89,6 +89,7 @@ function macroRows() {
       row('nfci', 'Financial conditions (NFCI)', function (m) { return m.last.toFixed(2).replace('-', '−'); }, function (m) { return (m.last < 0 ? 'Loose, ' : 'Tight, ') + d30(m, 1, 2, ''); }, day, 'Below zero means credit is easy'),
       row('hy', 'High-yield spread', function (m) { return m.last.toFixed(2) + '%'; }, function (m) { return d30(m, 100, 0, ' bp'); }, day, 'What risky borrowers pay over Treasuries'),
       row('vix', 'VIX', function (m) { return m.last.toFixed(1); }, function (m) { return d30(m, 1, 1, ''); }, day, 'Expected S&P 500 volatility, 30 days'),
+      (function () { var mv = insData() && insData().move; return mv ? { n: 'Bond volatility (MOVE)', v: mv.last.toFixed(1), d: sgn(mv.chg30, 1, '') + ' in 30 days' + (mv.below_sma ? ', below' : ', above') + ' its 20-session average', asof: ldate(mv.date), why: 'Expected swings in Treasury yields; calm bonds help long-dated assets', vals: mv.d.map(function (p) { return p[1]; }) } : null; })(),
       row('dollar', 'Dollar, broad index', function (m) { return m.last.toFixed(1); }, function (m) { return pc30(m, 1); }, day, 'Chip names earn about half abroad')]],
     ['Households', [
       row('mortgage', '30-year mortgage rate', function (m) { return m.last.toFixed(2) + '%'; }, function (m) { return d30(m, 1, 2, ' pt'); }, day, 'Housing and household confidence'),

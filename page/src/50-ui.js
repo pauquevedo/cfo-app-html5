@@ -8,14 +8,19 @@ function btn(fn, cls, label, key, pressed) {
   return '<button type="button" class="' + cls + '" data-a="' + act(fn) + '"' + (key ? ' data-k="' + key + '"' : '') + (pressed == null ? '' : ' aria-pressed="' + (pressed ? 'true' : 'false') + '"') + '>' + label + '</button>';
 }
 function tag(kind, text) { var k = kind === 'live' ? 'live' : kind === 'ref' ? 'ref' : 'sample'; return '<span class="tg tg-' + k + '">' + (text || (k === 'live' ? 'Live' : k === 'ref' ? 'Dated research' : 'Sample')) + '</span>'; }
+// A traffic-light status: a shape and a word, never colour alone.
+var LT = { green: 'Green', amber: 'Amber', red: 'Red' };
+function light(status) { return '<span class="lt lt-' + (LT[status] ? status : 'none') + '">' + (LT[status] || 'No reading') + '</span>'; }
 function chip(word, tone) { return '<span class="chip chip-' + (tone || 'mute') + '">' + word + '</span>'; }
 function pills(list, key) { return '<div class="pills">' + each(list, function (p) { return btn(p.pick, 'pill', p.label + (p.n != null ? '<b>' + p.n + '</b>' : ''), key + '-' + p.id, !!p.on); }) + '</div>'; }
 
 // numbers
+// The data file carries two decimals. Rounding those to one must go by the decimal digits (6.55 reads 6.6), not by the binary value behind them.
+function fx(v, d) { var p = Math.pow(10, d); return (Math.round(Math.abs(v) * p + 1e-7) / p).toFixed(d); }
 function num(v, d, unit) {
   if (v == null || !isFinite(v)) return '–';
   d = d == null ? 1 : d;
-  return (Math.abs(v) < Math.pow(10, -d) / 2 ? '' : v > 0 ? '+' : '−') + Math.abs(v).toFixed(d) + (unit == null ? '%' : unit);
+  return (Math.abs(v) < Math.pow(10, -d) / 2 ? '' : v > 0 ? '+' : '−') + fx(v, d) + (unit == null ? '%' : unit);
 }
 function chg(v, d, unit) { return '<span' + (v < -Math.pow(10, -(d == null ? 1 : d)) / 2 ? ' class="neg"' : '') + '>' + num(v, d, unit) + '</span>'; }
 function txtTone(s) { return /^[−-]/.test(String(s)) ? '<span class="neg">' + s + '</span>' : s; }
@@ -23,7 +28,7 @@ function dlt(v, d, unit, plainTone) {
   if (v == null || !isFinite(v)) return '–';
   d = d == null ? 1 : d;
   var flat = Math.abs(v) < Math.pow(10, -d) / 2;
-  return '<span' + (!flat && v < 0 && !plainTone ? ' class="neg"' : '') + '>' + (flat ? '' : '<i class="ar ' + (v > 0 ? 'up' : 'dn') + '"></i>') + Math.abs(v).toFixed(d) + (unit == null ? '%' : unit) + '</span>';
+  return '<span' + (!flat && v < 0 && !plainTone ? ' class="neg"' : '') + '>' + (flat ? '' : '<i class="ar ' + (v > 0 ? 'up' : 'dn') + '"></i>') + fx(v, d) + (unit == null ? '%' : unit) + '</span>';
 }
 function big(v) { return Math.abs(v) >= 100 ? Math.abs(v).toFixed(0) : Math.abs(v).toFixed(1); }
 

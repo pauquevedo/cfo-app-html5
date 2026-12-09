@@ -14,10 +14,11 @@ var TIP = /how to (trade|invest|buy)|price prediction|stock forecast|stocks? (i.
 function tipLike(t) { return TIP.test(t || ''); }
 function newsPool(S) {
   var ref = Date.parse(NEWS.asof_utc), day = 86400000, from = {
-    y: ref - 1.5 * day, w: ref - 7 * day, m: ref - 30 * day,
+    y: ref - 1.5 * day, w: ref - 7 * day, m: ref - 30 * day, m3: ref - 91 * day, m6: ref - 182 * day, y1: ref - 365 * day,
     q: Date.parse((LIVE ? LIVE.quarter_start : '2026-10-01') + 'T00:00Z'), ytd: Date.parse((LIVE ? LIVE.year_start : '2026-01-01') + 'T00:00Z'),
+    so: Date.parse(sellOff() + 'T00:00Z'), cu: Date.parse(cuFrom(S) + 'T00:00Z'),
     all: Date.parse((S.start === '2022' ? '2022-11-30' : '2025-01-01') + 'T00:00Z') }[S.win];
-  var hl = { y: 1, w: 6, m: 20, q: 40, ytd: 90, all: 180 }[S.win];
+  var hl = { y: 1, w: 6, m: 20, m3: 40, m6: 60, y1: 90, q: 40, ytd: 90, so: 40, cu: 60, all: 180 }[S.win];
   return NEWS.items.filter(function (i) { return !/^sponsored\b/i.test(i.title) && !tipLike(i.title) && pdt(i.date) >= from; }).map(function (i) {
     var age = (ref - pdt(i.date)) / day;
     return { i: i, s: i.rel * (0.4 + 0.6 * Math.exp(-age / hl)) * (i.tier === 3 ? 0.5 : 1) * (i.fin ? 1.25 : 1) };

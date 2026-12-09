@@ -6,7 +6,7 @@ The page reads three files from ./data/: analysis.json (kept in this repo, page/
 import glob, pathlib, shutil, sys
 root = pathlib.Path(__file__).parent
 css = (root / 'src/styles.css').read_text()
-dark = "color-scheme:dark;--paper:#070f26;--ink:#eef2fb;--cool:#338ced;--warm:#e8772a;--alarm:#ef3d8f;--ink-2:#a8b3d1;--ink-3:#7f8bb0;--rule:#1f2c57;--grid:#16224a;--well:#0e1a3d;--neg:#ff7aa8;--link:#8bbcf8;--neutral:#6f7ba0;--c1:#338ced;--c2:#00a888;--c3:#9887ef;--cx:#4c5884;--tip-bg:#eef2fb;--tip-ink:#0b1f4b"
+dark = "color-scheme:dark;--paper:#070f26;--ink:#eef2fb;--cool:#338ced;--warm:#e8772a;--alarm:#ef3d8f;--ink-2:#a8b3d1;--ink-3:#7f8bb0;--rule:#1f2c57;--grid:#16224a;--well:#0e1a3d;--neg:#ff7aa8;--link:#8bbcf8;--neutral:#6f7ba0;--c1:#338ced;--c2:#00a888;--c3:#9887ef;--cx:#4c5884;--tip-bg:#eef2fb;--tip-ink:#0b1f4b;--go:#4fd1a0;--hold:#e6a100;--stop:#d6336c;--go-ink:#8fe6c5;--hold-ink:#f4c659;--stop-ink:#ff9dbf"
 css = css.replace('/*DARK-TOKENS*/', '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){' + dark + '}}\n:root[data-theme="dark"]{' + dark + '}')
 js = '\n'.join(pathlib.Path(f).read_text() for f in sorted(glob.glob(str(root / 'src/*.js'))))
 assert '</script' not in js

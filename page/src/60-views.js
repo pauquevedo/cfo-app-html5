@@ -17,14 +17,8 @@ function fitAxis(lo, hi) {
   var span = hi - lo, st = [1, 2, 5, 10, 20, 25, 50].filter(function (s) { return span / s <= 6; })[0] || 50;
   return [Math.max(0, Math.floor(lo / st) * st), Math.min(100, Math.ceil(hi / st) * st), st];
 }
-var PER = { y: 'in the last session', w: 'over the past week', m: 'over the past month', q: 'this quarter', ytd: 'this year' };
-function perTxt(S) { return S.win === 'all' ? 'since ' + (S.start === '2022' ? 'November 2022' : 'January 2025') : PER[S.win]; }
 function jumpTo(id) { var el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-function openDive(o) {
-  C.setState(o);
-  var el = document.getElementById('dives'); if (!el) return;
-  var r = el.getBoundingClientRect(); if (r.top < 0 || r.top > window.innerHeight * 0.6) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
+function openDive(o) { setView('dives', o); }
 function coBtn(c, extra) { return btn(function () { openDive({ co: c.t, tab: 'companies' }); }, 'lk', esc(c.name) + (extra === false ? '' : ' <small>' + esc(extra || c.t) + '</small>'), 'co-' + c.t); }
 
 // ---------- derived numbers for the top of the page ----------
@@ -45,17 +39,16 @@ function derive(S, v) {
 }
 function heroText(S, v, D) {
   if (!LIVE) return { h: v.headline, dek: v.verdict };
-  var b = D.basket, per = perTxt(S), longw = S.win === 'q' || S.win === 'ytd' || S.win === 'all', head;
+  var b = D.basket, per = perTxt(S), longw = S.win === 'q' || S.win === 'ytd' || S.win === 'all' || S.win === 'so' || S.win === 'cu', head;
   if (Math.abs(b) < 0.05) head = 'AI stocks are flat ' + per;
   else if (longw) head = 'AI stocks are ' + (b > 0 ? 'up ' : 'down ') + big(b) + '% ' + per;
   else head = 'AI stocks ' + (b > 0 ? 'rose ' : 'fell ') + big(b) + '% ' + per;
   if (D.breadth != null) head += (D.breadth < 30 ? '; only ' + D.above + ' of ' + D.maN + ' still trade' : '; ' + D.above + ' of ' + D.maN + ' trade') + ' above their 200-day average';
   var ly = D.layers.slice().sort(function (a, c) { return c.chg - a.chg; }), rg = D.regions.slice().sort(function (a, c) { return c.chg - a.chg; });
-  var RNP = { us: 'the United States', eu: 'Europe', cn: 'China and Hong Kong', as: 'the rest of Asia' }, M = LIVE.macro;
+  var RNP = { us: 'the United States', eu: 'Europe', cn: 'China and Hong Kong', as: 'the rest of Asia' };
   var n1 = function (x) { return num(x, dg(x)); }, dek = ly[0].name + ' did best (' + n1(ly[0].chg) + ') and ' + ly[ly.length - 1].name.toLowerCase() + ' worst (' + n1(ly[ly.length - 1].chg) + '). By region, ' + RNP[rg[0].id] + ' led (' + n1(rg[0].chg) + ') and ' + RNP[rg[rg.length - 1].id] + ' trailed (' + n1(rg[rg.length - 1].chg) + ').';
   var cmed = medianOf(v.cos.map(function (c) { return c.chg; }));
   if (fin(cmed) && Math.abs(b - cmed) > Math.max(10, Math.abs(b) * 0.25)) dek = 'That figure is the average of ' + D.n + ' stocks and a few of them carry it: the median stock is ' + (cmed >= 0 ? 'up ' : 'down ') + Math.abs(cmed).toFixed(dg(cmed)) + '%. ' + dek;
-  if (M.vix && M.hy && M.y10) dek += ' The VIX stands at ' + M.vix.last.toFixed(1) + ', the high-yield spread at ' + M.hy.last.toFixed(2) + '% and the 10-year Treasury yield at ' + M.y10.last.toFixed(2) + '%.';
   return { h: head, dek: dek };
 }
 
@@ -67,7 +60,7 @@ function thermalStrip(S) {
   pts.push((L / 5).toFixed(2) + ',' + (100 - TEMP.idx[L]).toFixed(1));
   var th = [[80, 'Extreme above 80'], [60, 'Hot above 60'], [30, 'Cold below 30']];
   var yrs = [2023, 2024, 2025, 2026].map(function (y) { return '<span style="left:' + (tFirst(y, 0, 1) / L * 100).toFixed(2) + '%">' + y + '</span>'; }).join('');
-  var wn = { y: 'the last session', w: 'the last 7 days', m: 'the last 30 days', q: 'the quarter to date', ytd: 'the year to date', all: 'the whole cycle' }[S.win];
+  var wn = perWords(S).span;
   var h = '<figure class="strip"><figcaption><span>The index week by week since ChatGPT launched on 30 Nov 2022. Each stripe is one week, coloured by its reading; the line is the daily index.</span><span>White bar below: ' + wn + '</span></figcaption>';
   h += '<div class="strip-p" id="strip"><svg viewBox="0 0 ' + W.toFixed(2) + ' 100" preserveAspectRatio="none" role="img" aria-label="AI Temperature since November 2022, weekly stripes from cool to hot with the daily index line">' + rects;
   h += th.map(function (t) { return '<line x1="0" x2="' + W.toFixed(2) + '" y1="' + (100 - t[0]) + '" y2="' + (100 - t[0]) + '" stroke="rgba(255,255,255,.3)" stroke-width="1" vector-effect="non-scaling-stroke"/>'; }).join('');
@@ -77,50 +70,49 @@ function thermalStrip(S) {
   h += '<div class="strip-x"><i class="wb" style="left:' + (tBase(S) / L * 100).toFixed(2) + '%"></i>' + yrs + '</div></figure>';
   return h;
 }
+function tempRead(S) {
+  var L = TEMP.n - 1, t = TEMP.idx[L], z = zoneOf(t), dT = t - TEMP.idx[tBase(S)], bnd = TEMP.band[L];
+  var h = '<div class="read"><div class="read-h"><span>AI Temperature</span>' + tag('sample', 'Sample values') + '</div>';
+  h += '<div class="read-m"><span class="read-n">' + Math.round(t) + '</span><div><div class="read-z"><i style="background:' + heatCss(t) + '"></i>' + z.name + '</div><div class="read-s">out of 100, likely range ' + Math.round(t - bnd) + ' to ' + Math.round(t + bnd) + '</div><div class="read-s">' + dlt(dT, 1, '', true) + ' ' + perWords(S).since + '</div></div></div>';
+  h += '<div><div class="scale" style="background:' + heatGradient() + '"><i class="rng" style="left:' + (t - bnd).toFixed(1) + '%;width:' + (2 * bnd).toFixed(1) + '%"></i><i class="mk" style="left:' + t.toFixed(1) + '%"></i></div>';
+  h += '<div class="scale-l"><span style="left:0">0</span><span style="left:30%">30</span><span style="left:60%">60</span><span style="left:80%">80</span><span style="left:100%">100</span></div>';
+  h += '<div class="scale-l z"><span style="left:15%">Cold</span><span style="left:45%">Neutral</span><span style="left:70%">Hot</span><span style="left:90%">Extreme</span></div></div></div>';
+  return h;
+}
 function kpiRow(S, v, D) {
-  var K = [], wl = v.winLabel, G = LIVE && LIVE.gauges, M = LIVE && LIVE.macro, k = LIVE ? lkey(S) : null;
+  var K = [], wl = v.winLabel, G = LIVE && LIVE.gauges, M = LIVE && LIVE.macro, k = LIVE ? lkey(S) : null, I = insData();
   function vals(a) { return a.map(function (p) { return p[1]; }); }
   if (LIVE) {
     K.push({ l: 'AI basket, ' + D.n + ' stocks', v: num(D.basket, Math.abs(D.basket) >= 100 ? 0 : 1), s: wl, sp: D.paths ? D.paths.all : null });
-    if (D.breadth != null) K.push({ l: 'Above 200-day average', v: D.breadth + '%', s: D.above + ' of ' + D.maN + ' stocks', meter: D.breadth });
+    if (I && I.breadth.all.a50 != null) K.push({ l: 'Above 50-session average', v: Math.round(I.breadth.all.a50) + '%', s: 'above the 200-session: ' + (I.breadth.all.a200 == null ? '–' : Math.round(I.breadth.all.a200) + '%'), meter: I.breadth.all.a50 });
+    else if (D.breadth != null) K.push({ l: 'Above 200-day average', v: D.breadth + '%', s: D.above + ' of ' + D.maN + ' stocks', meter: D.breadth });
     if (G.semis_vs_spx) K.push({ l: 'Chips against S&P 500', v: num(G.semis_vs_spx.ch[k]), s: wl, sp: vals(lGauge('semis_vs_spx', S)) });
-    if (M.vix && G.vix) K.push({ l: 'VIX', v: M.vix.last.toFixed(1), s: M.vix.m30 == null ? '' : num(M.vix.last - M.vix.m30, 1, '') + ' in 30 days', sp: vals(G.vix.daily) });
+    if (I && I.term && G.vix) K.push({ l: 'VIX', v: I.term.vix.toFixed(1), s: 'over three-month VIX: ' + I.term.last.toFixed(2), sp: vals(G.vix.daily) });
+    else if (M.vix && G.vix) K.push({ l: 'VIX', v: M.vix.last.toFixed(1), s: M.vix.m30 == null ? '' : num(M.vix.last - M.vix.m30, 1, '') + ' in 30 days', sp: vals(G.vix.daily) });
     if (M.hy && G.hy) K.push({ l: 'High-yield spread', v: M.hy.last.toFixed(2) + '%', s: M.hy.m30 == null ? '' : num((M.hy.last - M.hy.m30) * 100, 0, ' bp') + ' in 30 days', sp: vals(G.hy.daily) });
     if (M.y10) K.push({ l: '10-year Treasury', v: M.y10.last.toFixed(2) + '%', s: M.y10.m30 == null ? '' : num((M.y10.last - M.y10.m30) * 100, 0, ' bp') + ' in 30 days', sp: vals(M.y10.monthly.slice(-13)) });
   } else v.sparks.forEach(function (s) { K.push({ l: s.name, v: s.chg, s: wl }); });
-  var h = '<dl class="kpis">' + each(K, function (x) {
+  var h = '<dl class="kpis kpis-l">' + each(K, function (x) {
     return '<div class="kpi"><dt>' + x.l + '</dt><dd>' + x.v + '</dd><small>' + (x.s || '&nbsp;') + '</small>' + (x.meter != null ? '<div class="meter"><i style="width:' + x.meter + '%"></i></div>' : x.sp ? spark(x.sp) : '') + '</div>';
   }) + '</dl>';
   return h;
 }
-function bandView(S, v, D) {
-  var L = TEMP.n - 1, t = TEMP.idx[L], z = zoneOf(t), dT = t - TEMP.idx[tBase(S)], HT = heroText(S, v, D), bnd = TEMP.band[L];
-  var since = { y: 'since the previous session', w: 'in 7 days', m: 'in 30 days', q: 'this quarter', ytd: 'this year', all: 'since the cycle began' }[S.win];
-  var st = LIVE ? 'Prices to ' + ldate(pxDate()) + '. Snapshot taken ' + LIVE.asof_utc.slice(11, 16) + ' UTC on ' + dShort(LIVE.asof_utc.slice(0, 10)) + '.' : '';
-  var h = '<header class="band' + (INTRO ? ' intro' : '') + '"><div class="wrap">';
-  h += '<div class="mast"><div class="brand">AI Cycle Monitor</div><div class="mast-r"><span role="status">' + (LIVE_MSG || st) + '</span>' + btn(v.doUpdate, 'b', 'Refresh data', 'refresh') + btn(function () { C.setState({ brief: true }); window.scrollTo(0, 0); }, 'b b-p', 'One-page brief', 'brief') + '</div></div>';
-  h += '<div class="hero"><div><h1>' + HT.h + '</h1><p class="dek">' + HT.dek + (LIVE && lagNote() ? ' ' + esc(lagNote()) : '') + '</p><p class="tgs">';
-  h += LIVE ? tag('live', 'Live: prices of ' + D.n + ' stocks, US macro' + (NEWS ? ', news' : '')) + tag('sample', 'Sample: temperature index, model analysis, company financials')
-    : tag('sample', LIVE_ERR ? 'The data file could not be loaded, so every number on this page is a sample' : 'Sample numbers');
-  h += '</p></div><div class="read"><div class="read-h"><span>AI Temperature</span>' + tag('sample', 'Sample values') + '</div>';
-  h += '<div class="read-m"><span class="read-n">' + Math.round(t) + '</span><div><div class="read-z"><i style="background:' + heatCss(t) + '"></i>' + z.name + '</div><div class="read-s">out of 100, likely range ' + Math.round(t - bnd) + ' to ' + Math.round(t + bnd) + '</div><div class="read-s">' + dlt(dT, 1, '', true) + ' ' + since + '</div></div></div>';
-  h += '<div><div class="scale" style="background:' + heatGradient() + '"><i class="rng" style="left:' + (t - bnd).toFixed(1) + '%;width:' + (2 * bnd).toFixed(1) + '%"></i><i class="mk" style="left:' + t.toFixed(1) + '%"></i></div>';
-  h += '<div class="scale-l"><span style="left:0">0</span><span style="left:30%">30</span><span style="left:60%">60</span><span style="left:80%">80</span><span style="left:100%">100</span></div>';
-  h += '<div class="scale-l z"><span style="left:15%">Cold</span><span style="left:45%">Neutral</span><span style="left:70%">Hot</span><span style="left:90%">Extreme</span></div></div></div></div>';
-  h += thermalStrip(S) + kpiRow(S, v, D);
-  if (LIVE) h += '<p class="kpi-n">Trend lines: the basket and the chip ratio over the selected window; VIX, spread and yield over the last 12 months.</p>';
-  return h + '</div></header>';
+function bandView(S, v) {
+  var st = LIVE ? 'Prices to ' + ldate(pxDate()) + '. Snapshot taken ' + LIVE.asof_utc.slice(11, 16) + ' UTC on ' + dShort(LIVE.asof_utc.slice(0, 10)) + '.' : '', RE = reData();
+  var mini = RE ? '<button type="button" class="mini" data-a="' + act(function () { setView('reentry'); }) + '" data-k="mini" aria-label="Re-entry lights, week to ' + ldate(RE.week_ending, false) + ': ' + countsShort(RE) + '. Open the Re-entry tab">' +
+    each(RE.signals, function (s) { return '<i class="ld ld-' + (LT[s.status] ? s.status : 'none') + '" title="' + LIGHT[s.id].short + ': ' + (LT[s.status] || 'no reading') + '"></i>'; }) + '<span>Lights, week to ' + ldate(RE.week_ending, false) + '</span></button>' : '';
+  return '<header class="band"><div class="wrap"><div class="mast"><div class="mast-l"><div class="brand">AI Cycle Monitor</div>' + mini + '</div><div class="mast-r"><span role="status">' + (LIVE_MSG || st) + '</span>' + btn(v.doUpdate, 'b', 'Refresh data', 'refresh') +
+    btn(function () { C.setState({ brief: true }); window.scrollTo(0, 0); }, 'b b-p', 'One-page brief', 'brief') + '</div></div></div></header>';
 }
 function barView(S, v) {
-  var h = '<nav class="bar" aria-label="Time window and sections"><div class="wrap"><div class="seg" role="group" aria-label="Time window">' + each(v.wins, function (w) { return btn(w.pick, 'sg', w.label, 'win-' + w.id, w.on); }) + '</div>';
-  if (S.win === 'all') h += '<label>Cycle starts <select id="start"><option value="2022"' + (S.start === '2022' ? ' selected' : '') + '>30 Nov 2022, ChatGPT launch</option><option value="2025"' + (S.start === '2025' ? ' selected' : '') + '>1 Jan 2025</option></select></label>';
-  else h += '<span class="rng">' + v.winRange + '</span>';
-  h += btn(function () { C.setState({ nav: !C.state.nav }); }, 'b jmenu', S.nav ? 'Close' : 'Sections', 'secs', !!S.nav);
-  h += '<div class="jump' + (S.nav ? ' open' : '') + '">' + each([['markets', 'Markets'], ['temperature', 'Temperature'], ['news', 'News'], ['evc', 'Entravision'], ['cash', 'Cash and bonds'], ['compare', 'Side by side'], ['dives', 'Deep dives'], ['macro', 'US macro']], function (j) {
-    return btn(function () { if (C.state.nav) { C.setState({ nav: false }); setTimeout(function () { jumpTo(j[0]); }, 40); } else jumpTo(j[0]); }, 'jp', j[1], 'j-' + j[0]); }) + '</div></div></nav>';
-  return h;
+  var pv = perValue(S), last = LIVE ? lastClose() : '2026-12-08';
+  var h = '<nav class="bar" aria-label="Sections and period"><div class="wrap"><div class="tabs">' + each(VIEWS, function (t) {
+    return '<button type="button" class="tab" data-a="' + act(function () { setView(t[0]); }) + '" data-k="tab-' + t[0] + '"' + (S.view === t[0] && !S.all ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }) + '</div>';
+  h += '<div class="per"><label class="per-l" for="period">Period</label><select id="period" aria-describedby="per-r">' + each(PER_OPTS, function (o) {
+    return '<option value="' + o[0] + '"' + (o[0] === pv ? ' selected' : '') + (perOk(o[0]) ? '' : ' disabled') + '>' + o[1] + '</option>'; }) + '</select>';
+  if (S.win === 'cu') h += '<input type="date" id="pfrom" aria-label="Start date of the period" min="2022-11-30" max="' + prevDay(last) + '" value="' + cuFrom(S) + '">';
+  return h + '<span class="per-r" id="per-r">' + v.winRange + '</span></div></div></nav>';
 }
-
 // ---------- markets ----------
 function layerMiniOpt(P, id, name, yr) {
   var k = tok(), n = P.dates.length;
@@ -136,39 +128,55 @@ function tint(x, mx) {
   return 'background:color-mix(in srgb,var(--' + (x >= 0 ? 'cool' : 'alarm') + ') ' + p + '%,var(--paper));color:' + (dark && p > 52 ? '#fff' : 'var(--ink)');
 }
 function marketsSection(S, v, D) {
-  var ly = D.layers.slice().sort(function (a, b) { return b.chg - a.chg; }), best = ly[0], worst = ly[ly.length - 1], per = perTxt(S);
-  var h = '<section class="sec wrap" id="markets"><div class="sh"><h2>Markets</h2>' + (LIVE ? tag('live', 'Live, closes to ' + ldate(pxDate())) : tag('sample', 'Sample numbers')) + '<span class="rng">' + v.winRange + '</span></div><div class="stack">';
+  var ly = D.layers.slice().sort(function (a, b) { return b.chg - a.chg; }), best = ly[0], worst = ly[ly.length - 1], per = perTxt(S), I = insData();
+  var h = '<section class="sec wrap" id="markets">' + secHead(S, 'markets', 'Markets', LIVE ? tag('live', 'Live, closes to ' + ldate(pxDate())) : tag('sample', 'Sample numbers'), { rng: v.winRange }) + '<div class="stack">';
+  var HT = heroText(S, v, D);
+  h += '<div class="stack-s"><h3 class="ft lead">' + HT.h + '</h3><p class="fs fs-l">' + HT.dek + '</p>' + kpiRow(S, v, D) +
+    (LIVE ? '<p class="note">The first and third figures follow the period; the others show the latest reading.' + (lagNote() ? ' ' + esc(lagNote()) : '') + '</p>' : '') + '</div>';
   h += '<div class="stack-s"><h3 class="ft ft-l">' + best.name + ' did best ' + per + ' (' + num(best.chg, dg(best.chg)) + '); ' + worst.name.toLowerCase() + ' did worst (' + num(worst.chg, dg(worst.chg)) + ')</h3>';
-  h += '<p class="fs">Equal-weight baskets in local currency, dividends included. Change since the start of the window; the grey line is all ' + D.n + ' stocks. The four panels share one scale.</p></div>';
+  h += '<p class="fs">Equal-weight baskets in local currency, dividends included. Change since the start of the period; the grey line is all ' + D.n + ' stocks. The four panels share one scale.</p></div>';
   if (D.paths) {
     var P = D.paths, lo = 1e9, hi = -1e9;
     [P.all].concat(Object.keys(P.by).map(function (q) { return P.by[q]; })).forEach(function (a) { a.forEach(function (x) { if (x != null) { lo = Math.min(lo, x); hi = Math.max(hi, x); } }); });
     var yr = niceRange(Math.min(lo, 100), Math.max(hi, 100), 0.06);
     h += '<div class="sm sm4">' + each(D.layers, function (l) {
       return '<div class="smp"><div class="smp-h">' + btn(function () { openDive({ tab: 'layers', layer: l.id }); }, 'lk', l.name, 'ly-' + l.id) + '<span>' + l.n + ' stocks</span></div><div class="smp-v">' + chg(l.chg, Math.abs(l.chg) >= 100 ? 0 : 1) + '<small>' + l.above + ' above their 200-day average</small></div>' +
-        mini('ly-' + l.id, 160, function () { return layerMiniOpt(P, l.id, l.name, yr); }, 'layers', l.name + ' basket, change since the start of the window') + '</div>';
+        mini('ly-' + l.id, 160, function () { return layerMiniOpt(P, l.id, l.name, yr); }, 'layers', l.name + ' basket, change since the start of the period') + '</div>';
     }) + '</div>' + qLayers(S, D, v);
   } else {
     h += stats(D.layers.map(function (l) { return { l: l.name + ', ' + l.n + ' stocks', v: chg(l.chg) }; }));
   }
-  // heat table, sub-layers, movers
-  var mx = 1; D.matrix.forEach(function (r) { r.cells.forEach(function (c) { if (c.v != null) mx = Math.max(mx, Math.abs(c.v)); }); mx = Math.max(mx, Math.abs(r.all)); });
-  var regAll = D.regions.map(function (r) { return r.chg; });
-  var heat = '<div class="tw"><table class="heat"><thead><tr><th class="l" scope="col">Layer</th>' + each(D.regions, function (r) { return '<th scope="col">' + btn(function () { openDive({ tab: 'regions', region: r.id }); }, 'lk', r.short, 'rg-' + r.id) + '</th>'; }) + '<th scope="col">All regions</th></tr></thead><tbody>';
-  heat += each(D.matrix, function (r) {
-    return '<tr><th class="l" scope="row">' + btn(function () { openDive({ tab: 'layers', layer: r.id }); }, 'lk', r.name, 'mx-' + r.id) + '</th>' + each(r.cells, function (c) { return c.v == null ? '<td class="na" title="Fewer than three stocks">–</td>' : '<td style="' + tint(c.v, mx) + '">' + num(c.v, Math.abs(c.v) >= 100 ? 0 : 1) + '</td>'; }) + '<td class="tot">' + chg(r.all, Math.abs(r.all) >= 100 ? 0 : 1) + '</td></tr>';
-  });
-  heat += '<tr><th class="l" scope="row">All layers</th>' + each(regAll, function (x) { return '<td class="tot">' + chg(x, Math.abs(x) >= 100 ? 0 : 1) + '</td>'; }) + '<td class="tot">' + chg(D.basket, Math.abs(D.basket) >= 100 ? 0 : 1) + '</td></tr></tbody></table></div>';
-  heat += '<div class="hl"><span>' + num(-mx, 0) + '</span><i style="background:linear-gradient(90deg,var(--alarm),color-mix(in srgb,var(--alarm) 10%,var(--paper)) 49%,color-mix(in srgb,var(--cool) 10%,var(--paper)) 51%,var(--cool))"></i><span>' + num(mx, 0) + '</span></div>';
-  var smx = Math.max.apply(null, D.subs.map(function (s) { return Math.abs(s.chg); }).concat([1]));
-  var mv = Math.max.apply(null, D.up.concat(D.down).map(function (c) { return Math.abs(c.chg); }));
-  function mrow(c, col) { return { l: coBtn(c, false) + '<small class="sm">' + v.LN[c.layer] + ', ' + v.RS[c.reg] + '</small>', v: c.chg, t: chg(c.chg, Math.abs(c.chg) >= 100 ? 0 : 1), c: col }; }
-  h += '<div class="g3 mk3"><div class="stack-s"><h3 class="ft">Where the move came from: layer by region</h3>' + heat + '<p class="note">Average change of the stocks in each cell. A dash marks cells with fewer than three stocks. Model labs are private and have no price basket. Select a layer or a region to open its deep dive.</p>' + qHeat(S, D) + '</div>';
-  h += '<div class="stack-s"><h3 class="ft">Sub-layers, best to worst</h3>' + dbars(D.subs.map(function (s) { return { l: s.name + ' <small class="mute">' + s.n + '</small>', v: s.chg, t: chg(s.chg, Math.abs(s.chg) >= 100 ? 0 : 1) }; }), { lw: 178 }) + '<p class="note">The small number is how many stocks the sub-layer holds.</p>' + qSubs(S, v, D) + '</div>';
-  h += '<div class="stack-s"><h3 class="ft">Biggest moves</h3>' + hbars(D.up.map(function (c) { return mrow(c, 'var(--cool)'); }), { max: mv, lw: 170, vw: 62 }) + '<div class="sep"></div>' + hbars(D.down.map(function (c) { return mrow(c, 'var(--alarm)'); }), { max: mv, lw: 170, vw: 62 }) + '<p class="note">Five largest rises and falls. Select a company to open its deep dive.</p>' + qMovers(S, v, D) + '</div></div>';
-  return h + '</div></section>';
+  if (I) h += breadthFig(S);
+  // the breakdown, each part under its own name
+  var T = [];
+  if (I) {
+    T.push(tog(S, 'markets:layers', 'Breadth by layer', weakLayer(), breadthLayers));
+    if (I.term) T.push(tog(S, 'markets:term', 'Volatility structure: VIX against three-month VIX', 'Ratio ' + I.term.last.toFixed(2) + '; above 1.00 on ' + I.term.days60 + ' of the last 60 sessions', termBlock));
+    if (I.rs && I.rs.length) { var ai = I.rs.filter(function (r) { return r.id === 'ai_xlp'; })[0] || I.rs[0];
+      T.push(tog(S, 'markets:rs', 'Risk against defensive stocks: three ratios', RSN[ai.id][1] + ' ' + num(ai.so, 0) + ' since ' + ldate(sellOff(), false) + ', ' + num(ai.w, 1) + ' in 7 days', rsBlock)); }
+  }
+  var cells = [], mx = 1; D.matrix.forEach(function (r) { r.cells.forEach(function (c) { if (c.v != null) { cells.push(c.v); mx = Math.max(mx, Math.abs(c.v)); } }); mx = Math.max(mx, Math.abs(r.all)); });
+  T.push(tog(S, 'markets:heat', 'Where the move came from: layer by region', cells.filter(function (x) { return x < 0; }).length + ' of ' + cells.length + ' layer-and-region cells fell ' + per, function () {
+    var regAll = D.regions.map(function (r) { return r.chg; });
+    var heat = '<div class="tw"><table class="heat"><thead><tr><th class="l" scope="col">Layer</th>' + each(D.regions, function (r) { return '<th scope="col">' + btn(function () { openDive({ tab: 'regions', region: r.id }); }, 'lk', r.short, 'rg-' + r.id) + '</th>'; }) + '<th scope="col">All regions</th></tr></thead><tbody>';
+    heat += each(D.matrix, function (r) {
+      return '<tr><th class="l" scope="row">' + btn(function () { openDive({ tab: 'layers', layer: r.id }); }, 'lk', r.name, 'mx-' + r.id) + '</th>' + each(r.cells, function (c) { return c.v == null ? '<td class="na" title="Fewer than three stocks">–</td>' : '<td style="' + tint(c.v, mx) + '">' + num(c.v, Math.abs(c.v) >= 100 ? 0 : 1) + '</td>'; }) + '<td class="tot">' + chg(r.all, Math.abs(r.all) >= 100 ? 0 : 1) + '</td></tr>';
+    });
+    heat += '<tr><th class="l" scope="row">All layers</th>' + each(regAll, function (x) { return '<td class="tot">' + chg(x, Math.abs(x) >= 100 ? 0 : 1) + '</td>'; }) + '<td class="tot">' + chg(D.basket, Math.abs(D.basket) >= 100 ? 0 : 1) + '</td></tr></tbody></table></div>';
+    heat += '<div class="hl"><span>' + num(-mx, 0) + '</span><i style="background:linear-gradient(90deg,var(--alarm),color-mix(in srgb,var(--alarm) 10%,var(--paper)) 49%,color-mix(in srgb,var(--cool) 10%,var(--paper)) 51%,var(--cool))"></i><span>' + num(mx, 0) + '</span></div>';
+    return '<div class="g2"><div class="stack-s">' + heat + '<p class="note">Average change of the stocks in each cell. A dash marks cells with fewer than three stocks. Model labs are private and have no price basket. Select a layer or a region to open its deep dive.</p></div>' + qHeat(S, D) + '</div>';
+  }));
+  T.push(tog(S, 'markets:subs', 'Sub-layers, best to worst', D.subs[0].name + ' ' + num(D.subs[0].chg, dg(D.subs[0].chg)) + ' to ' + D.subs[D.subs.length - 1].name.toLowerCase() + ' ' + num(D.subs[D.subs.length - 1].chg, dg(D.subs[D.subs.length - 1].chg)), function () {
+    return '<div class="g2"><div class="stack-s subs-list">' + dbars(D.subs.map(function (s) { return { l: s.name + ' <small class="mute">' + s.n + '</small>', v: s.chg, t: chg(s.chg, Math.abs(s.chg) >= 100 ? 0 : 1) }; }), { lw: 190 }) + '<p class="note">The small number is how many stocks the sub-layer holds.</p></div>' + qSubs(S, v, D) + '</div>';
+  }));
+  T.push(tog(S, 'markets:movers', 'Biggest moves', esc(D.up[0].name) + ' ' + num(D.up[0].chg, dg(D.up[0].chg)) + '; ' + esc(D.down[0].name) + ' ' + num(D.down[0].chg, dg(D.down[0].chg)), function () {
+    var mv = Math.max.apply(null, D.up.concat(D.down).map(function (c) { return Math.abs(c.chg); }));
+    function mrow(c, col) { return { l: coBtn(c, false) + '<small class="sm">' + v.LN[c.layer] + ', ' + v.RS[c.reg] + '</small>', v: c.chg, t: chg(c.chg, Math.abs(c.chg) >= 100 ? 0 : 1), c: col }; }
+    return '<div class="g2"><div class="stack-s">' + hbars(D.up.map(function (c) { return mrow(c, 'var(--cool)'); }), { max: mv, lw: 190, vw: 62 }) + '<div class="sep"></div>' + hbars(D.down.map(function (c) { return mrow(c, 'var(--alarm)'); }), { max: mv, lw: 190, vw: 62 }) +
+      '<p class="note">Five largest rises and falls. Select a company to open its deep dive.</p></div>' + qMovers(S, v, D) + '</div>';
+  }));
+  return h + togs(T) + '</div></section>';
 }
-
 // ---------- temperature ----------
 function blockScales(S) {
   var i0 = tStart(S), rs = TEMP.blocks.map(function (a) { var lo = 1e9, hi = -1e9; for (var i = i0; i < TEMP.n; i++) { lo = Math.min(lo, a[i]); hi = Math.max(hi, a[i]); } return [lo, hi]; });
@@ -178,7 +186,7 @@ function blockScales(S) {
   return { span: span, r: rs.map(function (r) { var lo = Math.round((r[0] + r[1]) / 2 - span / 2); lo = Math.max(0, Math.min(100 - span, lo)); return [lo, lo + span]; }) };
 }
 function tempMainOpt(S) {
-  var k = tok(), i0 = tStart(S), L = TEMP.n - 1, b0 = tBase(S), long = S.win === 'all' || S.win === 'ytd';
+  var k = tok(), i0 = tStart(S), L = TEMP.n - 1, b0 = tBase(S), long = L - i0 > 100;
   var idx = TEMP.idx.slice(i0), n = idx.length, lo = idx.map(function (x, j) { return x - TEMP.band[i0 + j]; }), hi = idx.map(function (x, j) { return x + TEMP.band[i0 + j]; });
   var r = long ? tRange([TEMP.idx.map(function (x, i) { return x - TEMP.band[i]; }), TEMP.idx.map(function (x, i) { return x + TEMP.band[i]; })], i0, 2, 12) : tRange([TEMP.idx], i0, 1, 4), ax = fitAxis(r[0], r[1]);
   var yr = L - i0 > 200, ds = TEMP.dates.slice(i0), xl = ds.map(function (d) { return tDate(d, 1); });
@@ -200,54 +208,53 @@ function tempMiniOpt(S, q, r) {
   return lineOpt({ x: ds.map(function (d) { return yr ? MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear() : tDate(d); }), xl: ds.map(function (d) { return tDate(d, 1); }), ticks: [0, n - 1], min: r[0], max: r[1], step: (r[1] - r[0]) / 2, right: 12, top: 10,
     series: [{ name: TB[q][0], data: a.map(function (x) { return +x.toFixed(1); }), color: k.warm, width: 2, dot: true, dotColor: zoneColor(k, a[n - 1]) }], pieces: zonePieces(k), refs: [{ y: +TEMP.blocks[q][b0].toFixed(1) }], vfmt: function (x) { return x.toFixed(1); } });
 }
-function tempSection(S) {
-  var i0 = tStart(S), L = TEMP.n - 1, mx = -1, mn = 101, imx = i0, imn = i0, i, long = S.win === 'all' || S.win === 'ytd', b0 = tBase(S);
+function tempBody(S) {
+  var i0 = tStart(S), L = TEMP.n - 1, mx = -1, mn = 101, imx = i0, imn = i0, i, long = L - i0 > 100, b0 = tBase(S);
   for (i = i0; i <= L; i++) { if (TEMP.idx[i] > mx) { mx = TEMP.idx[i]; imx = i; } if (TEMP.idx[i] < mn) { mn = TEMP.idx[i]; imn = i; } }
-  var wl = { y: 'the last 10 sessions, with the latest one in bold', w: 'the last 5 sessions', m: 'the last 21 sessions', q: 'the quarter to date', ytd: 'the year to date', all: 'the cycle since ' + tDate(TEMP.dates[i0], 1) }[S.win];
+  var wl = S.win === 'all' ? 'the cycle since ' + tDate(TEMP.dates[i0], 1) : perWords(S).paths;
   var sc = blockScales(S), ds = TEMP.dates.slice(i0);
-  var h = '<section class="sec wrap" id="temperature"><div class="sh"><h2>Temperature</h2>' + tag('sample', 'Sample values until the daily index run is connected') + '</div><div class="stack">';
+  var h = '<div class="stack">';
   h += fig('tmain', tempHeadline(S), { hx: 'h3', big: 1, h: 300, q: qTemp(S), opt: function () { return tempMainOpt(S); },
     sub: 'AI Temperature from 0 to 100 over ' + wl + '. High ' + mx.toFixed(1) + ' on ' + tDate(TEMP.dates[imx], 1) + ', low ' + mn.toFixed(1) + ' on ' + tDate(TEMP.dates[imn], 1) + '.' + (long ? ' The grey band is the likely range, P10 to P90.' : ''),
-    legend: [['Cold, below 30', 'var(--cool)'], ['Neutral, 30 to 60', 'var(--neutral)'], ['Hot, 60 to 80', 'var(--warm)'], ['Extreme, above 80', 'var(--alarm)'], ['Level at the start of the window', 'var(--ink-3)', 'd']],
+    legend: [['Cold, below 30', 'var(--cool)'], ['Neutral, 30 to 60', 'var(--neutral)'], ['Hot, 60 to 80', 'var(--warm)'], ['Extreme, above 80', 'var(--alarm)'], ['Level at the start of the period', 'var(--ink-3)', 'd']],
     tbl: { head: ['Session', ['Temperature', 'r'], ['Low end', 'r'], ['High end', 'r']].concat(TB.map(function (b) { return [b[0], 'r']; })), rows: ds.map(function (d, j) { var q = i0 + j; return [tDate(d, 1), TEMP.idx[q].toFixed(1), (TEMP.idx[q] - TEMP.band[q]).toFixed(0), (TEMP.idx[q] + TEMP.band[q]).toFixed(0)].concat(TB.map(function (b, m) { return TEMP.blocks[m][q].toFixed(0); })); }).reverse() } });
   h += '<div class="stack-s"><h3 class="ft">The five blocks behind the index</h3><div class="sm sm5">' + each(TB, function (b, q) {
     var a = TEMP.blocks[q], x = a[L], d = x - a[b0];
     return '<div class="smp"><div class="smp-h"><b>' + b[0] + '</b><span>' + Math.round(b[1] * 100) + '% of the index</span></div><div class="smp-v"><i class="zd" style="background:var(--' + zoneOf(x).tone + ')"></i>' + Math.round(x) + '<small>' + dlt(d, 1, '', true) + '</small></div>' +
-      mini('tb-' + q, 132, function () { return tempMiniOpt(S, q, sc.r[q]); }, 'blocks', b[0] + ' block over the window') + '</div>';
-  }) + '</div><p class="note">Each block is a percentile of its own history, from 0 to 100. ' + (sc.span >= 100 ? 'All five panels run from 0 to 100.' : 'All five panels span ' + sc.span + ' points, so their slopes compare; each is centred on its own level.') + ' The dashed line is the level at the start of the window.</p>' + qBlocks(S) + '</div>';
-  return h + '</div></section>';
+      mini('tb-' + q, 132, function () { return tempMiniOpt(S, q, sc.r[q]); }, 'blocks', b[0] + ' block over the period') + '</div>';
+  }) + '</div><p class="note">Each block is a percentile of its own history, from 0 to 100. ' + (sc.span >= 100 ? 'All five panels run from 0 to 100.' : 'All five panels span ' + sc.span + ' points, so their slopes compare; each is centred on its own level.') + ' The dashed line is the level at the start of the period.</p>' + qBlocks(S) + '</div>';
+  return h + '</div>';
 }
-
 // ---------- news and the week ahead ----------
 function newsSection(S, v, X) {
-  var h = '<section class="sec wrap" id="news"><div class="sh"><h2>News</h2>';
-  if (!NEWS) return h + tag('sample', 'Not loaded') + '</div><p class="fs">The news file could not be loaded. Press “Refresh data” to try again.</p></section>';
+  var open = '<section class="sec wrap" id="news">';
+  if (!NEWS) return open + secHead(S, 'news', 'News', tag('sample', 'Not loaded'), { noToggle: 1 }) + '<p class="fs">The news file could not be loaded. Press “Refresh data” to try again.</p></section>';
   var pool = newsPool(S), ref = Date.parse(NEWS.asof_utc), nl = S.nl || 'all', nr = S.nr || 'all';
   function cnt(key, val) { return pool.filter(function (p) { return p.i[key] === val; }).length; }
   var list = pool.filter(function (p) { return (nl === 'all' || p.i.layer === nl) && (nr === 'all' || p.i.region === nr); });
-  var okN = NEWS.sources.filter(function (s) { return s.ok && s.n > 0; }).length;
-  h += tag('live', 'Live, ' + okN + ' of ' + NEWS.sources.length + ' feeds, updated ' + ago(NEWS.asof_utc, Date.now())) + '</div><div class="news"><div class="stack-s">';
-  h += '<h3 class="ft ft-l">Top developments, ' + v.winLabel + '</h3><p class="fs">' + pool.length + ' articles about the AI value chain in this window. Ranked by relevance, with financing and earnings first, then publisher quality and recency. A rule does the ranking; no model reads them yet. Sponsored items and headlines that pitch a stock are left out.</p>' + qNews(S, pool);
-  h += '<div class="filters">' + pills([{ id: 'all', label: 'All layers', on: nl === 'all', n: pool.length, pick: function () { C.setState({ nl: 'all', more: false }); } }].concat(NL.map(function (l) { return { id: l, label: l, on: nl === l, n: cnt('layer', l), pick: function () { C.setState({ nl: l, more: false }); } }; }).filter(function (p) { return p.n; })), 'nl');
-  h += pills([{ id: 'all', label: 'All regions', on: nr === 'all', pick: function () { C.setState({ nr: 'all', more: false }); } }].concat(NR.map(function (r) { return { id: r, label: r, on: nr === r, n: cnt('region', r), pick: function () { C.setState({ nr: r, more: false }); } }; }).filter(function (p) { return p.n; })), 'nr') + '</div>';
-  if (!list.length) h += '<p class="fs">No articles match this filter in this window. Choose a longer window or “All layers”.</p>';
-  else {
-    var top = list.slice(0, 5), rest = list.slice(5, S.more ? 60 : 13);
-    h += '<ol class="nl">' + top.map(function (p, q) {
-      var i = p.i;
-      return '<li><span class="rk">' + (q + 1) + '</span><div><a class="hd" href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '</a>' +
-        '<div class="meta"><b>' + esc(i.source) + '</b><span>' + ago(i.date, ref) + '</span><span>' + esc(i.layer) + ', ' + esc(i.region) + '</span>' + (i.fin ? '<span class="flag">Financing or earnings</span>' : '') + '</div></div></li>';
-    }).join('') + '</ol>';
-    if (rest.length) h += '<div>' + rest.map(function (p) { var i = p.i; return '<div class="nm"><span>' + ago(i.date, ref) + '</span><a href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '</a><span>' + esc(i.source) + '</span></div>'; }).join('') + '</div>';
-    if (list.length > 13) h += '<div>' + btn(function () { C.setState({ more: !S.more }); }, 'b', S.more ? 'Show fewer articles' : 'Show ' + (Math.min(list.length, 60) - 13) + ' more articles', 'more') + '</div>';
-    h += '<p class="note">Headlines open the original article in a new tab; those found through Google News pass through its redirect. The archive started on 8 Dec 2026, so long windows only hold what the feeds still carry.</p>';
-  }
+  var okN = NEWS.sources.filter(function (s) { return s.ok && s.n > 0; }).length, rest = list.slice(5, 60);
+  var h = open + secHead(S, 'news', 'News', tag('live', 'Live, ' + okN + ' of ' + NEWS.sources.length + ' feeds, updated ' + ago(NEWS.asof_utc, Date.now())), { rng: v.winRange }) + '<div class="stack"><div class="news"><div class="stack-s">';
+  h += '<h3 class="ft ft-l">Top developments, ' + v.winLabel + '</h3><p class="fs">' + pool.length + ' articles about the AI value chain in this period, ranked by a rule; no model reads them yet.</p>' + qNews(S, pool);
+  h += '<div class="filters">' + pills([{ id: 'all', label: 'All layers', on: nl === 'all', n: pool.length, pick: function () { C.setState({ nl: 'all' }); } }].concat(NL.map(function (l) { return { id: l, label: l, on: nl === l, n: cnt('layer', l), pick: function () { C.setState({ nl: l }); } }; }).filter(function (p) { return p.n; })), 'nl');
+  h += pills([{ id: 'all', label: 'All regions', on: nr === 'all', pick: function () { C.setState({ nr: 'all' }); } }].concat(NR.map(function (r) { return { id: r, label: r, on: nr === r, n: cnt('region', r), pick: function () { C.setState({ nr: r }); } }; }).filter(function (p) { return p.n; })), 'nr') + '</div>';
+  if (!list.length) h += '<p class="fs">No articles match this filter in this period. Choose a longer period or “All layers”.</p>';
+  else h += '<ol class="nl">' + list.slice(0, 5).map(function (p, q) {
+    var i = p.i;
+    return '<li><span class="rk">' + (q + 1) + '</span><div><a class="hd" href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '</a>' +
+      '<div class="meta"><b>' + esc(i.source) + '</b><span>' + ago(i.date, ref) + '</span><span>' + esc(i.layer) + ', ' + esc(i.region) + '</span>' + (i.fin ? '<span class="flag">Financing or earnings</span>' : '') + '</div></div></li>';
+  }).join('') + '</ol>';
   h += '</div><aside class="stack-s"><h3 class="ft ft-l">The week ahead</h3><p class="fs">' + tag('sample', 'Example calendar') + '</p><div class="wk">' + each(X.week, function (w) {
     return '<div><time>' + w.d + '</time><b>' + w.e + '</b><p class="ex">' + w.c + '</p><p>' + w.y + '</p></div>';
-  }) + '</div></aside></div></section>';
-  return h;
+  }) + '</div></aside></div>';
+  var T = [];
+  if (rest.length) T.push(tog(S, 'news:more', 'More articles, in ranked order', rest.length + ' more ' + perWords(S).news + (list.length > 60 ? ', of ' + list.length + ' that match' : ''), function () {
+    return '<div class="nmore">' + rest.map(function (p) { var i = p.i; return '<div class="nm"><span>' + ago(i.date, ref) + '</span><a href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '</a><span>' + esc(i.source) + '</span></div>'; }).join('') + '</div>' +
+      '<p class="note">Headlines open the original article in a new tab; those found through Google News pass through its redirect. The filters above apply to this list too.</p>'; }));
+  T.push(tog(S, 'news:feeds', 'Where the news comes from, and how it is ranked', okN + ' of ' + NEWS.sources.length + ' feeds answered; ' + pool.length + ' articles in this period', function () {
+    return table(['Feed', ['Articles read', 'r'], ['Kept as AI news', 'r'], 'Status'], NEWS.sources.map(function (s) { return [esc(s.source), s.n == null ? '–' : s.n, s.kept == null ? '–' : s.kept, s.ok && s.n > 0 ? chip('Answered', 'cool') : chip('No answer', 'alarm')]; }), { min: 520 }) +
+      '<p class="note">Ranked by relevance to the AI value chain, with financing and earnings first, then publisher quality and recency. A rule does the ranking; no model reads the articles yet. Sponsored items and headlines that pitch a stock are left out. The archive started on 8 Dec 2026, so long periods only hold what the feeds still carry.</p>'; }));
+  return h + togs(T) + '</div></section>';
 }
-
 // ---------- US macro ----------
 function macroChart(id, title, a, b, refs, dg, q) {
   var n = Math.min(a.d.length, b.d.length), lab = a.d.slice(-n).map(function (p) { return p[0]; });
@@ -260,38 +267,44 @@ function macroChart(id, title, a, b, refs, dg, q) {
       series: [{ name: a.n, data: S1.data, color: k.c1, dot: true, end: pc }, { name: b.n, data: S2.data, color: k.c2, dot: true, end: pc }] }); },
     tbl: tblOf('Month', lab.map(function (d) { return ldate(d); }), [S1, S2], pc) });
 }
-function macroSection() {
-  var h = '<section class="sec wrap" id="macro"><div class="sh"><h2>US macro</h2>';
-  if (!LIVE) return h + tag('sample', 'Not loaded') + '</div><p class="fs">The macro series come from the data file, which could not be loaded.</p></section>';
-  var M = LIVE.macro, from = '2024-01', rows = [];
-  h += tag('live', 'Live from FRED, each row shows its own date') + '</div>';
-  macroRows().forEach(function (g) { rows.push({ grp: g[0] }); g[1].forEach(function (r) { rows.push(['<span class="hi">' + r.n + '</span><small>' + r.why + '</small>', '<b>' + r.v + '</b>', r.d, spark(r.vals), '<span class="mute">' + r.asof + '</span>']); }); });
-  var tbl = '<div class="stack-s"><h3 class="ft ft-l">Seventeen indicators a US finance chief already watches</h3><p class="fs">Latest reading, change and a two-year trend for each. Source: FRED, Federal Reserve Bank of St. Louis.</p>' + table(['Indicator and why it matters for AI', ['Latest', 'r'], ['Change', 'r'], ['Two years', 'sp'], ['As of', 'r']], rows, { min: 620 }) + qMacro() + '</div>';
-  var fu = mSeries('fed_upper', from), fl = mSeries('fed_lower', from), y10 = mSeries('y10', from), y2 = mSeries('y2', from), un = mSeries('unrate', from), pc = mSeries('pce', from), ch = '';
+function macroSection(S) {
+  var open = '<section class="sec wrap" id="macro">';
+  if (!LIVE) return open + secHead(S, 'macro', 'US macro', tag('sample', 'Not loaded'), { noToggle: 1 }) + '<p class="fs">The macro series come from the data file, which could not be loaded.</p></section>';
+  var M = LIVE.macro, from = '2024-01', rows = [], nInd = 0, NW = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty'];
+  var h = open + secHead(S, 'macro', 'US macro', tag('live', 'Live from FRED, each figure with its own date'), { fixed: 'Does not change with the period' }) + '<div class="stack">';
+  macroRows().forEach(function (g) { rows.push({ grp: g[0] }); g[1].forEach(function (r) { nInd++; rows.push(['<span class="hi">' + r.n + '</span><small>' + r.why + '</small>', '<b>' + r.v + '</b>', r.d, spark(r.vals), '<span class="mute">' + r.asof + '</span>']); }); });
+  var fu = mSeries('fed_upper', from), fl = mSeries('fed_lower', from), y10 = mSeries('y10', from), y2 = mSeries('y2', from), un = mSeries('unrate', from), pcs = mSeries('pce', from), c1 = '', c2 = '', c3 = '';
   if (fu.length > 3 && y10.length > 3) {
     var mid = fu.map(function (p, i) { return [p[0], (p[1] + (fl[i] ? fl[i][1] : p[1] - 0.25)) / 2]; }), mv = mid.map(function (p) { return p[1]; });
     var cut = Math.round((Math.max.apply(null, mv) - mv[mv.length - 1]) * 100), n12 = Math.min(12, y10.length - 1), y10c = Math.round((y10[y10.length - 1][1] - y10[y10.length - 1 - n12][1]) * 100), lm = lastMove(M.fed_upper);
-    ch += macroChart('m1', 'The Fed target is ' + cut + ' bp below its peak' + (/^Raised/.test(lm) ? ' after a ' + lm.replace('Raised ', '').replace(',', ' rise in') : '') + '; the 10-year yield moved ' + sgn(y10c, 0, ' bp') + ' since the end of ' + ldate(y10[y10.length - 1 - n12][0]), { n: '10-year Treasury', d: y10 }, { n: 'Fed funds, midpoint', d: mid }, null, null, qRates(mv[mv.length - 1], y10[y10.length - 1][1]));
+    c1 = macroChart('m1', 'The Fed target is ' + cut + ' bp below its peak' + (/^Raised/.test(lm) ? ' after a ' + lm.replace('Raised ', '').replace(',', ' rise in') : '') + '; the 10-year yield moved ' + sgn(y10c, 0, ' bp') + ' since the end of ' + ldate(y10[y10.length - 1 - n12][0]), { n: '10-year Treasury', d: y10 }, { n: 'Fed funds, midpoint', d: mid }, null, null, qRates(mv[mv.length - 1], y10[y10.length - 1][1]));
   }
   if (y2.length > 3 && y10.length > 3) {
     var sp = Math.round((y10[y10.length - 1][1] - y2[y2.length - 1][1]) * 100);
-    ch += macroChart('m2', 'The 10-year yields ' + Math.abs(sp) + ' bp ' + (sp > 0 ? 'more than the 2-year: long money costs more than short' : 'less than the 2-year: the curve is inverted'), { n: '10-year Treasury', d: y10 }, { n: '2-year Treasury', d: y2 }, null, null, qCurve(sp));
+    c2 = macroChart('m2', 'The 10-year yields ' + Math.abs(sp) + ' bp ' + (sp > 0 ? 'more than the 2-year: long money costs more than short' : 'less than the 2-year: the curve is inverted'), { n: '10-year Treasury', d: y10 }, { n: '2-year Treasury', d: y2 }, null, null, qCurve(sp));
   }
-  if (un.length > 3 && pc.length > 3) {
-    var u = un[un.length - 1][1], p = pc[pc.length - 1][1];
-    ch += macroChart('m3', 'Unemployment is at ' + u.toFixed(1) + '% and core inflation at ' + p.toFixed(1) + '%, ' + (p > 2.2 ? 'still above the 2% target' : 'close to the 2% target'), { n: 'Unemployment rate', d: un }, { n: 'Core PCE, year on year', d: pc }, [{ y: 2, label: 'Fed target, 2%', pos: 'insideStartTop' }], 1, qJobs(u, p, un));
-  }
-  h += '<div class="g-macro">' + tbl + '<div class="stack">' + ch + '</div></div>';
-  h += '<p class="note" style="margin-top:24px">These are facts without a reading. What they mean for the AI cycle will come from the daily Claude and Gemini run, which is not connected yet. ISM manufacturing is not in the free feeds and is left out.</p></section>';
-  return h;
+  var u = un.length ? un[un.length - 1][1] : null, p = pcs.length ? pcs[pcs.length - 1][1] : null;
+  h += '<div class="stack-s"><h3 class="ft ft-l">' + (M.fed_upper && M.y10 ? 'Fed target ' + M.fed_lower.last.toFixed(2) + '–' + M.fed_upper.last.toFixed(2) + '%, 10-year Treasury ' + M.y10.last.toFixed(2) + '%' + (p != null ? ', core inflation ' + p.toFixed(1) + '%' : '') : 'US rates, inflation and jobs') + '</h3>' + qMacro() + '</div>';
+  if (c1 || c2) h += '<div class="g2">' + c1 + c2 + '</div>';
+  var T = [];
+  T.push(tog(S, 'macro:table', NW[nInd] ? NW[nInd] + ' indicators a US finance chief already watches' : 'The indicators, one by one',
+    (M.cpi ? 'CPI ' + M.cpi.last.toFixed(1) + '%' : '') + (u != null ? ', unemployment ' + u.toFixed(1) + '%' : '') + (M.hy ? ', high-yield spread ' + M.hy.last.toFixed(2) + '%' : ''), function () {
+      return '<p class="fs">Latest reading, change and a two-year trend for each. Source: FRED, Federal Reserve Bank of St. Louis; the MOVE index of bond volatility comes from Yahoo Finance and shows 90 sessions.</p>' +
+        table(['Indicator and why it matters for AI', ['Latest', 'r'], ['Change', 'r'], ['Two years', 'sp'], ['As of', 'r']], rows, { min: 620 }); }));
+  if (un.length > 3 && pcs.length > 3) T.push(tog(S, 'macro:jobs', 'Jobs and inflation', 'Unemployment ' + u.toFixed(1) + '%, core PCE ' + p.toFixed(1) + '%', function () {
+    return macroChart('m3', 'Unemployment is at ' + u.toFixed(1) + '% and core inflation at ' + p.toFixed(1) + '%, ' + (p > 2.2 ? 'still above the 2% target' : 'close to the 2% target'), { n: 'Unemployment rate', d: un }, { n: 'Core PCE, year on year', d: pcs }, [{ y: 2, label: 'Fed target, 2%', pos: 'insideStartTop' }], 1, qJobs(u, p, un)); }));
+  h += togs(T);
+  h += '<p class="note">These are facts without a reading. What they mean for the AI cycle will come from the daily Claude and Gemini run, which is not connected yet. ISM manufacturing is not in the free feeds and is left out.</p>';
+  return h + '</div></section>';
 }
-
 // ---------- footer: sources with the date of each ----------
 function footView(D) {
-  var rows = [];
+  var rows = [], RE = reData();
   if (LIVE) {
-    rows.push(['Share prices', 'Yahoo Finance daily closes for ' + D.n + ' stocks, local currency, adjusted for splits and dividends', ldate(pxDate()) + (lagNote() ? '. ' + esc(lagNote()) : '')]);
+    rows.push(['Share prices', 'Yahoo Finance daily closes for ' + D.n + ' stocks, local currency, adjusted for splits and dividends.' + (lagNote() ? ' ' + esc(lagNote()) : ''), ldate(pxDate())]);
     if (hasAssets()) rows.push(['Funds, sectors, banks and peers', 'Yahoo Finance adjusted closes for ' + LIVE.assets.length + ' funds and stocks; distributions are included', ldate(asset('SPY') ? asset('SPY').last_date : pxDate())]);
+    if (RE) rows.push(['Re-entry lights', 'Five rules read on weekly closes, version ' + RE.rules + ': Yahoo Finance closes and FRED series. Thresholds are untested against history', 'Week to ' + ldate(RE.week_ending) + (RE.final ? '' : ', provisional')]);
+    if (insData()) rows.push(['Breadth, volatility structure, risk against defensives, the dollar effect', 'Yahoo Finance closes: VIX, three-month VIX, MOVE, sector and index funds, dollars per euro', ldate(insData().asof)]);
     if (LIVE.evc && LIVE.evc.sec && LIVE.evc.sec.insider) rows.push(['Entravision filings and insider trades', 'SEC EDGAR: Form 4 and company filings', dShort(LIVE.asof_utc.slice(0, 10))]);
     rows.push(['US and euro-area rates, spreads and macro', 'FRED, Federal Reserve Bank of St. Louis', LIVE.asof_utc.slice(11, 16) + ' UTC, ' + dShort(LIVE.asof_utc.slice(0, 10))]);
   }
@@ -300,5 +313,8 @@ function footView(D) {
   rows.push(['AI Temperature and model analysis', 'Sample values until the daily Claude and Gemini run is connected', 'Sample']);
   rows.push(['Company financials, debt, index funds, insiders, power', 'Sample values until SEC filings and the other feeds are connected', 'Sample']);
   return '<footer class="foot"><div class="wrap"><div><h2>Sources and dates</h2><table><tbody>' + each(rows, function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }) + '</tbody></table></div>' +
-    '<div><h2>How to read this page</h2><p><b>Live</b> marks figures loaded from the data files. <b>Sample</b> marks placeholders that show how a view will work; do not act on them.</p><p>Windows count market sessions: 7 days is the last 5 sessions and 30 days the last 21. Baskets are equal-weight, in local currency, with dividends included: an average, so a few very large gains can lift it well above the typical stock, and stocks listed after a window began are counted from their first day of trading.</p><p>The AI sell-off is dated from the last day the basket stood within 3% of its high; dates come from a daily equal-weight index, changes from the average of the stocks.</p><p><b>Terms.</b> bp: a hundredth of a percentage point. Spread: the extra yield a borrower pays over government bonds. CCC: the weakest tier of high-yield (junk) bonds. SOFR and €STR: the overnight lending rates in dollars and euros. HICP: the euro area’s consumer price index. Beta: how far a share moves for a 1% move in the basket. BDC: a listed US private-credit fund.</p><p>The quotes under the charts are written by a rule from the numbers on screen, so they change with the window. <b>Dated research</b> marks figures and readings taken from public reports on the date shown.</p><p>An informational tool. Not investment advice.</p></div></div></footer>';
+    '<div><h2>How to read this page</h2><p><b>Live</b> marks figures loaded from the data files. <b>Sample</b> marks placeholders that show how a view will work; do not act on them.</p>' +
+    '<p><b>Tabs, period and toggles.</b> Each tab opens with its conclusion and main charts; the named rows below them open the breakdown. The Period menu sets the span for price changes, baskets and news; a note on each tab says whether it applies there. A custom period that starts more than about three months back begins at the last weekly close before the date.</p>' +
+    '<p><b>Re-entry lights.</b> Five rules are read once a week, on the weekly close, and locked; daily updates are for news, macro shocks and Entravision. A green light describes a condition that is met. It is not a recommendation.</p>' +
+    '<p>Periods count market sessions for the short spans: 7 days is the last 5 sessions and 30 days the last 21; 3, 6 and 12 months run by the calendar. Baskets are equal-weight, in local currency, with dividends included: an average, so a few very large gains can lift it well above the typical stock, and stocks listed after a period began are counted from their first day of trading.</p><p>The AI sell-off is dated from the last day the basket stood within 3% of its high; dates come from a daily equal-weight index, changes from the average of the stocks.</p><p><b>Terms.</b> bp: a hundredth of a percentage point. Spread: the extra yield a borrower pays over government bonds. CCC: the weakest tier of high-yield (junk) bonds. SOFR and €STR: the overnight lending rates in dollars and euros. HICP: the euro area’s consumer price index. MOVE: an index of expected swings in Treasury yields. Beta: how far a share moves for a 1% move in the basket. BDC: a listed US private-credit fund.</p><p>The quotes under the charts are written by a rule from the numbers on screen, so they change with the period. <b>Dated research</b> marks figures and readings taken from public reports on the date shown.</p><p>An informational tool. Not investment advice.</p></div></div></footer>';
 }
