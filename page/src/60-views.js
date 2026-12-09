@@ -1,3 +1,20 @@
+// Colour palette: a row of swatches above the tabs. Each one sets the page's accent colours; red and green stay reserved for risk.
+var PALETTES = [
+  ['Navy', { band: '#0b1f4b', cool: '#257de0', c1: '#257de0', c2: '#00b894', c3: '#6a4ce2' }],
+  ['Warm', { band: '#3b2a1a', cool: '#c4672a', c1: '#c4672a', c2: '#8a6d3b', c3: '#5b7f6a' }],
+  ['Teal', { band: '#0f3d44', cool: '#17907f', c1: '#17907f', c2: '#e0a100', c3: '#4b6fb5' }],
+  ['Ink', { band: '#1d1d22', cool: '#4a5577', c1: '#4a5577', c2: '#9aa0b4', c3: '#b5651d' }]
+];
+function setPalette(i) {
+  var p = PALETTES[i][1], s = document.documentElement.style;
+  s.setProperty('--band', p.band); s.setProperty('--cool', p.cool); s.setProperty('--c1', p.c1); s.setProperty('--c2', p.c2); s.setProperty('--c3', p.c3);
+}
+function PALETTE_ROW() {
+  return '<div class="palette" role="group" aria-label="Colour palette">' + each(PALETTES, function (p, i) {
+    return '<button type="button" class="sw" data-a="' + act(function () { setPalette(i); }) + '" title="' + p[0] + '">' +
+      '<i style="background:' + p[1].band + '"></i><i style="background:' + p[1].cool + '"></i><i style="background:' + p[1].c2 + '"></i>' + p[0] + '</button>';
+  }) + '</div>';
+}
 // Page views: title band with the thermal strip, window bar, markets, temperature, news, macro, footer.
 var INTRO = true;
 var HEAT = [[0, 51, 140, 237], [30, 62, 100, 178], [46, 44, 60, 108], [58, 160, 96, 58], [68, 232, 119, 42], [80, 236, 92, 74], [90, 239, 61, 143], [100, 255, 118, 180]];
@@ -110,7 +127,7 @@ function bandView(S, v) {
 }
 function barView(S, v) {
   var pv = perValue(S), last = LIVE ? lastClose() : '2026-12-08';
-  var h = '<nav class="bar" aria-label="Sections and period"><div class="wrap"><div class="tabs">' + each(VIEWS, function (t) {
+  var h = PALETTE_ROW() + '<nav class="bar" aria-label="Sections and period"><div class="wrap"><div class="tabs">' + each(VIEWS, function (t) {
     return '<button type="button" class="tab" data-a="' + act(function () { setView(t[0]); }) + '" data-k="tab-' + t[0] + '"' + (S.view === t[0] && !S.all ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }) + '</div>';
   var off = perUnused(S);
   h += '<div class="per' + (off ? ' per-off' : '') + '"><label class="per-l" for="period">Period</label><select id="period" aria-describedby="per-r">' + each(PER_OPTS, function (o) {

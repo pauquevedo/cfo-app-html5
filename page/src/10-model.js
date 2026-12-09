@@ -2,7 +2,7 @@
 class DCLogic { constructor(props) { this.props = props || {}; } setState(o) { Object.assign(this.state, o); draw(); } }
 
 class Component extends DCLogic {
-  constructor(p){ super(p); this.state = { view: 'reentry', win: 'y', tab: 'spill', region: 'us', layer: 'chips', co: 'MSFT', more: false, start: '2022', from: '', st: { r: 100, c: 20, s: 150 }, brief: false, nl: 'all', nr: 'all', tv: {},
+  constructor(p){ super(p); this.state = { view: 'news', win: 'y', tab: 'temp', region: 'us', layer: 'chips', co: 'MSFT', more: false, start: '2022', from: '', st: { r: 100, c: 20, s: 150 }, brief: false, nl: 'all', nr: 'all', tv: {},
       open: {}, oa: {}, all: false }; }
   hsh(s){ let x = 2166136261; for (let i = 0; i < s.length; i++){ x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return ((x >>> 0) % 10000) / 10000; }
   pts(arr, w, h){ const mn = Math.min(...arr), mx = Math.max(...arr), r = (mx - mn) || 1;

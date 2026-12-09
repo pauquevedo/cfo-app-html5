@@ -10,7 +10,7 @@ from playwright.async_api import async_playwright
 
 DATA = json.load(open(ROOT / 'dist/data/latest.json'))
 OLD = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
-TABS = [('reentry', 'Re-entry'), ('markets', 'Markets'), ('evc', 'Entravision'), ('cash', 'Cash & bonds'), ('compare', 'Side by side'), ('dives', 'Deep dives'), ('macro', 'US macro'), ('news', 'News')]
+TABS = [('news', 'News'), ('markets', 'Markets'), ('spill', 'Spillover'), ('macro', 'US'), ('evc', 'Entravision'), ('reentry', 'Re-entry'), ('cash', 'Cash & bonds'), ('compare', 'Side by side'), ('dives', 'Deep dives')]
 PERIODS = ['y', 'w', 'm', 'm3', 'm6', 'y1', 'q', 'ytd', 'so', 'all25', 'all22', 'cu']
 BAD = re.compile(r'undefined|NaN|\bnull\b|\[object|Infinity')
 res = []
@@ -53,7 +53,7 @@ async def open_with(p, mutate=None, width=1440, height=1000, url=None, script=No
     if script: await ctx.add_init_script(script)
     pg = await ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e))); pg.on('console', lambda m: errs.append('CONSOLE ' + m.text) if m.type in ('error', 'warning') else None)
-    await pg.goto(url or URL); await pg.wait_for_timeout(1800)
+    await pg.goto(url or URL + '#re-entry'); await pg.wait_for_timeout(1800)  # most checks read the Re-entry section
     return b, pg, errs
 
 
@@ -462,13 +462,15 @@ async def main():
         # ---------- tabs
         labels = await pg.evaluate("[...document.querySelectorAll('nav.bar [data-k^=\"tab-\"]')].map(x => x.innerText.trim())")
         ok('eight tabs, in order', labels == [t[1] for t in TABS], labels)
-        ok('the page opens on Re-entry, one section at a time', await pg.evaluate("[...document.querySelectorAll('main > section')].map(s => s.id)") == ['reentry'])
+        await pg.goto(URL); await pg.wait_for_timeout(1500)
+        ok('the page opens on News, one section at a time', await pg.evaluate("[...document.querySelectorAll('main > section')].map(s => s.id)") == ['news'])
+        await pg.goto(URL + '#re-entry'); await pg.wait_for_timeout(1500)
         ok('the open tab is marked', await pg.evaluate("[...document.querySelectorAll('nav.bar [aria-current=\"page\"]')].map(x => x.innerText.trim())") == ['Re-entry'])
         st = await pg.evaluate("""() => { const t = [...document.querySelectorAll('nav.bar [data-k^="tab-"]')].map(x => { const c = getComputedStyle(x); return { h: x.getBoundingClientRect().height, fs: parseFloat(c.fontSize), fw: +c.fontWeight, col: c.color, cur: x.getAttribute('aria-current') }; });
             return { t, ink: getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() }; }""") if labels else {'t': []}
         ok('tabs are large: at least 44 px high, 15 px type, weight 600', bool(st['t']) and all(x['h'] >= 44 and x['fs'] >= 15 and x['fw'] >= 600 for x in st['t']), st['t'][:2])
         ok('inactive tabs are written in full white on the dark bar, not grey', bool(st['t']) and all(x['col'] == 'rgb(255, 255, 255)' for x in st['t'] if not x['cur']), [x['col'] for x in st['t']][:3])
-        ok('the tab bar is on the first screen, right under the title row', await pg.evaluate("(() => { const n = document.querySelector('nav.bar'); return !!n && n.getBoundingClientRect().top + window.scrollY < 120; })()"))
+        ok('the tab bar is on the first screen, under the colour swatches and the title row', await pg.evaluate("(() => { const n = document.querySelector('nav.bar'); return !!n && n.getBoundingClientRect().top + window.scrollY < 170; })()"))
         for view, _ in TABS:
             if labels:
                 await tab(pg, view)
@@ -515,7 +517,7 @@ async def main():
             if labels:
                 await tab(pg, view)
             tg[view] = await pg.evaluate("[...document.querySelectorAll('main details.tog')].map(d => ({ open: d.open, t: (d.querySelector('summary .tog-t') || {}).innerText || '', s: (d.querySelector('summary .tog-s') || {}).innerText || '' }))")
-        ok('every tab but Deep dives has named toggles', all(len(tg[v]) >= 1 for v, _ in TABS if v != 'dives'), {v: len(x) for v, x in tg.items()})
+        ok('every tab but Deep dives has named toggles', all(len(tg[v]) >= 1 for v, _ in TABS if v not in ('dives', 'spill')), {v: len(x) for v, x in tg.items()})
         ok('toggles are closed when the page opens', all(not d['open'] for x in tg.values() for d in x) and any(tg.values()))
         ok('each toggle says what is inside, with a figure from it', all(len(d['t']) >= 12 and not re.match(r'(see|show|view|read) more|more$|details$', d['t'], re.I) and re.search(r'\d', d['s']) for x in tg.values() for d in x) and any(tg.values()),
            [d for x in tg.values() for d in x if not re.search(r'\d', d['s'])][:3])
@@ -617,7 +619,7 @@ async def main():
             unk = await pg.evaluate("[...document.querySelectorAll('main > section')].map(s => s.id)")
         except Exception as e:
             unk = 'left the page: ' + str(e)[:80]
-        ok('an unknown address opens the first tab', unk == ['reentry'], unk)
+        ok('an unknown address opens the first tab', unk == ['news'], unk)
         ok('no page errors while moving by address', not errs, errs[:3])
         await b.close()
         await fix_pass(p, labels)

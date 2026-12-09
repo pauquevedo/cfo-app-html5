@@ -1,6 +1,5 @@
 // Deep dives: a left rail and one panel per view.
 var RAIL = [
-  ['Beyond AI', [['spill', 'Spillover to other industries']]],
   ['Analysis', [['temp', 'AI Temperature'], ['global', 'Model analysis'], ['track', 'Track record']]],
   ['Markets', [['regions', 'Regions'], ['layers', 'Layers'], ['companies', 'Companies'], ['big', 'Big 5 listed']]],
   ['Money', [['calls', 'Earnings calls'], ['debt', 'AI debt'], ['bubble', 'Bubble check']]],

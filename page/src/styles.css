@@ -705,3 +705,20 @@ table.lights td:nth-child(3) small{margin-top:6px}
   .t-weeks .lt{font-size:0;padding:5px;gap:0;min-width:0}
   .t-weeks .wn{font-size:12px}
 }
+
+/* colour palette swatches above the tabs (touch targets 44 px high) */
+.palette{display:flex;gap:8px;flex-wrap:wrap;padding:8px 16px 0}
+.sw{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.sw i{display:inline-block;width:12px;height:12px;border-radius:50%}
+
+/* spacing pass: give headlines, body text and sections room to breathe */
+.sec{padding-top:88px}
+.stack{gap:44px}
+.stack-s{gap:20px}
+.news{gap:56px 72px}
+.nl li{padding:26px 0 30px;border-top:1px solid var(--rule)}
+.nl li:first-child{border-top:0;padding-top:0}
+.nl .hd{display:block;margin-bottom:12px;line-height:1.32}
+.nl .meta{margin-top:4px}
+.palette{margin-bottom:16px}
+nav.bar{margin-bottom:8px}
