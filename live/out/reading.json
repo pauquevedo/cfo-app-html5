@@ -1,46 +1,55 @@
 {
- "asof_utc": "2026-12-09T19:51:30Z",
- "data_asof_utc": "2026-12-09T19:50:21Z",
+ "asof_utc": "2026-12-09T19:54:38Z",
+ "data_asof_utc": "2026-12-09T19:53:28Z",
  "models": {
   "claude": {
    "model": "claude-sonnet-5-5",
-   "ok": false,
-   "texts": {},
+   "ok": true,
+   "texts": {
+    "lead": "AI stocks bounced 1.0% in the last session, but they remain 28.4% below their June peak, and the rebound looks like a pause in a weak trend, not a turn.",
+    "vix": "The VIX is 21.8, down from 23.3 the day before and 25.6 a month ago. That is still above calm levels but easing. It points to fading demand for protection, not panic.",
+    "hy": "The high-yield spread is 3.6%, near the prior 3.6% and above 3.4% a month ago. The CCC spread is 13.6%, versus 13.2% a month ago. Credit is slightly softer but not stressed. The equity weakness is not being echoed in bonds.",
+    "y10": "The 10-year yield is 5.0%, up from 4.9% a month ago, and the 2-year is 4.8%, up from 4.5%. The curve has flattened to 0.18 from 0.35. High yields weigh most on long-dated growth stocks. A flatter curve suggests the market expects rates to stay restrictive.",
+    "layers": "Apps are the strongest layer, up 2.5% yesterday and down 12.5% this quarter. Chips and infrastructure are weakest, both down about 25.6% this quarter. Energy is up 5.8% over 30 days but down 19.0% this quarter. The selling is aimed at the hardware build-out more than at software.",
+    "together": "This reads as an AI-specific de-rating under high rates, not a broad flight from risk. VIX is easing and credit is calm. Signals disagree: the one-day bounce and falling VIX look better than the poor breadth and the chips shortfall. Apps are holding up better than hardware."
+   },
    "dropped": [
-    "lead",
-    "ai",
-    "semis",
-    "vix",
-    "hy",
-    "y10",
-    "layers",
-    "breadth",
-    "together"
+    "ai:numbers 202",
+    "semis:numbers 500",
+    "breadth:numbers 50,200,200"
    ],
    "usage": {
     "in": 1429,
-    "out": 1500
-   }
+    "out": 1847,
+    "stop": "end_turn"
+   },
+   "parsed": true,
+   "chars": 2210
   },
   "gemini": {
    "model": "gemini-4-carbon",
-   "ok": false,
-   "texts": {},
+   "ok": true,
+   "texts": {
+    "lead": "Last session's bounce in AI stocks looks like a brief pause within a sharp sector rotation rather than a broad market panic, as steady credit and cooling volatility contrast with heavy quarter-to-date hardware losses.",
+    "ai": "A 0.96% bounce last session barely dents a 23.48% quarter-to-date slide. Sitting 28.42% below its peak with 32.98% annualised volatility, the basket remains in a deep downturn. Short-term buying has not altered the broader downward trend.",
+    "vix": "At 21.83, the VIX reflects a cautious market, yet its drop from 23.26 previously and 25.64 a month ago shows broad equity anxiety is cooling. This disagrees with steep AI losses, pointing to orderly repositioning rather than panic.",
+    "hy": "High-yield spreads at 3.6% and CCC spreads at 13.59% are wider than a month ago (3.42% and 13.17%), though slightly tighter than the prior session. Credit remains calm overall, even if weak borrowers face expensive funding. Default fears are not driving stocks.",
+    "y10": "The 10-year yield holding at 5.01%, up from 4.86% a month ago, keeps heavy pressure on long-duration growth valuations. Meanwhile, the 10-year minus 2-year spread flattened from 0.35% to 0.18% over the month, reflecting tighter financial conditions.",
+    "layers": "Investors are punishing capital-heavy hardware. Chips and infrastructure fell 25.58% and 25.61% quarter-to-date. Applications led last session at 2.48% and fell least this quarter (-12.49%), while energy gained 5.75% over 30 days. Markets are questioning buildout spending more than software or power."
+   },
    "dropped": [
-    "lead",
-    "ai",
-    "semis",
-    "vix",
-    "hy",
-    "y10",
-    "layers",
-    "breadth",
-    "together"
+    "semis:numbers 500",
+    "breadth:numbers 200,50,200",
+    "together:numbers 500"
    ],
    "usage": {
     "in": 1314,
-    "out": null
-   }
+    "out": 748,
+    "think": 3299,
+    "stop": "STOP"
+   },
+   "parsed": true,
+   "chars": 2633
   }
  }
 }
