@@ -722,3 +722,11 @@ table.lights td:nth-child(3) small{margin-top:6px}
 .nl .meta{margin-top:4px}
 .palette{margin-bottom:16px}
 nav.bar{margin-bottom:8px}
+
+/* news pictures: the publisher's own image, linked to the article, with a credit line */
+.nl li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 16px;align-items:start}
+.nl li.has-pic{grid-template-columns:28px 168px minmax(0,1fr)}
+.nl .pic{display:block;width:168px;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:var(--well)}
+.nl .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.nl .credit{margin-top:10px;font-size:12px;color:var(--ink-3)}
+@media(max-width:600px){.nl li.has-pic{grid-template-columns:24px minmax(0,1fr)}.nl li.has-pic .pic{grid-column:2;width:100%;margin-bottom:14px}.nl li.has-pic>div{grid-column:2}}

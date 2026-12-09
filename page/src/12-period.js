@@ -2,7 +2,7 @@
 // S.win holds the period: y, w, m, m3, m6, y1, q, ytd, so (since the sell-off began), all (with S.start 2022 or 2025) and cu (from the date in S.from).
 var PER_OPTS = [['y', 'Last session'], ['w', '7 days'], ['m', '30 days'], ['m3', '3 months'], ['m6', '6 months'], ['y1', '1 year'], ['q', 'Quarter to date'], ['ytd', 'Year to date'],
   ['so', 'Since the sell-off began'], ['all25', 'Since Jan 2025'], ['all22', 'Since Nov 2022'], ['cu', 'Custom start date']];
-var VIEWS = [['news', 'News'], ['markets', 'Markets'], ['spill', 'Spillover'], ['macro', 'US'], ['evc', 'Entravision'], ['reentry', 'Re-entry'], ['cash', 'Cash & bonds'], ['compare', 'Side by side'], ['dives', 'Deep dives']];
+var VIEWS = [['news', 'News'], ['macro', 'US macro'], ['markets', 'Markets'], ['reentry', 'Re-entry'], ['spill', 'Spillover'], ['evc', 'Entravision'], ['cash', 'Cash & bonds'], ['compare', 'Side by side'], ['dives', 'Deep dives']];
 function perValue(S) { return S.win === 'all' ? (S.start === '2022' ? 'all22' : 'all25') : S.win; }
 // The chosen period is kept in this browser, so a reload does not undo it. Storage can be missing or refuse: then nothing is kept.
 function keepPeriod(S) { try { localStorage.setItem('acm.period', JSON.stringify({ v: perValue(S), from: S.from || '' })); } catch (e) {} }

@@ -10,7 +10,7 @@ from playwright.async_api import async_playwright
 
 DATA = json.load(open(ROOT / 'dist/data/latest.json'))
 OLD = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
-TABS = [('news', 'News'), ('markets', 'Markets'), ('spill', 'Spillover'), ('macro', 'US'), ('evc', 'Entravision'), ('reentry', 'Re-entry'), ('cash', 'Cash & bonds'), ('compare', 'Side by side'), ('dives', 'Deep dives')]
+TABS = [('news', 'News'), ('macro', 'US macro'), ('markets', 'Markets'), ('reentry', 'Re-entry'), ('spill', 'Spillover'), ('evc', 'Entravision'), ('cash', 'Cash & bonds'), ('compare', 'Side by side'), ('dives', 'Deep dives')]
 PERIODS = ['y', 'w', 'm', 'm3', 'm6', 'y1', 'q', 'ytd', 'so', 'all25', 'all22', 'cu']
 BAD = re.compile(r'undefined|NaN|\bnull\b|\[object|Infinity')
 res = []
