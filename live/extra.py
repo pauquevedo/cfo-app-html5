@@ -418,6 +418,17 @@ def yahoo_profile(sym: str, errors: list) -> dict:
     return out
 
 
+def yahoo_info(sym: str, keys: tuple, errors: list) -> dict:
+    """A few fields of Yahoo's summary for one symbol; an empty dict when the call fails."""
+    import yfinance as yf
+    try:
+        info = yf.Ticker(sym).info or {}
+        return {k: info[k] for k in keys if isinstance(info.get(k), (int, float)) and not isinstance(info.get(k), bool)}
+    except Exception as e:
+        errors.append(f"yahoo info {sym}: {type(e).__name__}")
+        return {}
+
+
 def asset_record(u: dict, df: pd.DataFrame, basket_w: pd.Series, worst, peak: dt.date, today: dt.date, quarter_start: dt.date, year_start: dt.date,
                  start: dt.date | None = None) -> dict:
     """One fund or stock next to the AI basket. Changes use adjusted closes, so distributions are included."""
@@ -444,8 +455,10 @@ def asset_record(u: dict, df: pd.DataFrame, basket_w: pd.Series, worst, peak: dt
     rec["worst_med"], rec["worst_dn"], rec["worst_n"] = (ws["med"], ws["down"], ws["n"]) if ws else (None, None, 0)
     if est:
         rec["est_div"] = est
+    rec["ch"]["so"] = rec["so"]
+    rec["weekly"] = weekly(adj)       # every asset: the page can then measure a period that starts on any date
     if u["paths"]:
-        rec["weekly"], rec["daily"] = weekly(adj), daily_tail(adj, 60)
+        rec["daily"] = daily_tail(adj, 70)
     return rec
 
 

@@ -23,7 +23,11 @@ LAYER = {"energy": "energy", "chips": "chips", "infrastructure": "infra", "appli
 SUB = {"power_cooling": "pow", "raw_materials": "mat", "equipment": "eqp", "foundry": "fab", "design_memory": "des",
        "network_servers": "net", "datacenters_neoclouds": "dc", "hyperscalers": "hyp", "applications": "app"}
 REGION = {"us": "us", "europe": "eu", "china_hk": "cn", "asia_ex_china": "as"}
-WINDOWS = ("y", "w", "m", "q", "ytd", "all22", "all25")
+WINDOWS = ("y", "w", "m", "m3", "m6", "y1", "q", "ytd", "all22", "all25")
+# Symbols read next to the basket: two index gauges, the volatility term structure, bond volatility and a chip fund.
+GAUGES = ["^SOX", "^GSPC", "^VIX", "^VIX3M", "^MOVE", "SMH"]
+# Low-correlation funds the fifth light looks at: asset id -> Yahoo symbol.
+SLEEVES = {"TDIV": "TDIV.AS", "EUDV": "SPYW.DE", "RSP": "RSP", "SXXP": "EXSA.DE", "EGOVS": "IBGS.AS", "EGOV": "EUNH.DE"}
 
 
 def _r(x, n=2):
@@ -39,8 +43,10 @@ def window_bases(idx: pd.DatetimeIndex, quarter_start: dt.date, year_start: dt.d
     def on_or_before(day: dt.date):
         pos = idx.searchsorted(pd.Timestamp(day), side="right") - 1
         return pos if pos >= 0 else 0
+    def months(n):   # 3, 6 and 12 months run by the calendar: from the last close on or before the same day n months earlier
+        return on_or_before((idx[-1] - pd.DateOffset(months=n)).date())
     return {"y": last - 1 if last >= 1 else None, "w": last - 5 if last >= 5 else None, "m": last - 21 if last >= 21 else None,
-            "q": before(quarter_start), "ytd": before(year_start), "all22": on_or_before(dt.date(2022, 11, 30)), "all25": before(dt.date(2025, 1, 1))}
+            "m3": months(3), "m6": months(6), "y1": months(12), "q": before(quarter_start), "ytd": before(year_start), "all22": on_or_before(dt.date(2022, 11, 30)), "all25": before(dt.date(2025, 1, 1))}
 
 
 def window_changes(s: pd.Series, quarter_start: dt.date, year_start: dt.date) -> dict:
@@ -157,14 +163,14 @@ def macro_block(fred: dict) -> dict:
     return out
 
 
-def main(argv=None):
+def main(argv=None, now=None):
     out_path = Path(argv[1] if argv and len(argv) > 1 else ROOT / "live/out/latest.json")
-    now = dt.datetime.now(dt.timezone.utc)
+    now = now or dt.datetime.now(dt.timezone.utc)
     today = now.date()
     qs = dt.date(today.year, 3 * ((today.month - 1) // 3) + 1, 1)
     ys = dt.date(today.year, 1, 1)
     baskets = yaml.safe_load(open(ROOT / "phase0/baskets.yaml"))
-    syms = [b["local"] for b in baskets] + ["^SOX", "^GSPC"]
+    syms = [b["local"] for b in baskets] + GAUGES
     errors = []
     try:
         px = fetch_prices(syms)
@@ -180,7 +186,7 @@ def main(argv=None):
         companies.append({"name": b["name"], "sym": b["local"], "t": b["local"].split(".")[0].lstrip("^"),
                           "layer": LAYER[b["layer"]], "sub": SUB[b["sublayer"]], "reg": REGION[b["region"]],
                           "last": _r(s.iloc[-1], 4), "last_date": s.index[-1].strftime("%Y-%m-%d"), "first_date": s.index[0].strftime("%Y-%m-%d"),
-                          "ch": window_changes(s, qs, ys), "ma200": vs_ma200(s), "weekly": weekly(s), "daily": daily_tail(s, 60)})
+                          "ch": dict(window_changes(s, qs, ys), so=None), "ma200": vs_ma200(s), "weekly": weekly(s), "daily": daily_tail(s, 70)})
     from live import extra
     cut = {c["sym"]: px[c["sym"]][px[c["sym"]].index.date < today] for c in companies}
     ai, basket_w, worst, peak, start = {}, pd.Series(dtype=float), [], None, None
@@ -191,7 +197,7 @@ def main(argv=None):
         worst = extra.worst_weeks(basket_w)
         for c in companies:
             c["pk"] = extra.change_since(cut[c["sym"]], peak)
-            c["so"] = extra.change_since(cut[c["sym"]], start)
+            c["so"] = c["ch"]["so"] = extra.change_since(cut[c["sym"]], start)
         pks = [c["pk"] for c in companies if c["pk"] is not None]
         sos = [c["so"] for c in companies if c["so"] is not None]
 
@@ -240,7 +246,7 @@ def main(argv=None):
     if "^SOX" in px and "^GSPC" in px:
         rel = (px["^SOX"] / px["^GSPC"]).dropna()
         rel = rel[rel.index.date < today]
-        gauges["semis_vs_spx"] = {"ch": window_changes(rel, qs, ys), "daily": daily_tail(rel, 260)}
+        gauges["semis_vs_spx"] = {"ch": dict(window_changes(rel, qs, ys), so=extra.change_since(rel, start) if start else None), "daily": daily_tail(rel, 260)}
     fred, key = {}, os.environ.get("FRED_API_KEY", "")
     for k, (sid, units) in FRED_SERIES.items():
         if not key:
@@ -276,9 +282,36 @@ def main(argv=None):
         level_dates(macro, lambda sid, units: fetch_fred(sid, units, key))
     for k in macro:
         macro[k]["id"] = fred_ids.get(k)
+    # ---- the re-entry lights (read on weekly closes), market internals and the dollar effect
+    def before_today(x):
+        return None if x is None else x[x.index.date < today]
+
+    def adj(sym):
+        df = before_today(xp.get(sym))
+        return None if df is None or not len(df) else df["Adj Close"].dropna()
+    lights, ins, fx = {}, {}, {}
+    try:
+        from live import internals, reentry
+        spy = before_today(xp.get("SPY"))
+        pe = extra.yahoo_info("SPY", ("trailingPE",), errors).get("trailingPE") if spy is not None else None
+        inputs = {"world_eur": adj("EUNL.DE"), "spy": adj("SPY"), "rsp": adj("RSP"), "xlp": adj("XLP"), "xeon": adj("XEON.DE"),
+                  "basket": internals.basket_level(cut) if len(cut) >= 20 else None, "closes": cut, "basket_w": basket_w if len(basket_w) else None,
+                  "vix": before_today(px.get("^VIX")), "vix3m": before_today(px.get("^VIX3M")), "move": before_today(px.get("^MOVE")),
+                  "hy": fred.get("hy"), "ccc": fred.get("ccc"), "y10": fred.get("y10"), "tips10": fred.get("tips10"), "estr": fred.get("estr"), "hicp": fred.get("hicp"),
+                  "sleeves": {k: adj(v) for k, v in SLEEVES.items() if adj(v) is not None},
+                  "spy_pe": pe, "spy_close": None if spy is None else spy["Close"].dropna()}
+        lights = reentry.run(inputs, today, out_path.parent / "reentry_history.json")
+        layers = {c["sym"]: c["layer"] for c in companies}
+        ins = internals.build(cut, layers, dict(inputs, smh=before_today(px.get("SMH"))), start, today)
+        eur = before_today(xp.get("EURUSD=X"))
+        fx = internals.fx_block(None if eur is None else eur["Close"].dropna(), adj("URTH"), adj("EUNL.DE"), qs) or {}
+        if fx and fx["world"]["check"] is not None and abs(fx["world"]["check"]) > 2:
+            errors.append(f"fx check: world index in dollars and in euros differ by {fx['world']['check']} points beyond the exchange rate")
+    except Exception as e:  # these blocks are additions: a failure here must not cost the rest of the snapshot
+        errors.append(f"re-entry blocks: {type(e).__name__}: {e}"[:160])
     doc = {"asof_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "rule": "sessions dated before the run day (UTC); local currency; closes adjusted for splits and dividends",
            "quarter_start": qs.isoformat(), "year_start": ys.isoformat(), "companies": companies, "gauges": gauges,
-           "macro": macro, "ai": ai, "assets": assets, "evc": evc, "errors": errors}
+           "macro": macro, "ai": ai, "assets": assets, "evc": evc, "reentry": lights, "internals": ins, "fx": fx, "errors": errors}
     text = json.dumps(doc, separators=(",", ":"))
     for secret in ("FRED_API_KEY", "GEMINI_API_KEY", "SEC_USER_AGENT"):
         v = os.environ.get(secret)

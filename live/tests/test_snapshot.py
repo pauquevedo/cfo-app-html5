@@ -23,6 +23,21 @@ def test_window_changes_use_the_right_base_sessions():
     assert ch["all25"] == round((last / s[:"2024-12-31"].iloc[-1] - 1) * 100, 2)
 
 
+def test_window_changes_cover_three_six_and_twelve_months_by_the_calendar():
+    s = _series()                                                  # last session: Mon 7 Dec 2026
+    ch = window_changes(s, dt.date(2026, 10, 1), dt.date(2026, 1, 1))
+    last = s.iloc[-1]
+    assert ch["m3"] == round((last / s[:"2026-09-07"].iloc[-1] - 1) * 100, 2)
+    assert ch["m6"] == round((last / s[:"2026-06-07"].iloc[-1] - 1) * 100, 2)     # 7 Jun is a Sunday: the close of Fri 5 Jun
+    assert ch["y1"] == round((last / s[:"2025-12-07"].iloc[-1] - 1) * 100, 2)
+
+
+def test_a_stock_younger_than_the_window_is_measured_from_its_first_session():
+    s = _series()["2026-08-03":]
+    ch = window_changes(s, dt.date(2026, 10, 1), dt.date(2026, 1, 1))
+    assert ch["y1"] == ch["m6"] == round((s.iloc[-1] / s.iloc[0] - 1) * 100, 2) and ch["m3"] != ch["m6"]
+
+
 def test_short_history_falls_back_to_first_session_for_cycle_start():
     s = _series()["2024-03-01":]
     ch = window_changes(s, dt.date(2026, 10, 1), dt.date(2026, 1, 1))
@@ -69,9 +84,28 @@ def test_main_adds_the_basket_peak_the_extra_assets_and_the_company_block(tmp_pa
     monkeypatch.setattr(extra, "sec_get", no_sec)
     monkeypatch.setenv("SEC_USER_AGENT", "Example Person person@example.org")
     monkeypatch.delenv("FRED_API_KEY", raising=False)
+    monkeypatch.setattr(extra, "yahoo_info", lambda sym, keys, errors: {"trailingPE": 22.0})
     out = tmp_path / "latest.json"
-    assert snapshot.main(["x", str(out)]) == 0
+    assert snapshot.main(["x", str(out)], now=dt.datetime(2026, 12, 9, 4, 30, tzinfo=dt.timezone.utc)) == 0
     doc = json.loads(out.read_text())
+    # the re-entry lights, with their history file next to the snapshot
+    lights = doc["reentry"]
+    assert lights["week"] == "2026-12-04" and lights["asof"] == "2026-12-09" and [x["id"] for x in lights["signals"]] == ["broad", "credit", "rates", "turn", "cash"]
+    assert lights["signals"][0]["status"] in ("green", "amber", "red") and lights["signals"][3]["status"] in ("green", "amber", "red")
+    assert lights["signals"][0]["r"]["pe"] is not None
+    assert lights["signals"][1]["status"] is None and "hy" in lights["pending"] and lights["final"] is False      # no FRED key here: credit has no reading
+    hist = json.loads((tmp_path / "reentry_history.json").read_text())
+    assert len(hist) == 27 and hist[-1]["week"] == "2026-12-04" and all(h["rebuilt"] for h in hist[:-1]) and len(lights["history"]) == 26
+    # market internals and the dollar effect
+    ins = doc["internals"]
+    assert set(ins["breadth"]) == {"all", "energy", "chips", "infra", "apps"} and ins["breadth"]["all"]["n"] == len(baskets) and len(ins["breadth_w"]) == 52
+    assert [x["id"] for x in ins["rs"]] == ["ai_xlp", "smh_xlp", "rsp_spy"] and ins["term"]["last"] > 0 and ins["move"]["last"] > 0 and ins["asof"] == "2026-12-08"
+    assert doc["fx"]["eurusd"]["last"] > 0 and doc["fx"]["world"]["check"] is not None
+    # the longer windows, and the sell-off as a window of its own
+    assert all({"so", "m3", "m6", "y1"} <= set(c["ch"]) for c in doc["companies"]) and all("so" in a["ch"] and "weekly" in a for a in doc["assets"])
+    assert doc["companies"][0]["ch"]["so"] == doc["companies"][0]["so"] and len(doc["companies"][0]["daily"]) == 70
+    assert "so" in doc["gauges"]["semis_vs_spx"]["ch"]
+    assert "NaN" not in out.read_text()
     assert len(doc["companies"]) == len(baskets) and "pk" in doc["companies"][0]
     assert doc["ai"]["peak"] <= "2026-12-08" and len(doc["ai"]["worst"]) == 10 and doc["ai"]["since_peak"] is not None
     assert doc["ai"]["worst_avg"] == round(sum(w[1] for w in doc["ai"]["worst"]) / 10, 2) and doc["ai"]["worst_avg"] < 0

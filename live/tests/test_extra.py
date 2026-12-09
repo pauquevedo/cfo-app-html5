@@ -221,7 +221,7 @@ def _frame(days=320):
 ARGS = (dt.date(2026, 10, 30), dt.date(2026, 12, 8), dt.date(2026, 10, 1), dt.date(2026, 1, 1))
 
 
-def test_asset_record_measures_changes_and_only_carries_paths_when_asked():
+def test_asset_record_measures_changes_and_carries_daily_paths_only_when_asked():
     df = _frame()
     basket_w = extra.weekly_returns(df["Close"]) * 2
     u = {"id": "X", "sym": "X.DE", "name": "X fund", "grp": "bond", "ccy": "EUR", "paths": False}
@@ -232,9 +232,10 @@ def test_asset_record_measures_changes_and_only_carries_paths_when_asked():
     assert rec["pk"] == round((close.iloc[-1] / close[:"2026-10-30"].iloc[-1] - 1) * 100, 2)
     assert rec["c52"] == 1.0 and rec["b52"] == 0.5
     assert rec["yld"] == round(5.0 / close.iloc[-1] * 100, 2)
-    assert "weekly" not in rec and "daily" not in rec
+    assert rec["weekly"][-1][0] == "2026-12-11" and "daily" not in rec       # weekly closes for every asset: a period can start on any date
+    assert rec["ch"]["so"] == rec["so"] and {"m3", "m6", "y1"} <= set(rec["ch"])
     rec = extra.asset_record(dict(u, paths=True), df, basket_w, [], *ARGS)
-    assert len(rec["daily"]) == 60 and rec["weekly"][-1][0] == "2026-12-11"
+    assert len(rec["daily"]) == 70 and rec["weekly"][-1][0] == "2026-12-11"
 
 
 def test_asset_record_leaves_out_the_session_of_the_run_day():
