@@ -64,7 +64,7 @@ def net_liquidity(walcl, tga, rrp, weeks: int = 52):
     rows = []
     for d, w in walcl.items():
         t, r = tga[:d], rrp[:d]
-        if not len(t) or not len(r) or (d - t.index[-1]).days > 7 or (d - r.index[-1]).days > 7:
+        if not len(t) or not len(r) or t.index[-1] != d or (d - r.index[-1]).days > 3:      # the account of the same Wednesday; reverse repo of that day or the last session before it
             continue
         rows.append((d, w, float(t.iloc[-1]), float(r.iloc[-1]) * 1000.0))
     if not rows:
@@ -75,8 +75,11 @@ def net_liquidity(walcl, tga, rrp, weeks: int = 52):
     if not 3.0 <= last <= 9.0:
         raise ValueError(f"net liquidity {last} trillion is outside 3 to 9: a unit is wrong")
 
-    def chg(n):
-        return _r((net[-1][1] - net[-1 - n][1]) * 1000.0, 1) if len(net) > n else None
+    by_day = dict(net)
+
+    def chg(weeks_back):
+        then = by_day.get(d - pd.Timedelta(weeks=weeks_back))
+        return _r((net[-1][1] - then) * 1000.0, 1) if then is not None else None
     return {"date": d.strftime("%Y-%m-%d"), "walcl": _r(w / 1e6, 3), "tga": _r(t / 1e6, 3), "rrp": _r(r / 1e6, 3), "net": last,
             "d4w": chg(4), "d13w": chg(13), "w": [[x.strftime("%Y-%m-%d"), _r(v, 3)] for x, v in net[-weeks:]]}
 
@@ -156,7 +159,7 @@ def capex_row(sym, ocf, capex, mcap, y_ocf=None, y_capex=None) -> dict:
     """One company: capex against operating cash flow over twelve months. The SEC is the source; Yahoo is the check, or the source if the SEC has nothing."""
     bn = lambda x: _r(x / 1e9, 1) if _ok(x) else None
     row = {"sym": sym, "src": None, "period": None, "ocf": None, "capex": None, "ratio": None, "fcf": None, "mcap": bn(mcap), "fcf_yield": None,
-           "check_pct": None, "warn": False, "q": []}
+           "check_pct": None, "warn": False, "nm": None, "q": []}
     sec = ocf and capex and ocf["period"] == capex["period"]
     yah = y_ocf and y_capex and y_ocf["period"] == y_capex["period"]
     if sec:
@@ -164,13 +167,14 @@ def capex_row(sym, ocf, capex, mcap, y_ocf=None, y_capex=None) -> dict:
         cq = dict((d, abs(v)) for d, v in capex.get("q", []))
         row["q"] = [[d, bn(v), bn(cq[d])] for d, v in ocf.get("q", []) if d in cq]
         if yah and y_ocf["period"] == period and o and c:
-            row["check_pct"] = _r(max(abs(y_ocf["ttm"] - o) / abs(o), abs(abs(y_capex["ttm"]) - c) / c) * 100, 1)
-            row["warn"] = row["check_pct"] > 2.0
+            gap = max(abs(y_ocf["ttm"] - o) / abs(o), abs(abs(y_capex["ttm"]) - c) / c) * 100
+            row["check_pct"], row["warn"] = _r(gap, 1), gap > 2.0 + 1e-9
     elif yah and not (ocf or capex):
         src, o, c, period = "yahoo", y_ocf["ttm"], abs(y_capex["ttm"]), y_ocf["period"]
     else:
         return row
-    row.update(src=src, period=period, ocf=bn(o), capex=bn(c), fcf=bn(o - c), ratio=_r(c / o * 100, 1) if o > 0 else None)
+    nm = "negative" if o <= 0 else "tiny" if c / o > 10 else None      # no meaningful ratio: cash flow negative, or so small the ratio passes 1,000%
+    row.update(src=src, period=period, ocf=bn(o), capex=bn(c), fcf=bn(o - c), ratio=None if nm else _r(c / o * 100, 1), nm=nm)
     if _ok(mcap) and mcap > 0:
         row["fcf_yield"] = _r((o - c) / mcap * 100, 1)
     return row
@@ -206,7 +210,7 @@ def valuation_block(info: dict, funds, stocks, y10, today: dt.date) -> dict:
 # ---------- euro pulse ----------
 def euro_block(fred: dict, bund2, bund10) -> dict:
     hicp, hd = _last(fred.get("hicp"))
-    dfr, _ = _last(fred.get("ecb"))
+    dfr, dd = _last(fred.get("ecb"))
     estr, ed = _last(fred.get("estr"))
     b2, d2 = _last(bund2)
     b10, d10 = _last(bund10)
@@ -214,7 +218,7 @@ def euro_block(fred: dict, bund2, bund10) -> dict:
     if hicp is not None and estr is not None:
         real = float((Decimal(str(_r(estr, 3))) - Decimal(str(_r(hicp, 2)))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
     days = [d for d in (d2, d10) if d is not None]
-    return {"hicp": _r(hicp, 2), "hicp_month": hd.strftime("%Y-%m") if hd is not None else None, "dfr": _r(dfr, 2), "estr": _r(estr, 3),
+    return {"hicp": _r(hicp, 2), "hicp_month": hd.strftime("%Y-%m") if hd is not None else None, "dfr": _r(dfr, 2), "dfr_date": dd.strftime("%Y-%m-%d") if dd is not None else None, "estr": _r(estr, 3),
             "estr_date": ed.strftime("%Y-%m-%d") if ed is not None else None, "real": real,
             "bund2": _r(b2, 2), "bund10": _r(b10, 2), "bund_date": min(days).strftime("%Y-%m-%d") if days else None,
             "slope": _r(_r(b10, 2) - _r(b2, 2), 2) if b2 is not None and b10 is not None else None}

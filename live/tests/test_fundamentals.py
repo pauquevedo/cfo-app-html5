@@ -198,7 +198,7 @@ def test_without_the_sec_yahoo_is_the_source_and_says_so():
 def test_without_either_source_the_row_says_not_available():
     r = F.capex_row("AMZN", None, None, 2000e9, None, None)
     assert r == {"sym": "AMZN", "src": None, "period": None, "ocf": None, "capex": None, "ratio": None, "fcf": None, "mcap": 2000.0, "fcf_yield": None,
-                 "check_pct": None, "warn": False, "q": []}
+                 "check_pct": None, "warn": False, "nm": None, "q": []}
 
 
 def test_capex_reported_as_a_negative_outflow_is_read_as_spending():
@@ -255,7 +255,7 @@ def test_without_the_index_fund_there_is_no_premium_block():
 def test_euro_block_reads_each_figure_with_its_own_date():
     fred = {"hicp": s([("2026-09-01", 3.9), ("2026-10-01", 4.03)]), "ecb": s([("2026-12-08", 2.5)]), "estr": s([("2026-12-07", 2.44), ("2026-12-08", 2.445)])}
     e = F.euro_block(fred, s([("2026-12-08", 3.04)]), s([("2026-12-07", 3.2), ("2026-12-08", 3.25)]))
-    assert e == {"hicp": 4.03, "hicp_month": "2026-10", "dfr": 2.5, "estr": 2.445, "estr_date": "2026-12-08", "real": -1.59,
+    assert e == {"hicp": 4.03, "hicp_month": "2026-10", "dfr": 2.5, "dfr_date": "2026-12-08", "estr": 2.445, "estr_date": "2026-12-08", "real": -1.59,
                  "bund2": 3.04, "bund10": 3.25, "bund_date": "2026-12-08", "slope": 0.21}
 
 
@@ -377,3 +377,44 @@ def test_a_company_that_also_reports_trailing_twelve_months_keeps_true_single_qu
 def test_bund_values_dated_on_the_run_day_are_left_out_like_every_other_series():
     b, _ = build(bund_get=lambda k: s([("2026-12-08", 3.04), ("2026-12-09", 3.02)]))
     assert b["euro"]["bund2"] == 3.04 and b["euro"]["bund_date"] == "2026-12-08"
+
+
+# ---------- found by the independent review of phase 2 ----------
+def test_a_week_without_the_treasury_account_of_the_same_wednesday_is_left_out():
+    walcl, tga, rrp = liq_inputs()
+    b = F.net_liquidity(walcl, tga.iloc[:-1], rrp)
+    assert b["date"] == "2026-11-25"          # the last week that has all three, not last week's account under this week's date
+
+
+def test_changes_are_measured_to_the_row_28_and_91_days_earlier_or_not_at_all():
+    walcl, tga, rrp = liq_inputs()
+    gap = walcl.drop(walcl.index[-3])          # one week missing inside the last four
+    b = F.net_liquidity(gap, tga, rrp)
+    assert b["d4w"] == 5.0 and b["d13w"] == 14.0
+    assert F.net_liquidity(walcl.drop(walcl.index[-5]), tga, rrp)["d4w"] is None
+
+
+def test_negative_operating_cash_flow_is_named_as_the_reason_for_no_ratio():
+    r = F.capex_row("X", {"period": "2026-09-30", "ttm": -5e9, "q": []}, {"period": "2026-09-30", "ttm": 50e9, "q": []}, 1e12, None, None)
+    assert r["ratio"] is None and r["nm"] == "negative"
+
+
+def test_a_ratio_above_1000_per_cent_is_not_given_as_a_figure():
+    r = F.capex_row("X", {"period": "2026-09-30", "ttm": 0.04e9, "q": []}, {"period": "2026-09-30", "ttm": 20e9, "q": []}, 1e12, None, None)
+    assert r["ratio"] is None and r["nm"] == "tiny"
+
+
+def test_an_ordinary_row_has_no_such_note():
+    r = F.capex_row("X", {"period": "2026-09-30", "ttm": 100e9, "q": []}, {"period": "2026-09-30", "ttm": 50e9, "q": []}, 1e12, None, None)
+    assert r["nm"] is None and r["ratio"] == 50.0
+
+
+def test_the_2_per_cent_flag_uses_the_unrounded_difference():
+    r = F.capex_row("X", {"period": "2026-09-30", "ttm": 100e9, "q": []}, {"period": "2026-09-30", "ttm": 50e9, "q": []}, 1e12,
+                    {"period": "2026-09-30", "ttm": 102.04e9}, {"period": "2026-09-30", "ttm": 50e9})
+    assert r["check_pct"] == 2.0 and r["warn"] is True
+
+
+def test_euro_block_dates_the_deposit_rate():
+    e = F.euro_block({"ecb": s([("2026-12-08", 2.5)])}, None, None)
+    assert e["dfr_date"] == "2026-12-08"
