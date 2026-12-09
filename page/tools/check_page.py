@@ -467,9 +467,10 @@ async def main():
         await pg.goto(URL + '#re-entry'); await pg.wait_for_timeout(1500)
         ok('the open tab is marked', await pg.evaluate("[...document.querySelectorAll('nav.bar [aria-current=\"page\"]')].map(x => x.innerText.trim())") == ['Re-entry'])
         st = await pg.evaluate("""() => { const t = [...document.querySelectorAll('nav.bar [data-k^="tab-"]')].map(x => { const c = getComputedStyle(x); return { h: x.getBoundingClientRect().height, fs: parseFloat(c.fontSize), fw: +c.fontWeight, col: c.color, cur: x.getAttribute('aria-current') }; });
-            return { t, ink: getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() }; }""") if labels else {'t': []}
+            const probe = c => { const e = document.createElement('span'); e.style.color = c; document.body.appendChild(e); const v = getComputedStyle(e).color; e.remove(); return v; };
+            return { t, ink: probe('var(--ink)'), ink2: probe('var(--ink-2)') }; }""") if labels else {'t': []}
         ok('tabs are large: at least 44 px high, 15 px type, weight 600', bool(st['t']) and all(x['h'] >= 44 and x['fs'] >= 15 and x['fw'] >= 600 for x in st['t']), st['t'][:2])
-        ok('inactive tabs are written in full white on the dark bar, not grey', bool(st['t']) and all(x['col'] == 'rgb(255, 255, 255)' for x in st['t'] if not x['cur']), [x['col'] for x in st['t']][:3])
+        ok('on the light bar the inactive tabs are in the secondary ink and the open tab in full ink', bool(st['t']) and all(x['col'] == st['ink2'] for x in st['t'] if not x['cur']) and all(x['col'] == st['ink'] for x in st['t'] if x['cur']), ([x['col'] for x in st['t']][:3], st.get('ink'), st.get('ink2')))
         ok('the tab bar is on the first screen, under the colour swatches and the title row', await pg.evaluate("(() => { const n = document.querySelector('nav.bar'); return !!n && n.getBoundingClientRect().top + window.scrollY < 170; })()"))
         for view, _ in TABS:
             if labels:
@@ -561,7 +562,7 @@ async def main():
         hist = await pg.evaluate("document.querySelectorAll('#reentry .hist .hc').length")
         ok('a strip with one cell per light and week', hist == 5 * len(RE.get('history', [])) and hist > 0, hist)
         hero = await pg.evaluate("[...document.querySelectorAll('#reentry .band .lights li')].map(li => li.dataset.status)")
-        ok('the tab opens with the five lights in the dark band', hero == [s['status'] or 'none' for s in RE.get('signals', [])] and len(hero) == 5, hero)
+        ok('the tab opens with the five lights in the title band', hero == [s['status'] or 'none' for s in RE.get('signals', [])] and len(hero) == 5, hero)
         mini = await pg.evaluate("[...document.querySelectorAll('header.band .mini .ld')].map(i => i.className.replace('ld ld-', ''))")
         ok('a small copy of the lights sits in the title row on every tab', mini == [s['status'] or 'none' for s in RE.get('signals', [])], mini)
         ok('the sample temperature is out of the top of the page', await pg.evaluate("!document.querySelector('.band .strip') && !document.querySelector('.band .read')"))

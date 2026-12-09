@@ -1,6 +1,6 @@
 # The page
 
-Source of the AI Cycle Monitor page: a single HTML file with ECharts, published as a private artifact on claude.ai.
+Source of the AI Cycle Monitor page: a single HTML file with ECharts, published on GitHub Pages (branch `gh-pages`) and as a private artifact on claude.ai.
 
 | Path | What it is |
 |---|---|
@@ -10,7 +10,7 @@ Source of the AI Cycle Monitor page: a single HTML file with ECharts, published 
 | `tools/get_data.py` | Copies `latest.json` and `news.json` (made daily on the `live-data` branch) into `dist/data/` |
 | `tools/shot.py` | Opens the built page in headless Chrome for screenshots and checks |
 | `tools/shots.py` | Full-page screenshots of every tab: `python3 tools/shots.py <width> <folder> [light\|dark] [period] [open]` |
-| `tools/check_page.py` | 59 behaviour checks of the built page (tabs, period menu, toggles, lights against the data file, phone, dark mode, printing) |
+| `tools/check_page.py` | 142 behaviour checks of the built page (tabs, period menu, toggles, lights against the data file, phone, dark mode, printing) |
 | `tools/chk.sh` | Syntax check of the joined script |
 | `../export/` | The static, script-free export for reading by a person or a language model, and its checks |
 
@@ -26,7 +26,8 @@ python3 -m http.server 8770 --directory dist
 
 ## How the page is laid out
 
-- Eight tabs in a bar that stays at the top: Re-entry, Markets, Entravision, Cash & bonds, Side by side, Deep dives, US macro, News. One tab is on screen at a time.
+- Eleven tabs in a bar that stays at the top: News, US macro, Markets, Re-entry, Spillover, AdTech, AdTech news, Entravision, Cash & bonds, Side by side, Deep dives. One tab is on screen at a time.
+- The look is executive editorial: a light title band and a translucent tab bar, charcoal ink on alabaster paper, white cards and ruled tables; red and green only for risk. Dark mode follows the system. The accent swatches under the title row change only the accent colours.
 - One Period menu in the same bar, with the chosen dates next to it. Each tab says whether the period applies to it.
 - Each tab opens with its conclusion and main charts. The detail sits in named toggles, closed by default.
 - `index.html?all=1` shows every tab on one page with every toggle open. The export reads that view; printing a tab also opens its toggles.

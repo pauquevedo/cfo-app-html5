@@ -82,8 +82,16 @@ function tabEdges(ts) {
 document.addEventListener('scroll', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('tabs')) tabEdges(t); }, true);
 window.addEventListener('resize', function () { var ts = APP && APP.querySelector('.tabs'); if (ts) tabEdges(ts); });
 // Paper has no toggles: print the open tab with its breakdowns open, then put the page back as it was.
-window.addEventListener('beforeprint', function () { if (LOADING || C.state.brief || PRINTING) return; PRINTING = true; draw(); });
-window.addEventListener('afterprint', function () { if (!PRINTING) return; PRINTING = false; draw(); });
+var PRINT_THEME;
+window.addEventListener('beforeprint', function () {
+  var r = document.documentElement; PRINT_THEME = r.getAttribute('data-theme');
+  if (isDark()) r.setAttribute('data-theme', 'light');
+  if (LOADING || C.state.brief || PRINTING) return; PRINTING = true; draw(); });
+window.addEventListener('afterprint', function () {
+  var r = document.documentElement;
+  if (PRINT_THEME === undefined) { /* no print in progress */ } else if (PRINT_THEME === null) r.removeAttribute('data-theme'); else r.setAttribute('data-theme', PRINT_THEME);
+  PRINT_THEME = undefined;
+  if (!PRINTING) return; PRINTING = false; draw(); });
 function draw() {
   var ae = document.activeElement, key = ae && ae.getAttribute ? ae.getAttribute('data-k') : null, fid = ae && ae.id;
   if (LIVE && !perOk(perValue(C.state))) C.state.win = 'y';                                  // a period the loaded file cannot serve

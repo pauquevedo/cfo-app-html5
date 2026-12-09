@@ -18,21 +18,24 @@ function readingBlock(S) {
     (ks.length > 1 ? 'The two models write without seeing each other. ' : '') + 'A reading, not a forecast. Not investment advice.</p></div>';
   return h;
 }
-// Colour palette: a row of swatches above the tabs. Each one sets the page's accent colours; red and green stay reserved for risk.
+// Accent palettes: a quiet row of swatches at the foot of the masthead. A palette changes only the accent colours
+// (--cool, --c1, --c2, --c3, set in styles.css for the light and the dark page); the surfaces stay as they are, and red and green stay reserved for risk.
 var PALETTES = [
-  ['Navy', { band: '#0b1f4b', cool: '#257de0', c1: '#257de0', c2: '#00b894', c3: '#6a4ce2' }],
-  ['Warm', { band: '#3b2a1a', cool: '#c4672a', c1: '#c4672a', c2: '#8a6d3b', c3: '#5b7f6a' }],
-  ['Teal', { band: '#0f3d44', cool: '#17907f', c1: '#17907f', c2: '#e0a100', c3: '#4b6fb5' }],
-  ['Ink', { band: '#1d1d22', cool: '#4a5577', c1: '#4a5577', c2: '#9aa0b4', c3: '#b5651d' }]
-];
+  ['Blue', '', ['#1d6ae5', '#0f9d82', '#6d52dc']],
+  ['Warm', 'warm', ['#b5581e', '#0f9d82', '#6d52dc']],
+  ['Teal', 'teal', ['#0e8a78', '#b5581e', '#6d52dc']],
+  ['Ink', 'ink', ['#3d4ba0', '#0f9d82', '#b5581e']]
+], PAL = 0;
 function setPalette(i) {
-  var p = PALETTES[i][1], s = document.documentElement.style;
-  s.setProperty('--band', p.band); s.setProperty('--cool', p.cool); s.setProperty('--c1', p.c1); s.setProperty('--c2', p.c2); s.setProperty('--c3', p.c3);
+  var id = PALETTES[i][1], r = document.documentElement;
+  PAL = i;
+  if (id) r.setAttribute('data-palette', id); else r.removeAttribute('data-palette');
+  draw();                                                    // the charts read their colours when they are drawn
 }
 function PALETTE_ROW() {
-  return '<div class="palette" role="group" aria-label="Colour palette">' + each(PALETTES, function (p, i) {
-    return '<button type="button" class="sw" data-a="' + act(function () { setPalette(i); }) + '" title="' + p[0] + '">' +
-      '<i style="background:' + p[1].band + '"></i><i style="background:' + p[1].cool + '"></i><i style="background:' + p[1].c2 + '"></i>' + p[0] + '</button>';
+  return '<div class="palette" role="group" aria-label="Accent colour"><span class="palette-l" aria-hidden="true">Accent</span>' + each(PALETTES, function (p, i) {
+    return '<button type="button" class="sw" data-a="' + act(function () { setPalette(i); }) + '" data-k="sw-' + i + '" aria-pressed="' + (i === PAL) + '" aria-label="' + p[0] + ' accent" title="' + p[0] + ' accent">' +
+      p[2].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '<span>' + p[0] + '</span></button>';
   }) + '</div>';
 }
 // Page views: title band with the thermal strip, window bar, markets, temperature, news, macro, footer.
@@ -99,7 +102,7 @@ function thermalStrip(S) {
   var th = [[80, 'Extreme above 80'], [60, 'Hot above 60'], [30, 'Cold below 30']];
   var yrs = [2023, 2024, 2025, 2026].map(function (y) { return '<span style="left:' + (tFirst(y, 0, 1) / L * 100).toFixed(2) + '%">' + y + '</span>'; }).join('');
   var wn = perWords(S).span;
-  var h = '<figure class="strip"><figcaption><span>The index week by week since ChatGPT launched on 30 Nov 2022. Each stripe is one week, coloured by its reading; the line is the daily index.</span><span>White bar below: ' + wn + '</span></figcaption>';
+  var h = '<figure class="strip"><figcaption><span>The index week by week since ChatGPT launched on 30 Nov 2022. Each stripe is one week, coloured by its reading; the line is the daily index.</span><span>Bar under the stripes: ' + wn + '</span></figcaption>';
   h += '<div class="strip-p" id="strip"><svg viewBox="0 0 ' + W.toFixed(2) + ' 100" preserveAspectRatio="none" role="img" aria-label="AI Temperature since November 2022, weekly stripes from cool to hot with the daily index line">' + rects;
   h += th.map(function (t) { return '<line x1="0" x2="' + W.toFixed(2) + '" y1="' + (100 - t[0]) + '" y2="' + (100 - t[0]) + '" stroke="rgba(255,255,255,.3)" stroke-width="1" vector-effect="non-scaling-stroke"/>'; }).join('');
   h += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="rgba(11,31,75,.55)" stroke-width="5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><polyline points="' + pts.join(' ') + '" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
@@ -143,11 +146,11 @@ function bandView(S, v) {
   var mini = RE ? '<button type="button" class="mini" data-a="' + act(function () { setView('reentry'); }) + '" data-k="mini" aria-label="Re-entry lights, week to ' + ldate(RE.week_ending, false) + ': ' + countsShort(RE) + '. Open the Re-entry tab">' +
     each(RE.signals, function (s) { return '<i class="ld ld-' + (LT[s.status] ? s.status : 'none') + '" title="' + LIGHT[s.id].short + ': ' + (LT[s.status] || 'no reading') + '"></i>'; }) + '<span>Lights, week to ' + ldate(RE.week_ending, false) + '</span></button>' : '';
   return '<header class="band"><div class="wrap"><div class="mast"><div class="mast-l"><div class="brand">AI Cycle Monitor</div>' + mini + '</div><div class="mast-r"><span role="status">' + (st + (st && LIVE_MSG ? ' ' : '') + LIVE_MSG) + '</span>' + btn(v.doUpdate, 'b', 'Refresh data', 'refresh') +
-    btn(function () { C.setState({ brief: true }); window.scrollTo(0, 0); }, 'b b-p', 'One-page brief', 'brief') + '</div></div></div></header>';
+    btn(function () { C.setState({ brief: true }); window.scrollTo(0, 0); }, 'b b-p', 'One-page brief', 'brief') + '</div></div>' + PALETTE_ROW() + '</div></header>';
 }
 function barView(S, v) {
   var pv = perValue(S), last = LIVE ? lastClose() : '2026-12-08';
-  var h = PALETTE_ROW() + '<nav class="bar" aria-label="Sections and period"><div class="wrap"><div class="tabs">' + each(VIEWS, function (t) {
+  var h = '<nav class="bar" aria-label="Sections and period"><div class="wrap"><div class="tabs">' + each(VIEWS, function (t) {
     return '<button type="button" class="tab" data-a="' + act(function () { setView(t[0]); }) + '" data-k="tab-' + t[0] + '"' + (S.view === t[0] && !S.all ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }) + '</div>';
   var off = perUnused(S);
   h += '<div class="per' + (off ? ' per-off' : '') + '"><label class="per-l" for="period">Period</label><select id="period" aria-describedby="per-r">' + each(PER_OPTS, function (o) {
@@ -166,8 +169,8 @@ function layerMiniOpt(P, id, name, yr) {
 function isDark() { var t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); }
 function tint(x, mx) {
   if (x == null) return '';
-  var a = Math.min(1, Math.abs(x) / mx), dark = isDark(), p = Math.round(10 + a * (dark ? 72 : 62));
-  return 'background:color-mix(in srgb,var(--' + (x >= 0 ? 'cool' : 'alarm') + ') ' + p + '%,var(--paper));color:' + (dark && p > 52 ? '#fff' : 'var(--ink)');
+  var a = Math.min(1, Math.abs(x) / mx), p = Math.round(10 + a * (isDark() ? 58 : 62));      // capped so the page ink keeps 4.5:1 on the strongest cell
+  return 'background:color-mix(in srgb,var(--' + (x >= 0 ? 'cool' : 'alarm') + ') ' + p + '%,var(--paper));color:var(--ink)';
 }
 function marketsSection(S, v, D) {
   var ly = D.layers.slice().sort(function (a, b) { return b.chg - a.chg; }), best = ly[0], worst = ly[ly.length - 1], per = perTxt(S), I = insData();
@@ -283,7 +286,7 @@ function newsSection(S, v, X) {
   if (!list.length) h += '<p class="fs">No articles match this filter in this period. Choose a longer period or “All layers”.</p>';
   else h += '<ol class="nl">' + list.slice(0, 5).map(function (p, q) {
     var i = p.i;
-    var pic = i.img && /^https:\/\//.test(i.img) ? '<a class="pic" href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="' + esc(i.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>' : '';
+    var pic = i.img && /^https:\/\//.test(i.img) ? '<a class="pic" href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="' + esc(i.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="var l=this.closest(\'li\');if(l){l.classList.remove(\'has-pic\');var c=l.querySelector(\'.credit\');if(c)c.remove();}this.parentNode.remove()"></a>' : '';
     return '<li' + (pic ? ' class="has-pic"' : '') + '><span class="rk">' + (q + 1) + '</span>' + pic + '<div><a class="hd" href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '</a>' +
       '<div class="meta"><b>' + esc(i.source) + '</b><span>' + ago(i.date, ref) + '</span><span>' + esc(i.layer) + ', ' + esc(i.region) + '</span>' + (i.fin ? '<span class="flag">Financing or earnings</span>' : '') + '</div>' + (pic ? '<p class="credit">Image: ' + esc(i.source) + ', via the article</p>' : '') + '</div></li>';
   }).join('') + '</ol>';

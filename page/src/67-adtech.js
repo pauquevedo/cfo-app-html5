@@ -9,7 +9,8 @@ function adList() {
   if (e && !l.some(function (a) { return a.id === 'EVC'; })) l.unshift(e);
   return l;
 }
-function adCol(a) { return AD_COL[a.id] || 'var(--c1)'; }
+// Entravision, the readers' own company, is drawn in the page's ink: near black on the light page, near white on the dark one
+function adCol(a) { return a.id === 'EVC' ? (isDark() ? '#f2f4f8' : '#111318') : AD_COL[a.id] || 'var(--c1)'; }
 function adName(a) { return a.id === 'EVC' ? 'Entravision' : a.name; }
 function adOn(S, key, list) {
   var on = S[key];
@@ -103,7 +104,7 @@ function adReading(S) {
 function adNewsItems() { return NEWS && NEWS.adtech && NEWS.adtech.items ? NEWS.adtech.items : []; }
 function adNewsList(items, ref, big) {
   return '<ol class="nl adn">' + items.map(function (i) {
-    var pic = i.img && /^https:\/\//.test(i.img) ? '<a class="pic" href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="' + esc(i.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>' : '';
+    var pic = i.img && /^https:\/\//.test(i.img) ? '<a class="pic" href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="' + esc(i.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="var l=this.closest(\'li\');if(l){l.classList.remove(\'has-pic\');var c=l.querySelector(\'.credit\');if(c)c.remove();}this.parentNode.remove()"></a>' : '';
     return '<li' + (pic ? ' class="has-pic"' : '') + '><span class="rk"></span>' + pic + '<div><a class="hd" href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '</a>' +
       '<div class="meta"><b>' + esc(i.source) + '</b><span>' + ago(i.date, ref) + '</span><span class="flag">' + esc(i.topic) + '</span>' + (i.co ? '<span>' + esc(i.co) + '</span>' : '') + '</div>' +
       (pic ? '<p class="credit">Image: ' + esc(i.source) + ', via the article</p>' : '') + '</div></li>';

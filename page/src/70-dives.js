@@ -47,7 +47,7 @@ DIVE.track = function (S, v, D, X) {
     opt: function () {
       var k = tok(), o = ecBase(k);
       o.grid = { left: 2, right: 18, top: 14, bottom: 2, containLabel: true };
-      o.xAxis = { type: 'value', min: 0, max: 80, interval: 20, axisLine: { lineStyle: { color: k.rule } }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { color: k.ink2, fontSize: 13, fontFamily: FONT, formatter: '{value}%' } };
+      o.xAxis = { type: 'value', min: 0, max: 80, interval: 20, axisLine: { lineStyle: { color: k.rule } }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { color: k.ink3, fontSize: 12, fontFamily: FONT, formatter: '{value}%' } };
       o.yAxis = yVal(k, { min: 0, max: 80, interval: 20, scale: false, fmt: function (y) { return y + '%'; } });
       o.tooltip = Object.assign(o.tooltip, { trigger: 'item', formatter: function (p) { if (p.seriesIndex !== 1) return ''; var b = X.calib[p.dataIndex]; return tipHtml('When they said ' + b.b, [{ c: k.c1, n: 'It happened', v: b.hap + '%' }, { c: 'transparent', n: 'Gap', v: num(b.hap - b.said, 0, ' pt') }]); } });
       o.series = [{ type: 'line', data: [[0, 0], [80, 80]], symbol: 'none', silent: true, lineStyle: { color: k.ink3, width: 1, type: [4, 4] }, emphasis: { disabled: true } },
@@ -137,7 +137,7 @@ DIVE.debt = function (S, v) {
   h += '<div class="stack-s"><h4 class="ft ft-l">Neocloud borrowers show stress; banks, private credit and vendors are on watch</h4>' + table(['Channel', 'Gauge', ['Level', 'r'], ['Change', 'r'], 'Status'], v.spill.map(function (s) {
     return ['<span class="hi">' + s.ch + '</span>', '<span class="mute">' + s.g + '</span>', /^\[/.test(s.lv) ? '<span class="mute">to be added</span>' : s.lv, s.d === '—' ? '–' : s.d, chip(s.st, s.c)];
   }), { min: 720 }) + '</div>';
-  var hold = [['Banks', 34, 'var(--c1)', '#fff'], ['Private credit', 27, 'var(--c2)', '#fff'], ['Bond market', 24, 'var(--c3)', '#fff'], ['Off-balance-sheet vehicles', 15, 'var(--cx)', 'var(--ink)']];
+  var kk = tok(), hold = [['Banks', 34, 'var(--c1)', inkOn(kk.c1)], ['Private credit', 27, 'var(--c2)', inkOn(kk.c2)], ['Bond market', 24, 'var(--c3)', inkOn(kk.c3)], ['Off-balance-sheet vehicles', 15, 'var(--cx)', inkOn(kk.cx)]];
   h += '<div class="g2"><div class="stack"><div class="stack-s"><h4 class="ft">Banks hold a third of data-centre and AI debt; private credit more than a quarter</h4><div class="segbar">' + each(hold, function (p) { return '<div style="width:' + p[1] + '%;background:' + p[2] + ';color:' + p[3] + '">' + p[1] + '%</div>'; }) + '</div>' + legend(hold.map(function (p) { return [p[0], p[2], 'q']; })) + '</div>';
   h += '<div class="stack-s"><h4 class="ft">Oracle spends more on capex than it earns in operating cash</h4><p class="fs">Capex as a share of operating cash flow, last quarter. The line marks 100%.</p>' + hbars(v.capex.map(function (k) { return { l: k.name, v: parseFloat(k.v), t: txtTone(k.v), c: toneVar(k.color === 'cool' ? '' : k.color) }; }), { max: 150, mk: 100, lw: 110, vw: 56 }) + '</div></div>';
   h += '<div class="stack-s"><h4 class="ft">Financing log</h4>' + table(['Date', 'Deal', 'Type'], v.fin.map(function (f) { return ['<span class="wn hi">' + f.date + '</span>', f.text, '<span class="mute wn">' + f.type + '</span>']; })) + '</div></div>';

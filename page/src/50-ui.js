@@ -82,6 +82,14 @@ function tok() {
   return { ink: g('--ink'), ink2: g('--ink-2'), ink3: g('--ink-3'), rule: g('--rule'), grid: g('--grid'), paper: g('--paper'), well: g('--well'),
     c1: g('--c1'), c2: g('--c2'), c3: g('--c3'), cx: g('--cx'), cool: g('--cool'), warm: g('--warm'), alarm: g('--alarm'), neutral: g('--neutral'), tipBg: g('--tip-bg'), tipInk: g('--tip-ink') };
 }
+// Text on a coloured fill: near black or white, whichever has the higher contrast on that colour (any mode, any palette)
+function inkOn(hex) {
+  hex = String(hex || '').replace('#', ''); if (hex.length === 3) hex = hex.replace(/(.)/g, '$1$1');
+  if (!/^[0-9a-f]{6}$/i.test(hex)) return '#111318';
+  var n = parseInt(hex, 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  var L = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  return (L + 0.05) / 0.0567 >= 1.05 / (L + 0.05) ? '#111318' : '#ffffff';
+}
 function hexA(hex, a) {
   hex = hex.replace('#', ''); if (hex.length === 3) hex = hex.replace(/(.)/g, '$1$1');
   var n = parseInt(hex, 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
@@ -97,18 +105,19 @@ function tipHtml(title, rows, noteTxt) {
   return '<div class="tt"><div class="tt-h">' + title + '</div>' + rows.map(function (r) { return '<div class="tt-r"><i style="color:' + r.c + '"></i><span>' + r.n + '</span><b>' + r.v + '</b></div>'; }).join('') + (noteTxt ? '<div class="tt-n">' + noteTxt + '</div>' : '') + '</div>';
 }
 function ecBase(k) {
+  var dk = isDark();
   return { animation: false, textStyle: { fontFamily: FONT },
-    tooltip: { trigger: 'axis', confine: true, backgroundColor: k.tipBg, borderWidth: 0, padding: 0, textStyle: { color: k.tipInk, fontFamily: FONT, fontSize: 13 },
-      extraCssText: 'border-radius:8px;box-shadow:0 8px 28px rgba(7,15,38,.24)', axisPointer: { type: 'line', lineStyle: { color: k.ink3, width: 1, type: 'solid' }, label: { show: false } } } };
+    tooltip: { trigger: 'axis', confine: true, backgroundColor: k.tipBg, borderWidth: 1, borderColor: dk ? 'rgba(255,255,255,0.08)' : 'rgba(17,19,24,0.08)', padding: 0, textStyle: { color: k.tipInk, fontFamily: FONT, fontSize: 13 },
+      extraCssText: 'border-radius:10px;box-shadow:' + (dk ? '0 12px 32px rgba(0,0,0,.5)' : '0 12px 32px rgba(17,19,24,.16)'), axisPointer: { type: 'line', lineStyle: { color: k.ink3, width: 1, type: 'solid' }, label: { show: false } } } };
 }
 function xCat(k, labels, tk, gap) {
   var set = {}; (tk || []).forEach(function (i) { set[i] = 1; });
   return { type: 'category', data: labels, boundaryGap: !!gap, axisLine: { lineStyle: { color: k.rule } }, axisTick: { show: false }, axisPointer: { label: { show: false } },
-    axisLabel: { color: k.ink2, fontSize: 13, fontFamily: FONT, margin: 10, interval: tk ? function (i) { return !!set[i]; } : (gap ? 0 : 'auto'), hideOverlap: true, showMinLabel: true, showMaxLabel: true, alignMinLabel: gap ? null : 'left', alignMaxLabel: gap ? null : 'right' } };
+    axisLabel: { color: k.ink3, fontSize: 12, fontFamily: FONT, margin: 10, interval: tk ? function (i) { return !!set[i]; } : (gap ? 0 : 'auto'), hideOverlap: true, showMinLabel: true, showMaxLabel: true, alignMinLabel: gap ? null : 'left', alignMaxLabel: gap ? null : 'right' } };
 }
 function yVal(k, o) {
-  var a = { type: 'value', scale: true, axisLine: { show: false }, axisTick: { show: false }, splitLine: { lineStyle: { color: k.grid, type: 'solid' } }, axisPointer: { show: false },
-    axisLabel: { color: k.ink2, fontSize: 13, fontFamily: FONT, margin: 10 } };
+  var a = { type: 'value', scale: true, axisLine: { show: false }, axisTick: { show: false }, splitLine: { lineStyle: { color: k.grid, width: 1, type: 'solid' } }, axisPointer: { show: false },
+    axisLabel: { color: k.ink3, fontSize: 12, fontFamily: FONT, margin: 10 } };
   o = o || {};
   ['min', 'max', 'interval', 'splitNumber', 'scale'].forEach(function (p) { if (o[p] != null) a[p] = o[p]; });
   if (o.fmt) a.axisLabel.formatter = o.fmt;
@@ -134,9 +143,9 @@ function lineOpt(s) {
   });
   var m = ser[main0];
   if (s.refs && s.refs.length) m.markLine = { silent: true, symbol: 'none', animation: false, data: s.refs.map(function (r) {
-    return { yAxis: r.y, lineStyle: { color: r.color || k.ink3, type: [4, 4], width: 1 }, label: { show: !!r.label, formatter: r.label || '', position: r.pos || 'insideEndTop', color: k.ink2, fontSize: 13, fontFamily: FONT } }; }) };
+    return { yAxis: r.y, lineStyle: { color: r.color || k.ink3, type: [4, 4], width: 1 }, label: { show: !!r.label, formatter: r.label || '', position: r.pos || 'insideEndTop', color: k.ink2, fontSize: 12, fontFamily: FONT } }; }) };
   if (s.zones) m.markArea = { silent: true, animation: false, data: s.zones.map(function (z) {
-    return [{ yAxis: z.from, name: z.label || '', itemStyle: { color: z.fill }, label: { show: !!z.label, position: 'insideTopLeft', color: k.ink2, fontSize: 13, fontFamily: FONT, distance: 6 } }, { yAxis: z.to }]; }) };
+    return [{ yAxis: z.from, name: z.label || '', itemStyle: { color: z.fill }, label: { show: !!z.label, position: 'insideTopLeft', color: k.ink2, fontSize: 12, fontFamily: FONT, distance: 6 } }, { yAxis: z.to }]; }) };
   o.grid = { left: 2, right: s.right != null ? s.right : 16, top: s.top != null ? s.top : 14, bottom: 2, containLabel: true };
   o.xAxis = xCat(k, s.x, s.ticks);
   o.yAxis = yVal(k, { min: s.min, max: s.max, interval: s.step, splitNumber: s.split, fmt: s.yfmt });
@@ -161,7 +170,7 @@ function colOpt(s) {
       label: r.label ? { show: true, position: 'top', color: k.ink, fontSize: 13, fontFamily: FONT, formatter: function (p) { return r.label(p.dataIndex); } } : { show: false } };
   });
   if (s.refs && s.refs.length) o.series[0].markLine = { silent: true, symbol: 'none', animation: false, data: s.refs.map(function (r) {
-    return { yAxis: r.y, lineStyle: { color: r.color || k.ink3, type: r.solid ? 'solid' : [4, 4], width: 1 }, label: { show: !!r.label, formatter: r.label || '', position: 'insideEndTop', color: k.ink2, fontSize: 13, fontFamily: FONT } }; }) };
+    return { yAxis: r.y, lineStyle: { color: r.color || k.ink3, type: r.solid ? 'solid' : [4, 4], width: 1 }, label: { show: !!r.label, formatter: r.label || '', position: 'insideEndTop', color: k.ink2, fontSize: 12, fontFamily: FONT } }; }) };
   o.tooltip.formatter = function (ps) {
     var i = ps[0].dataIndex;
     return s.tip ? s.tip(i) : tipHtml(s.x[i], s.series.map(function (r) { return { c: r.colors ? r.colors[i] : r.color, n: r.name, v: (s.vfmt || String)(r.data[i]) }; }));
