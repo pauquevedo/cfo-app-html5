@@ -309,9 +309,28 @@ def main(argv=None, now=None):
             errors.append(f"fx check: world index in dollars and in euros differ by {fx['world']['check']} points beyond the exchange rate")
     except Exception as e:  # these blocks are additions: a failure here must not cost the rest of the snapshot
         errors.append(f"re-entry blocks: {type(e).__name__}: {e}"[:160])
+    # ---- phase 2: valuation, capex against cash flow, net liquidity, euro pulse. An addition: a failure here costs only these blocks
+    two = {}
+    try:
+        from live import fundamentals
+
+        def fred_get(sid):
+            if not key:
+                raise RuntimeError("no FRED key")
+            return fetch_fred(sid, "lin", key, start="2025-06-01")
+        ua = os.environ.get("SEC_USER_AGENT")
+
+        def no_sec(cik, tag):
+            raise RuntimeError("no SEC contact")
+        two = fundamentals.build(fred, fred_get, fundamentals.sec_facts(extra.sec_get, ua) if ua else no_sec, fundamentals.yahoo_fields,
+                                 fundamentals.yahoo_cash, fundamentals.fetch_bundesbank, today, errors)
+    except Exception as e:
+        errors.append(f"phase-two blocks: {type(e).__name__}: {e}"[:160])
     doc = {"asof_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "rule": "sessions dated before the run day (UTC); local currency; closes adjusted for splits and dividends",
            "quarter_start": qs.isoformat(), "year_start": ys.isoformat(), "companies": companies, "gauges": gauges,
-           "macro": macro, "ai": ai, "assets": assets, "evc": evc, "reentry": lights, "internals": ins, "fx": fx, "errors": errors}
+           "macro": macro, "ai": ai, "assets": assets, "evc": evc, "reentry": lights, "internals": ins, "fx": fx,
+           "valuation": two.get("valuation"), "capex": two.get("capex"), "liquidity": two.get("liquidity"), "euro": two.get("euro"), "rates": two.get("rates"),
+           "errors": errors}
     text = json.dumps(doc, separators=(",", ":"))
     for secret in ("FRED_API_KEY", "GEMINI_API_KEY", "SEC_USER_AGENT"):
         v = os.environ.get(secret)

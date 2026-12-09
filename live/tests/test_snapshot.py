@@ -146,3 +146,39 @@ def test_level_dates_adds_nothing_when_the_rate_is_current_or_the_source_fails()
         raise TimeoutError()
     snapshot.level_dates(macro, broken)
     assert "level_date" not in macro["cpi"]
+
+
+def test_main_adds_the_phase_two_blocks_and_survives_their_sources_failing(tmp_path, monkeypatch):
+    import json
+    import math
+    from live import extra, fundamentals, snapshot
+    idx = pd.bdate_range("2022-10-03", "2026-12-08")
+    def series(k):
+        return pd.Series([100 + 20 * math.sin(i / 40 + k) + i * 0.01 for i in range(len(idx))], index=idx)
+    def frame(k):
+        c = series(k)
+        return pd.DataFrame({"Close": c, "Adj Close": c, "Dividends": 0.0, "Volume": 1000.0})
+    monkeypatch.setattr(snapshot, "fetch_prices", lambda syms: {s: series(n % 7) for n, s in enumerate(syms)})
+    monkeypatch.setattr(extra, "fetch_extra", lambda syms: {s: frame(n % 5) for n, s in enumerate(syms)})
+    monkeypatch.setattr(extra, "yahoo_profile", lambda sym, errors: {"info": {}})
+    def no_sec(url, ua):
+        raise TimeoutError()
+    monkeypatch.setattr(extra, "sec_get", no_sec)
+    monkeypatch.setenv("SEC_USER_AGENT", "Example Person person@example.org")
+    monkeypatch.delenv("FRED_API_KEY", raising=False)
+    monkeypatch.setattr(extra, "yahoo_info", lambda sym, keys, errors: {"trailingPE": 22.0})
+    monkeypatch.setattr(fundamentals, "yahoo_fields", lambda sym: {"trailingPE": 22.0, "forwardPE": 20.0, "marketCap": 1e12})
+    q = pd.Series([10e9] * 4, index=pd.to_datetime(["2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"]))
+    monkeypatch.setattr(fundamentals, "yahoo_cash", lambda sym: {"ocf": q, "capex": -q / 2})
+    monkeypatch.setattr(fundamentals, "fetch_bundesbank", lambda k: pd.Series([3.04], index=pd.to_datetime(["2026-12-08"])))
+    out = tmp_path / "latest.json"
+    assert snapshot.main(["x", str(out)], now=dt.datetime(2026, 12, 9, 4, 30, tzinfo=dt.timezone.utc)) == 0
+    doc = json.loads(out.read_text())
+    assert doc["valuation"]["erp"]["pe_ttm"] == 22.0 and len(doc["valuation"]["stocks"]) == 6
+    rows = doc["capex"]["rows"]
+    assert [r["sym"] for r in rows] == ["MSFT", "GOOGL", "AMZN", "META", "ORCL"] and rows[0]["src"] == "yahoo" and rows[0]["ratio"] == 50.0
+    assert doc["liquidity"] is None and doc["rates"] is None           # no FRED key in this run
+    assert doc["euro"]["bund2"] == 3.04 and doc["euro"]["bund_date"] == "2026-12-08"
+    assert any(e.startswith("sec facts MSFT") for e in doc["errors"]) and any(e.startswith("liquidity") for e in doc["errors"])
+    assert doc["reentry"]["week"] == "2026-12-04"                      # the earlier blocks are untouched
+    assert "NaN" not in out.read_text() and "person@example.org" not in out.read_text()
