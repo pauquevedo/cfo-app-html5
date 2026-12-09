@@ -17,7 +17,7 @@ html = f'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Cycle Monitor · preview</title>
-<meta name="claude:search" content="A monitor of AI stocks worldwide for a finance chief: a deep blue title band, a thermal strip of how hot the AI cycle has run since 2022, and white pages of charts and ruled tables with a short quote under each. It covers markets by layer and region, Entravision (EVC) against the AI trend with filings, insiders and news, money markets and bonds in dollars and euros, a side-by-side table of AI, index, dividend, bond and cash funds, and the spillover of AI into banks, credit and the economy. Prices, rates, filings and news load from data files; the temperature index is a sample.">
+<meta name="claude:search" content="A monitor of AI stocks worldwide for a finance chief, in eight tabs under a deep blue bar. It opens on five weekly rule-based re-entry lights (broad market, credit, rates, AI turn, cash drag), then markets by layer and region with breadth and volatility, Entravision (EVC), cash and bonds in dollars and euros, a side-by-side table of funds, deep dives, US macro and ranked news. One Period menu sets the span; detail sits in named toggles under charts and ruled tables. Prices, rates, filings and news load from data files; the temperature index in the deep dives is a sample.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">

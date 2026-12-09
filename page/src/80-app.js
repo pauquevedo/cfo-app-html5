@@ -47,6 +47,11 @@ function page(v, S) {
 }
 var C = new Component({}), APP = document.getElementById('app');
 if (/[?&]all=1/.test(location.search)) C.state.all = true;
+if (viewOfHash()) C.state.view = viewOfHash();
+window.addEventListener('hashchange', function () {
+  var v = viewOfHash() || 'reentry';
+  if (!C.state.all && v !== C.state.view) C.setState({ view: v, nav: false, brief: false });
+});
 // The page is redrawn whole, so the tab strip would jump back to its start: keep its place and bring the open tab into view, with a neighbour peeking.
 function tabInView(sl) {
   var ts = APP.querySelector('.tabs'); if (!ts) return;

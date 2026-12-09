@@ -85,9 +85,11 @@ function dragTxt(RE) {
   return k.real < -0.35 ? 'Euro cash earns ' + k.estr.toFixed(1) + '% while euro-area prices rise ' + k.hicp.toFixed(1) + '%: holding it costs about ' + Math.abs(k.real).toFixed(1) + ' points of purchasing power a year.'
     : 'Euro cash earns ' + k.estr.toFixed(1) + '% against inflation of ' + k.hicp.toFixed(1) + '%: it roughly keeps its purchasing power.';
 }
+function andList(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+function pendTxt(RE) { return andList((RE.pending || []).map(function (k) { return PEND[k] || k; })); }
 function finalTxt(RE) {
-  if (RE.final) return RE.pending && RE.pending.length ? 'Locked without ' + RE.pending.map(function (k) { return PEND[k] || k; }).join(', ') + ', which never arrived for that Friday.' : '';
-  return 'This reading is provisional: Friday’s ' + (RE.pending || []).map(function (k) { return PEND[k] || k; }).join(', ') + ' ' + ((RE.pending || []).length === 1 ? 'is' : 'are') + ' not out yet. Credit spreads and yields arrive a business day late, so a week is final from Tuesday.';
+  if (RE.final) return RE.pending && RE.pending.length ? 'Locked without ' + pendTxt(RE) + ', which never arrived for that Friday.' : '';
+  return 'This reading is provisional: Friday’s ' + pendTxt(RE) + ' ' + ((RE.pending || []).length === 1 ? 'is' : 'are') + ' not out yet. Credit spreads and yields arrive a business day late, so a week is final from Tuesday.';
 }
 
 // ---------- the five lights in the title band ----------
@@ -190,7 +192,7 @@ function reentrySection(S) {
   var RE = reData();
   if (!RE) return '<section class="sec wrap" id="reentry">' + secHead(S, 'reentry', 'Re-entry', tag('sample', 'Not loaded'), { noToggle: 1 }) + '<p class="fs">The re-entry lights are not in the data file yet: they come with the next daily run of the pipeline. Press “Refresh data” to try again.</p></section>';
   var h = '<section class="sec" id="reentry"><div class="band rehero"><div class="wrap"><div class="hero"><div><h1>' + countsTxt(RE) + ' in the week to ' + ldate(RE.week_ending, false) + '</h1>' +
-    '<p class="dek">' + dragTxt(RE) + ' ' + (RE.final ? 'This reading is final' + (RE.pending && RE.pending.length ? ', locked without ' + RE.pending.map(function (k) { return PEND[k] || k; }).join(', ') : '') + '. ' : finalTxt(RE) + ' ') +
+    '<p class="dek">' + dragTxt(RE) + ' ' + (RE.final ? 'This reading is final' + (RE.pending && RE.pending.length ? ', locked without ' + pendTxt(RE) : '') + '. ' : finalTxt(RE) + ' ') +
     'The lights are read once a week, on the weekly close; daily updates are for news, macro shocks and Entravision.</p><p class="tgs">' + tag('live', 'Live: Yahoo Finance') + tag('live', 'Live: FRED') + '<span class="tg tg-none">Not investment advice</span></p></div>' + heroLights() + '</div></div></div>';
   h += '<div class="wrap">' + secHead(S, 'reentry', 'Light by light', '', { fixed: 'Read on weekly closes; the Period menu does not apply here' }) + '<div class="stack">';
   // the five lights

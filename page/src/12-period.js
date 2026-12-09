@@ -82,10 +82,16 @@ function applyCustom(S) {
 }
 
 // ---------- tabs and toggles ----------
+// Each tab has its own address (…#us-macro), so a reload, a bookmark and the Back button keep the reader's place.
+// The names differ from the ids of the sections on purpose: the browser must not scroll to them by itself.
+var HASH = { reentry: 're-entry', markets: 'ai-markets', evc: 'entravision', cash: 'cash-bonds', compare: 'side-by-side', dives: 'deep-dives', macro: 'us-macro', news: 'ai-news' };
+function viewOfHash() { var h = '', k; try { h = (location.hash || '').replace(/^#/, ''); } catch (e) {} for (k in HASH) if (HASH[k] === h) return k; return null; }
+function setHash(v) { try { if (viewOfHash() !== v) location.hash = HASH[v]; } catch (e) {} }
 function setView(v, extra) {
   var all = C.state.all;
   C.setState(Object.assign({ view: v, nav: false }, extra || {}));
   if (all) { jumpTo(v); return; }
+  setHash(v);
   var band = document.querySelector('header.band'), top = band ? band.offsetHeight : 0;
   if (window.scrollY > top) window.scrollTo(0, top);      // the bar is stuck: start the new tab from its top
 }

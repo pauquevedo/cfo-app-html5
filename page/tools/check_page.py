@@ -176,6 +176,29 @@ async def main():
         ok('no page errors so far', not errs, errs[:4])
         await b.close()
 
+        # ---------- each tab has its own address, so a reload, a bookmark and the Back button keep the reader's place
+        b, pg, errs = await open_page(p, 1440, 1000, url=URL + '#us-macro')
+        ok('a link to a tab opens that tab', await pg.evaluate("[...document.querySelectorAll('main > section')].map(s => s.id)") == ['macro'])
+        if labels:
+            await tab(pg, 'news')
+        h1 = await pg.evaluate("({ hash: location.hash, y: window.scrollY, top: document.querySelector('nav.bar').getBoundingClientRect().top })")
+        ok('opening a tab writes its name in the address and does not move the page', h1['hash'] == '#ai-news' and h1['y'] == 0 and h1['top'] > 0, h1)
+        if labels:
+            await tab(pg, 'cash')
+        try:
+            await pg.go_back(); await pg.wait_for_timeout(500)
+            back = await pg.evaluate("[...document.querySelectorAll('main > section')].map(s => s.id)")
+        except Exception as e:
+            back = 'left the page: ' + str(e)[:80]
+        ok('the Back button returns to the tab before', back == ['news'], back)
+        try:
+            await pg.evaluate("location.hash = '#no-such-tab'"); await pg.wait_for_timeout(400)
+            unk = await pg.evaluate("[...document.querySelectorAll('main > section')].map(s => s.id)")
+        except Exception as e:
+            unk = 'left the page: ' + str(e)[:80]
+        ok('an unknown address opens the first tab', unk == ['reentry'], unk)
+        ok('no page errors while moving by address', not errs, errs[:3])
+        await b.close()
         # ---------- everything open at once (the export reads this), dark mode, a phone, and an older data file
         b, pg, errs = await open_page(p, 1440, 1000, url=URL + '?all=1')
         allm = await pg.evaluate("({ secs: [...document.querySelectorAll('main > section')].map(s => s.id), togs: [...document.querySelectorAll('main details.tog')].map(d => d.open), off: document.querySelectorAll('.ec-off').length })")
