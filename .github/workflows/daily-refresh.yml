@@ -31,10 +31,17 @@ jobs:
         env:
           REF_FILE: ${{ runner.temp }}/analysis.json
       - run: python -m live.news live/out
+      # the written reading of the Markets tab: one call each to Claude and Gemini; a failure never stops the job
+      - name: Written reading
+        run: python -m live.reading live/out/latest.json live/out/reading.json || echo "reading skipped"
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - name: Save snapshot to live-data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f live/out/reading.json ]; then git add live/out/reading.json; fi
           git add live/out/latest.json live/out/news.json live/out/news_archive.json live/out/evc_news_archive.json
           # the weekly record of the re-entry lights; a week that is final is never recalculated, so it has to be saved
           if [ -f live/out/reentry_history.json ]; then git add live/out/reentry_history.json; fi
