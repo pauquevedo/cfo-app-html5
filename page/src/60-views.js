@@ -309,6 +309,11 @@ function problemTxt(e) {
   var m;
   if ((m = /^fred (\S+):/.exec(e))) return (FRED_NAMES[m[1]] || 'FRED series ' + esc(m[1])) + ' could not be read';
   if (/^SEC_USER_AGENT missing/.test(e)) return 'SEC filings were not read';
+  if ((m = /^sec facts (\S+):/.exec(e))) return 'SEC cash-flow figures for ' + (CO[m[1]] || esc(m[1])) + ' could not be read';
+  if ((m = /^yahoo (?:cash flow|info) (\S+):/.exec(e))) return 'Yahoo figures for ' + (CO[m[1]] || FUNDN[m[1]] || esc(m[1])) + ' could not be read';
+  if (/^liquidity/.test(e)) return 'the Fed’s net liquidity could not be read';
+  if (/^bundesbank/.test(e)) return 'German yields from the Bundesbank could not be read';
+  if (/^phase-two/.test(e)) return 'valuation, capex, liquidity and the euro pulse could not be computed';
   if (/^sec /.test(e)) return 'some SEC filings could not be read';
   if ((m = /^no prices: (\S+)/.exec(e))) return 'no prices for ' + esc(m[1]);
   if ((m = /^asset (\S+):/.exec(e))) return 'the fund ' + esc(m[1]) + ' could not be worked out';
@@ -325,11 +330,16 @@ function footView(D, S) {
     if (RE) rows.push(['Re-entry lights', 'Five rules read on weekly closes, version ' + RE.rules + ': Yahoo Finance closes and FRED series. Thresholds are untested against history', 'Week to ' + ldate(RE.week_ending) + (RE.final ? '' : ', provisional')]);
     if (insData()) rows.push(['Breadth, volatility structure, risk against defensives, the dollar effect', 'Yahoo Finance closes: VIX, three-month VIX, MOVE, sector and index funds, dollars per euro', ldate(insData().asof)]);
     rows.push(['Entravision filings and insider trades', 'SEC EDGAR: Form 4 and company filings', LIVE.evc && LIVE.evc.sec && LIVE.evc.sec.insider ? 'Read on ' + dShort(LIVE.asof_utc.slice(0, 10)) : 'Not loaded in this snapshot']);
+    if (valData()) rows.push(['Valuation: price-earnings ratios', 'Yahoo Finance: trailing figures for four funds, analysts’ forward estimates for six companies', ldate(valData().asof)]);
+    if (capexData()) { var cs = capexData().rows.filter(function (r) { return r.src === 'sec'; }).length, cy = capexData().rows.filter(function (r) { return r.src === 'yahoo'; }).length;
+      rows.push(['Capex and operating cash flow', 'Company cash flow statements, twelve months: ' + cs + ' from SEC filings, ' + cy + ' from Yahoo Finance, ' + (capexData().rows.length - cs - cy) + ' not available', ldate(capexData().asof)]); }
+    if (hasTwo('liquidity')) rows.push(['The Fed’s net liquidity', 'FRED: the Fed’s balance sheet, the Treasury’s account and reverse repo', liqData() ? 'Week to ' + ldate(liqData().date) : 'Not loaded in this snapshot']);
+    if (euroData()) rows.push(['German government yields', 'Deutsche Bundesbank, daily estimates', euroData().bund_date ? ldate(euroData().bund_date) : 'Not loaded in this snapshot']);
     rows.push(['US and euro-area rates, spreads and macro', 'FRED, Federal Reserve Bank of St. Louis', LIVE.asof_utc.slice(11, 16) + ' UTC, ' + dShort(LIVE.asof_utc.slice(0, 10))]);
   }
   if (ANA) rows.push(['Research figures and readings', 'Public reports, each linked where it is used; readings written by ' + esc(ANA.author), ldate(ANA.asof)]);
   if (NEWS) rows.push(['News', NEWS.sources.length + ' public feeds, ranked by a rule', NEWS.asof_utc.slice(11, 16) + ' UTC, ' + dShort(NEWS.asof_utc.slice(0, 10))]);
-  if (LIVE && LIVE.errors && LIVE.errors.length) rows.push(['Problems in the last update', cap(LIVE.errors.map(problemTxt).join('; ')) + '. What depends on them shows the last value on file, or a dash.', dShort(LIVE.asof_utc.slice(0, 10))]);
+  if (LIVE && LIVE.errors && LIVE.errors.length) rows.push(['Problems in the last update', cap(LIVE.errors.map(problemTxt).filter(function (x, i, l) { return l.indexOf(x) === i; }).join('; ')) + '. What depends on them shows the last value on file, or a dash.', dShort(LIVE.asof_utc.slice(0, 10))]);
   rows.push(['AI Temperature and model analysis', 'Sample values until the daily Claude and Gemini run is connected', 'Sample']);
   rows.push(['Company financials, debt, index funds, insiders, power', 'Sample values until SEC filings and the other feeds are connected', 'Sample']);
   var live = rows.filter(function (r) { return r[2] !== 'Sample'; }).length;

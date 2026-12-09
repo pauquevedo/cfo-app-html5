@@ -64,6 +64,8 @@ function cashSection(S, v, D) {
   h += '<div class="g2">' + two + '<div class="stack">' + line + '</div></div>';
   var F = fxData();
   if (F) T.push(tog(S, 'cash:fx', 'The dollar effect: a world index in dollars and in euros', (fin(F.world.usd.q) ? 'This quarter ' + num(F.world.usd.q, 1) + ' in dollars and ' + num(F.world.eur.q, 1) + ' in euros; ' : '') + '$' + F.eurusd.last.toFixed(4) + ' per euro', fxBlock));
+  if (hasTwo('liquidity')) T.push(tog(S, 'cash:liq', 'The Fed’s net liquidity', liqTeaser(), liqBlock));
+  if (euroData()) T.push(tog(S, 'cash:euro', 'The euro pulse: inflation, rates, Bund yields and the two-year gap', euroTeaser(), euroBlock));
   if (polFn) T.push(tog(S, 'cash:policy', 'Policy rates and inflation since 2022', 'Fed ' + M.fed_lower.last.toFixed(2) + '–' + M.fed_upper.last.toFixed(2) + '%, ECB ' + pc(M.ecb.last) + (cpi != null && hicp != null ? '; inflation ' + cpi.toFixed(1) + '% and ' + hicp.toFixed(1) + '%' : ''), polFn));
 
   // --- bonds and cash, ranked for the window, and what bonds pay now

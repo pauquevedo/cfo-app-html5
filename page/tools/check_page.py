@@ -194,6 +194,77 @@ MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'N
 def fmt(iso): y, m, d = iso[:10].split('-'); return f'{int(d)} {MONS[int(m) - 1]} {y}'
 
 
+async def open_tog(pg, tid):
+    await pg.evaluate("(k) => { const s = document.querySelector('summary[data-k=\"tog-' + k + '\"]'); if (s && !s.parentElement.open) s.click(); }", tid)
+    await pg.wait_for_timeout(700)
+    return await pg.evaluate("(k) => { const s = document.querySelector('summary[data-k=\"tog-' + k + '\"]'); return s ? s.parentElement.innerText : ''; }", tid)
+
+
+from decimal import Decimal, ROUND_HALF_UP
+def hu(x, d=0): return str(abs(Decimal(str(x))).quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP))
+
+
+async def phase_two(p):
+    """Valuation, capex against cash flow, net liquidity and the euro pulse (phase 2)."""
+    V, CX, LQ, EU, RT = (DATA.get(k) for k in ('valuation', 'capex', 'liquidity', 'euro', 'rates'))
+    have = bool(V and CX and EU)
+    b, pg, errs = await open_with(p)
+    names = {'MSFT': 'Microsoft', 'GOOGL': 'Alphabet', 'AMZN': 'Amazon', 'META': 'Meta', 'ORCL': 'Oracle', 'NVDA': 'Nvidia'}
+    tv = await open_tog(pg, 'reentry:val')
+    erp = (V or {}).get('erp') or {}
+    ok('valuation toggle: the S&P 500 fund\'s trailing P/E, its earnings yield and the premium over the 10-year, as in the data file',
+       have and hu(erp['pe_ttm'], 1) in tv and hu(erp['ey'], 2) + '%' in tv and hu(erp['erp'], 2) in tv and 'trailing' in tv.lower(), tv[:400])
+    ok('valuation toggle: forward P/E of the six companies, each named', have and all(names[s['sym']] in tv and (s['pe_fwd'] is None or hu(s['pe_fwd'], 1) in tv) for s in V['stocks']), tv[:500])
+    ok('valuation toggle says forward figures are analysts\' estimates from Yahoo and the fund figures use past earnings', 'estimate' in tv.lower() and 'Yahoo' in tv and 'past' in tv.lower(), tv[-400:])
+    tc = await open_tog(pg, 'reentry:capex')
+    rows = (CX or {}).get('rows', [])
+    ok('capex toggle: each company with its ratio, or "not available" when no source has four quarters',
+       have and all(names[r['sym']] in tc for r in rows) and all((hu(r['ratio']) + '%' in tc) if r['ratio'] is not None else ('not available' in tc.lower()) for r in rows), tc[:600])
+    ok('capex toggle names the source of each row and the twelve months it covers', have and all((('SEC' in tc) if r['src'] == 'sec' else ('Yahoo' in tc)) for r in rows if r['src']) and 'leases' in tc.lower() and 'twelve months' in tc.lower(), tc[-500:])
+    head = await pg.evaluate("(() => { const s = document.querySelector('summary[data-k=\"tog-reentry:capex\"]'); return s ? s.textContent : ''; })()")
+    worst = max((r for r in rows if r['ratio'] is not None), key=lambda r: r['ratio'], default=None)
+    ok('the capex toggle shows its strongest figure before it is opened', bool(worst) and hu(worst['ratio']) + '%' in head and names[worst['sym']] in head, head)
+    await tab(pg, 'cash')
+    tl = await open_tog(pg, 'cash:liq')
+    ok('liquidity toggle: the net figure, its three parts and the 4- and 13-week change, as in the data file',
+       bool(LQ) and all(hu(LQ[k], 2) in tl for k in ('net', 'walcl', 'tga')) and hu(LQ['rrp'] * 1000) + ' billion' in tl and hu(LQ['d4w'], 1) + ' billion' in tl and hu(LQ['d13w'], 1) + ' billion' in tl and 'trillion' in tl and 'billion' in tl, tl[:500])
+    ok('liquidity toggle draws its 52-week chart', await pg.evaluate("!!document.querySelector('summary[data-k=\"tog-cash:liq\"]') && !!document.querySelector('summary[data-k=\"tog-cash:liq\"]').parentElement.querySelector('canvas')"))
+    te = await open_tog(pg, 'cash:euro')
+    ok('euro toggle: inflation, deposit rate, overnight rate, real rate and both Bund yields with their dates',
+       bool(EU) and all(hu(EU[k], 2) + '%' in te for k in ('hicp', 'dfr', 'bund2', 'bund10')) and hu(EU['real'], 2) in te and 'Bundesbank' in te, te[:500])
+    ok('euro toggle: the two-year gap between the United States and Germany', bool(RT) and hu(RT['us2'], 2) + '%' in te and hu(RT['gap'], 2) in te, te[-400:])
+    allt = tv + tc + tl + te
+    ok('no broken text in the four new toggles and no page errors', have and not BAD.search(allt) and not errs, (BAD.findall(allt)[:3], errs[:2]))
+    await b.close()
+    # the foot names the new sources and words their failures in plain English
+    def errs2(V):
+        V['errors'] = ['sec facts AMZN: no twelve-month figure', 'liquidity: ValueError', 'bundesbank bund2: Timeout', 'yahoo cash flow META: KeyError', 'phase-two blocks: X']
+    b, pg, errs = await open_with(p, errs2)
+    await pg.evaluate("document.querySelector('summary[data-k=\"tog-foot:sources\"]').click()"); await pg.wait_for_timeout(500)
+    foot = await pg.evaluate("document.querySelector('summary[data-k=\"tog-foot:sources\"]').parentElement.innerText")
+    ok('the foot lists the SEC cash-flow figures, the Bundesbank and the Fed balance sheet among its sources', all(s in foot for s in ('Bundesbank', 'cash flow', 'balance sheet')), foot[:900])
+    ok('failures of the new sources are worded for a reader, not as code', all(s in foot for s in ('Amazon', 'net liquidity', 'German yields', 'Meta')) and not re.search(r'ValueError|KeyError|Timeout|phase-two|bund2', foot), foot[-600:])
+    await b.close()
+    # a row whose two sources disagree says so
+    def gap(V):
+        r = V['capex']['rows'][0]; r.update(src='sec', check_pct=3.4, warn=True)
+    b, pg, errs = await open_with(p, gap)
+    tc = await open_tog(pg, 'reentry:capex')
+    ok('a company whose SEC and Yahoo figures differ by more than 2% is flagged with the gap', '3.4%' in tc and 'differ' in tc.lower(), tc[-400:])
+    await b.close()
+    # sources down: the toggles stay honest
+    def down(V):
+        V['liquidity'] = None; V['rates'] = None
+        for r in V['capex']['rows']: r.update(src=None, period=None, ocf=None, capex=None, ratio=None, fcf=None, fcf_yield=None, q=[])
+        V['valuation']['erp'] = None; V['euro'].update(bund2=None, bund10=None, bund_date=None, slope=None)
+        for s in V['valuation']['stocks']: s.update(pe_fwd=None, ey_fwd=None, erp_fwd=None)
+    b, pg, errs = await open_with(p, down)
+    tv = await open_tog(pg, 'reentry:val'); tc = await open_tog(pg, 'reentry:capex'); await tab(pg, 'cash'); tl = await open_tog(pg, 'cash:liq'); te = await open_tog(pg, 'cash:euro')
+    allt = tv + tc + tl + te
+    ok('with the phase-two sources down the page says what is missing and shows no broken text', not errs and not BAD.search(allt) and 'not available' in allt.lower(), (errs[:2], BAD.findall(allt)[:3], allt[:300]))
+    await b.close()
+
+
 async def main():
     async with async_playwright() as p:
         b, pg, errs = await open_page(p, 1440, 1000)
@@ -359,6 +430,7 @@ async def main():
         ok('no page errors while moving by address', not errs, errs[:3])
         await b.close()
         await fix_pass(p, labels)
+        await phase_two(p)
         # ---------- everything open at once (the export reads this), dark mode, a phone, and an older data file
         b, pg, errs = await open_page(p, 1440, 1000, url=URL + '?all=1')
         allm = await pg.evaluate("({ secs: [...document.querySelectorAll('main > section')].map(s => s.id), togs: [...document.querySelectorAll('main details.tog')].map(d => d.open), off: document.querySelectorAll('.ec-off').length })")

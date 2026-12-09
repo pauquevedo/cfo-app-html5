@@ -232,6 +232,8 @@ function reentrySection(S) {
   h += togs([
     tog(S, 'reentry:readings', 'Every reading behind the lights', reRows(RE).filter(function (x) { return !x.grp; }).length + ' figures; high yield ' + (RE.signals[1].r.hy == null ? '–' : pc(RE.signals[1].r.hy)) + ', 10-year ' + (RE.signals[2].r.y10 == null ? '–' : pc(RE.signals[2].r.y10)), function () { return reReadings(RE); }),
     tog(S, 'reentry:funds', 'Low-correlation funds, one by one', ok + ' of ' + (RE.sleeves || []).length + ' qualify; euro cash after inflation ' + (cash.real == null ? '–' : sgn(cash.real, 2, ' pt')), function () { return reSleeves(RE); }),
+    valData() ? tog(S, 'reentry:val', 'Valuation: price-earnings and the earnings yield against the 10-year', valTeaser(), valBlock) : '',
+    capexData() ? tog(S, 'reentry:capex', 'Capex against operating cash flow, company by company', capexTeaser(), capexBlock) : '',
     tog(S, 'reentry:weeks', 'The lights week by week', RE.history.length + (RE.span > RE.history.length ? ' of ' + RE.span : '') + ' weeks on file, newest first', function () { return reWeeks(RE); }),
     tog(S, 'reentry:rules', 'The rules in full', 'Rules version ' + RE.rules + '; 5 lights, 3 colours each', function () { return reRules(RE); })
   ]);

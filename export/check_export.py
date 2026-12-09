@@ -118,6 +118,14 @@ async def main():
             word = {'green': 'Green', 'amber': 'Amber', 'red': 'Red'}.get(s['status'], 'No reading')
             if not r or word not in re.sub(r'<[^>]+>', ' ', r): badl.append((s['id'], word))
         ok('the five lights carry the colour word of the data file', len(RE.get('signals', [])) == 5 and not badl, badl)
+        # phase 2: valuation, capex, net liquidity and the euro pulse, with the figures of the data file
+        from decimal import Decimal, ROUND_HALF_UP
+        def hu(x, d=0): return str(abs(Decimal(str(x))).quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP))
+        CX, LQ, EU, VA = latest.get('capex') or {}, latest.get('liquidity'), latest.get('euro') or {}, latest.get('valuation') or {}
+        want = [hu(r['ratio']) + '%' for r in CX.get('rows', []) if r.get('ratio') is not None] + ([hu(LQ['net'], 2) + 'trillion'] if LQ else []) + \
+               [hu(EU[k], 2) + '%' for k in ('bund2', 'bund10', 'hicp') if EU.get(k) is not None] + [hu(s['pe_fwd'], 1) for s in VA.get('stocks', []) if s.get('pe_fwd') is not None]
+        lost = [w for w in want if squeeze(w) not in E]
+        ok('valuation, capex, net liquidity and the euro pulse are in the export with the figures of the data file', bool(CX) and bool(VA) and len(want) >= 8 and not lost, (len(want), lost))
         ok('the week read and whether it is final are stated', bool(RE) and squeeze('Week to ' + fmt_d(RE['week_ending'])) in E and (('final' in m['text']) if RE.get('final') else ('provisional' in m['text'])), RE.get('week_ending'))
         weeks = [h for h in RE.get('history', [])]
         wk_rows = [r for r in rows if re.search(r'\d{1,2} [A-Z][a-z]{2} 20\d\d', r) and len(re.findall(r'Green|Amber|Red|No reading', r)) >= 5]
