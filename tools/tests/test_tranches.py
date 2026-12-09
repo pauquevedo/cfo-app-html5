@@ -22,7 +22,7 @@ def test_a_valid_file_passes():
     ({"tranches": 2.5, "split": GOOD["split"]}, "tranches"),
     ({"tranches": 4, "split": {"defensive": 30, "core": 40, "bonds": 30}}, "four"),
     ({"tranches": 4, "split": {"defensive": -10, "core": 60, "bonds": 40, "tactical": 10}}, "between 0 and 100"),
-    ({"tranches": 4, "split": GOOD["split"], "cash_eur": 250000}, "only"),
+    ({"tranches": 4, "split": GOOD["split"], "extra_key": 1}, "only"),
     ({"tranches": 4, "split": dict(GOOD["split"], defensive="30")}, "number"),
     ([], "object"),
 ])

@@ -4,8 +4,10 @@ function loadLive(manual) {
   if (manual) { LIVE_MSG = 'Checking for a newer snapshot…'; draw(); }
   var failed = false;
   function get(u) { return fetch(u + '?ts=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
-  var pn = get('./data/news.json').then(function (n) { NEWS = n; }).catch(function () {});
-  var pl = get('./data/latest.json').then(function (d) { var prev = LIVE && LIVE.asof_utc; LIVE = d; LIVE_ERR = false; return prev; }, function () { failed = true; LIVE_ERR = !LIVE; return null; });
+  // The daily job writes latest.json and news.json to the live-data branch; read them from there so the page stays current.
+  var LIVE_BASE = 'https://raw.githubusercontent.com/pauquevedo/cfo-app-html5/live-data/live/out/';
+  var pn = get(LIVE_BASE + 'news.json').then(function (n) { NEWS = n; }).catch(function () {});
+  var pl = get(LIVE_BASE + 'latest.json').then(function (d) { var prev = LIVE && LIVE.asof_utc; LIVE = d; LIVE_ERR = false; return prev; }, function () { failed = true; LIVE_ERR = !LIVE; return null; });
   var pa = get('./data/analysis.json').then(function (a) { ANA = a; }).catch(function () {});
   // All files are awaited so the first full render happens once.
   return Promise.all([pl, pn, pa]).then(function (r) {
