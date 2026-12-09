@@ -734,6 +734,14 @@ table.lights td:nth-child(3) small{margin-top:6px}
 .nl .meta{margin-top:4px}
 .palette{margin-bottom:16px}
 nav.bar{margin-bottom:8px}
+
+/* news pictures: the publisher's own image, linked to the article, with a credit line */
+.nl li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 16px;align-items:start}
+.nl li.has-pic{grid-template-columns:28px 168px minmax(0,1fr)}
+.nl .pic{display:block;width:168px;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:var(--well)}
+.nl .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.nl .credit{margin-top:10px;font-size:12px;color:var(--ink-3)}
+@media(max-width:600px){.nl li.has-pic{grid-template-columns:24px minmax(0,1fr)}.nl li.has-pic .pic{grid-column:2;width:100%;margin-bottom:14px}.nl li.has-pic>div{grid-column:2}}
 </style>
 </head>
 <body>
@@ -942,7 +950,7 @@ class Component extends DCLogic {
 // S.win holds the period: y, w, m, m3, m6, y1, q, ytd, so (since the sell-off began), all (with S.start 2022 or 2025) and cu (from the date in S.from).
 var PER_OPTS = [['y', 'Last session'], ['w', '7 days'], ['m', '30 days'], ['m3', '3 months'], ['m6', '6 months'], ['y1', '1 year'], ['q', 'Quarter to date'], ['ytd', 'Year to date'],
   ['so', 'Since the sell-off began'], ['all25', 'Since Jan 2025'], ['all22', 'Since Nov 2022'], ['cu', 'Custom start date']];
-var VIEWS = [['news', 'News'], ['markets', 'Markets'], ['spill', 'Spillover'], ['macro', 'US'], ['evc', 'Entravision'], ['reentry', 'Re-entry'], ['cash', 'Cash & bonds'], ['compare', 'Side by side'], ['dives', 'Deep dives']];
+var VIEWS = [['news', 'News'], ['macro', 'US macro'], ['markets', 'Markets'], ['reentry', 'Re-entry'], ['spill', 'Spillover'], ['evc', 'Entravision'], ['cash', 'Cash & bonds'], ['compare', 'Side by side'], ['dives', 'Deep dives']];
 function perValue(S) { return S.win === 'all' ? (S.start === '2022' ? 'all22' : 'all25') : S.win; }
 // The chosen period is kept in this browser, so a reload does not undo it. Storage can be missing or refuse: then nothing is kept.
 function keepPeriod(S) { try { localStorage.setItem('acm.period', JSON.stringify({ v: perValue(S), from: S.from || '' })); } catch (e) {} }
@@ -1944,8 +1952,9 @@ function newsSection(S, v, X) {
   if (!list.length) h += '<p class="fs">No articles match this filter in this period. Choose a longer period or “All layers”.</p>';
   else h += '<ol class="nl">' + list.slice(0, 5).map(function (p, q) {
     var i = p.i;
-    return '<li><span class="rk">' + (q + 1) + '</span><div><a class="hd" href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '</a>' +
-      '<div class="meta"><b>' + esc(i.source) + '</b><span>' + ago(i.date, ref) + '</span><span>' + esc(i.layer) + ', ' + esc(i.region) + '</span>' + (i.fin ? '<span class="flag">Financing or earnings</span>' : '') + '</div></div></li>';
+    var pic = i.img && /^https:\/\//.test(i.img) ? '<a class="pic" href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="' + esc(i.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>' : '';
+    return '<li' + (pic ? ' class="has-pic"' : '') + '><span class="rk">' + (q + 1) + '</span>' + pic + '<div><a class="hd" href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '</a>' +
+      '<div class="meta"><b>' + esc(i.source) + '</b><span>' + ago(i.date, ref) + '</span><span>' + esc(i.layer) + ', ' + esc(i.region) + '</span>' + (i.fin ? '<span class="flag">Financing or earnings</span>' : '') + '</div>' + (pic ? '<p class="credit">Image: ' + esc(i.source) + ', via the article</p>' : '') + '</div></li>';
   }).join('') + '</ol>';
   h += '</div><aside class="stack-s"><h3 class="ft ft-l">The week ahead</h3><p class="fs">' + tag('sample', 'Example calendar') + '</p><div class="wk">' + each(X.week, function (w) {
     return '<div><time>' + w.d + '</time><b>' + w.e + '</b><p class="ex">' + w.c + '</p><p>' + w.y + '</p></div>';
