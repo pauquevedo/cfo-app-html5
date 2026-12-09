@@ -212,6 +212,7 @@ table.t{border-collapse:collapse;width:100%;min-width:var(--min,0);font-size:14p
 .t .r{text-align:right;white-space:nowrap}
 .t th.r{white-space:normal}
 .t .c{text-align:center}
+.t-lab td:first-child{min-width:170px}
 .t tbody tr:hover td{background:var(--well)}
 .t tr.grp th{border-bottom:1px solid var(--rule);padding-top:20px;font:700 14px var(--f-display);color:var(--ink)}
 .t td>small{display:block;font-size:13px;color:var(--ink-2);margin-top:2px;max-width:62ch}

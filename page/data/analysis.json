@@ -964,7 +964,7 @@
     "amt": 152.7,
     "date": "2026-09-30",
     "src": "evc-10q-q3",
-    "note": "All $152.7m of bank debt under the credit facility pays Term SOFR plus 2.50% to 3.00%, depending on leverage. The 10-Q's market-risk section discloses no interest-rate hedge."
+    "note": "All $152.7m of bank debt under the credit facility is at a variable rate: Term SOFR plus 2.50% to 3.00%, or a base rate plus 1.50% to 2.00%, depending on leverage. The 10-Q's market-risk section discloses no interest-rate hedge."
    },
    {
     "k": "rate",

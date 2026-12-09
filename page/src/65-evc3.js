@@ -24,8 +24,8 @@ function valRefBlock() {
     'The two measures disagree. Against analysts’ expected earnings the index looks cheaper than usual; on earnings already reported, its premium over the 10-year Treasury was ' + sgn(e.v, 2, ' pt') + ' in ' + ldate(e.to) + (e.v <= e.lo ? ', the lowest of the past ten years' : '') + ', against a median of ' + sgn(e.median, 2, ' pt') + '.');
   if (f) rows.push([f.l, fx(f.v, 1), fx(f.avg5, 1), fx(f.avg10, 1), refDate(f), srcs(f.src)]);
   if (t) rows.push([t.l, fx(t.v, 1), fx(t.avg5, 1), fx(t.avg10, 1), refDate(t), srcs(t.src)]);
-  if (e) rows.push(['Earnings-yield premium over the 10-year Treasury, reported earnings', sgn(e.v, 2, ' pt'), '–', 'Median ' + sgn(e.median, 2, ' pt') + '<small>Range ' + sgn(e.lo, 2, '') + ' to ' + sgn(e.hi, 2, ' pt') + ', ' + e.n + ' months</small>', refDate(e, true), srcs(e.src)]);
-  return h + '<h4 class="ft">Against history</h4>' + table(['Reading', ['Now', 'r'], ['5-year average', 'r'], ['10-year average or median', 'r'], 'Date', 'Source'], rows, { min: 760 }) +
+  if (e) rows.push(['Earnings-yield premium over the 10-year, reported earnings', sgn(e.v, 2, ' pt'), '–', 'Median ' + sgn(e.median, 2, ' pt') + '<small>Range ' + sgn(e.lo, 2, '') + ' to ' + sgn(e.hi, 2, ' pt') + '</small>', refDate(e, true), srcs(e.src)]);
+  return h + '<h4 class="ft">Against history</h4>' + table(['Reading', ['Now', 'r'], ['5-year average', 'r'], ['10-year average or median', 'r'], 'Date', 'Source'], rows, { min: 760, cls: 't-lab' }) +
     '<p class="note">' + (e ? 'The premium on reported earnings uses Robert Shiller’s monthly data: trailing reported earnings over the month’s average price, minus the 10-year Treasury yield (FRED), ' + ldate(e.from) + ' to ' + ldate(e.to) + '. ' +
     'It is the reference the first light compares with: the light counts that leg only when this reading is at or above its median and the reference is less than 100 days old. The live figure above uses Yahoo’s trailing P/E, which counts earnings differently and has no history to compare with. ' : '') +
     refTag() + '</p>';

@@ -34,7 +34,7 @@ function lightText(s, RE) {
       : st === 'amber' ? (L.pullback ? 'The world index is between 5% and 10% below its high.' : 'The world index is close to its high, but money is rotating from the largest stocks to the average one.')
       : st === 'red' ? 'The world index is close to its high and there is no rotation to the average stock.' : 'A price series is missing this week.';
     trig = 'MSCI World in euros 10% or more below its 52-week high (now ' + (r.dd_world == null ? '–' : num(r.dd_world, 1)) + '), or the earnings-yield premium on reported earnings at or above its 10-year median' +
-      (r.erp_median == null || r.erp_ref_now == null ? ' (that reference is missing or more than 100 days old, so this leg does not count).'
+      (r.erp_median == null || r.erp_ref_now == null ? ' (no premium reference less than 100 days old was in place when this week was read, so this leg does not count).'
         : ': ' + sgn(r.erp_ref_now, 2, ' pt') + ' in ' + ldate(r.erp_ref_date.slice(0, 7)) + ' against a median of ' + sgn(r.erp_median, 2, ' pt') + '.');
   } else if (s.id === 'credit') {
     key = 'High yield ' + (r.hy == null ? '–' : pc(r.hy)) + '; CCC ' + (r.ccc_gap == null ? '–' : r.ccc_gap + ' bp') + ' off peak';
@@ -155,7 +155,7 @@ function reRows(RE) {
   row('Equal-weight against the index: above its 50-session average', yn(b.rsp_above50), 'Rotation needs this and a lead over 21 sessions');
   row('S&P 500 trailing P/E at the weekly close', b.pe == null ? '–' : b.pe.toFixed(1), 'Past earnings, not forecasts');
   row('Earnings yield minus the 10-year Treasury yield', b.erp == null ? '–' : sgn(b.erp, 2, ' pt'), b.ey == null ? '' : pc(b.ey) + ' minus ' + (r.y10 == null ? '–' : pc(r.y10)));
-  row('The same premium on reported earnings, monthly', b.erp_ref_now == null ? '–' : sgn(b.erp_ref_now, 2, ' pt'), b.erp_ref_now == null ? 'Reference missing or more than 100 days old' : ldate(b.erp_ref_date.slice(0, 7)) + '; 10-year median ' + sgn(b.erp_median, 2, ' pt') + ', dated research');
+  row('The same premium on reported earnings, monthly', b.erp_ref_now == null ? '–' : sgn(b.erp_ref_now, 2, ' pt'), b.erp_ref_now == null ? 'No reference less than 100 days old when this week was read' : ldate(b.erp_ref_date.slice(0, 7)) + '; 10-year median ' + sgn(b.erp_median, 2, ' pt') + ', dated research');
   grp('credit', fr);
   row('US high-yield spread, weekly close', c.hy == null ? '–' : pc(c.hy), c.hy_prev == null ? '' : pc(c.hy_prev) + ' a week earlier');
   row('High-yield 90-day peak', c.hy_peak == null ? '–' : pc(c.hy_peak), c.hy_peak_date ? ldate(c.hy_peak_date) + '; now ' + c.hy_gap + ' bp below it' : '');

@@ -312,6 +312,7 @@ async def phase_three(p):
     f, tp, e = row('val', 'fpe'), row('val', 'tpe'), row('val', 'erp')
     ok('valuation toggle: FactSet forward and trailing P/E against their 5- and 10-year averages, dated', bool(f) and all(hu(x, 1) in tv for x in (f['v'], f['avg5'], f['avg10'], tp['v'], tp['avg5'])) and '4 Dec 2026' in tv and 'FactSet' in tv, tv[-900:])
     ok('valuation toggle: the premium on reported earnings against its 10-year median, with its window and sources', bool(e) and hu(e['v'], 2) in tv and hu(e['median'], 2) in tv and 'Sep 2026' in tv and 'Shiller' in tv and 'median' in tv, tv[-700:])
+    ok('the valuation quote says the light shows this premium but judges its leg on the reported-earnings reference', 'would count only' not in tv and 'premium leg is judged on' in tv, tv[:500])
     await tab(pg, 'reentry')
     trig = await pg.evaluate("document.querySelector('#reentry tr[data-light=\"broad\"]').innerText")
     ok('the first light says the premium leg compares the reference premium with its median, with both figures', '+1.63' in trig and '1.14' in trig and 'reported earnings' in trig, trig)
@@ -362,6 +363,23 @@ async def phase_three(p):
     b, pg, errs = await open_with(p, with_p3, ana=recent)
     await tab(pg, 'evc'); td = await open_tog(pg, 'evc:debt')
     ok('a figure published within 45 days is not marked old, whatever period it describes', 'over 45 days old' not in td.lower() and '100%' in td, td[-500:])
+    await b.close()
+    # a week locked before the premium reference was in place: the light says so, without calling a fresh reference missing
+    def locked(V):
+        with_p3(V)
+        for k in ('erp_median', 'erp_ref_now', 'erp_ref_date'): V['reentry']['signals'][0]['r'][k] = None
+    b, pg, errs = await open_with(p, locked)
+    await tab(pg, 'reentry')
+    trig = await pg.evaluate("document.querySelector('#reentry tr[data-light=\"broad\"]').innerText")
+    tw = await open_tog(pg, 'reentry:readings')
+    ok('a week read without a fresh premium reference says the leg did not count when that week was read', 'when this week was read' in trig and 'missing' not in trig and 'when this week was read' in tw and not errs, (trig[-300:], tw[:200]))
+    await b.close()
+    # on a phone the history table keeps its labels readable: no label squeezed into a narrow column many lines tall
+    b, pg, errs = await open_with(p, with_p3, width=390, height=844)
+    await tab(pg, 'reentry'); await open_tog(pg, 'reentry:val')
+    lab = await pg.evaluate("""() => { const t = [...document.querySelector('summary[data-k="tog-reentry:val"]').parentElement.querySelectorAll('table.t')].pop();
+      const c = [...t.querySelectorAll('tbody tr')].map(r => r.firstElementChild.getBoundingClientRect()); return [Math.min(...c.map(x => x.width)), Math.max(...c.map(x => x.height))]; }""")
+    ok('on a phone the valuation history table gives its labels room (first column 150 px or wider, no label over 90 px tall)', lab[0] >= 150 and lab[1] <= 90 and not errs, lab)
     await b.close()
     # without the phase-three data the page stays whole and says what is missing
     def none3(V):

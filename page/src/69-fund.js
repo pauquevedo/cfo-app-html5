@@ -18,10 +18,10 @@ function valTeaser() {
   return E && E.erp != null ? 'S&P 500 earnings yield ' + p2(E.ey) + ' against a 10-year at ' + p2(E.y10) + ': ' + sgn(E.erp, 2, ' pt') : 'The premium over the 10-year is not available in this snapshot';
 }
 function y10Date() { return LIVE.macro && LIVE.macro.y10 ? LIVE.macro.y10.date : null; }
-// The first light reads the same premium, but at the weekly close: it is a different figure from today's and is shown as such.
+// The first light shows the same premium at the weekly close, but judges its premium leg on the reported-earnings reference (dated research).
 function lightErp() {
   var RE = reData(), r = RE && RE.signals[0] && RE.signals[0].r;
-  return r && r.erp != null ? 'The first re-entry light read this premium at the weekly close of ' + ldate(RE.week_ending, false) + ': ' + sgn(r.erp, 2, ' pt') + '. It would count only at or above its 10-year median.' : 'The first re-entry light reads this premium at the weekly close.';
+  return r && r.erp != null ? 'The first re-entry light shows this premium at the weekly close of ' + ldate(RE.week_ending, false) + ': ' + sgn(r.erp, 2, ' pt') + '. Its premium leg is judged on the premium on reported earnings instead, against that figure’s own 10-year median.' : 'The first re-entry light shows this premium at the weekly close; its premium leg is judged on the premium on reported earnings, against that figure’s own 10-year median.';
 }
 function valBlock() {
   var V = valData(), E = V.erp, h = '';
