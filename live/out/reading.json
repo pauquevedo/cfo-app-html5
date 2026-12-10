@@ -1,54 +1,53 @@
 {
- "asof_utc": "2026-12-10T19:58:22Z",
- "data_asof_utc": "2026-12-10T19:56:52Z",
+ "asof_utc": "2026-12-10T23:48:08Z",
+ "data_asof_utc": "2026-12-10T23:46:48Z",
  "models": {
   "claude": {
    "model": "claude-sonnet-5-5",
    "ok": true,
    "texts": {
-    "lead": "AI stocks bounced slightly in the last session, but the picture is still a deep drawdown with weak breadth, firmer yields and slowly widening credit spreads.",
-    "ai": "The basket rose 0.35% in the last session, after falling 3.1% over 7 days, 4.8% over 30 days and 23.3% quarter to date. It sits 28.3% below its June 22 peak. That reads as a bounce inside a downtrend, not a recovery. Annualised volatility of 33.0% shows large swings are normal here.",
-    "vix": "The VIX fell to 20.7 from 21.8 but is above the 19.9 of a month ago. That signals unease and steady demand for protection, not panic. Easing on the day fits a relief bounce more than a change in mood.",
-    "hy": "The high-yield spread is 3.65%, up from 3.6% and from 3.34% a month ago. The CCC spread is 13.69%, up from 13.59% and 13.11%. Credit is not signalling a break, but the weakest borrowers are paying a bit more. The drift is unhelpful for risk appetite.",
-    "y10": "The 10-year yield is 5.01%, unchanged on the day and up from 4.86% a month ago. The 2-year rose to 4.83% from 4.51%. The curve flattened to 0.14% from 0.32%. Short rates rising faster suggests tighter policy for longer, which weighs on long-dated growth valuations.",
-    "layers": "In the last session energy, chips and infrastructure rose while apps fell 1.9%. Over the quarter, chips (-25.5%) and infrastructure (-25.3%) fell most, and apps fell least (-13.9%). Over 30 days, apps (-9.2%) and infrastructure (-8.8%) are weakest, while energy is up 0.9%. The damage is moving from hardware toward software, and signals conflict.",
-    "breadth": "Only 39.3% of stocks are above their 20-session average, 16.7% above their 50-session and 11.9% above their 200-session. Most of the basket is below its long-term trend. Chips are worst: 3.4% above the 200-session average. Apps show 40.0% above it, but that group is small and short-term weak.",
-    "together": "This looks like broad de-risking within AI, not a tidy rotation. Every layer is down over the quarter, breadth is poor, credit spreads are edging wider and yields are higher. The offsets are a lower VIX, a one-day chip rebound and energy holding up. Overall it reads as a damaged trend with a relief bounce, not a washout."
+    "lead": "AI stocks bounced slightly in the last session, but the basket is still in a deep downtrend, and the stress is mostly confined to these stocks rather than spread across markets.",
+    "ai": "The basket rose 0.35% in the last session. It is still down 3.13% over 7 days, 4.76% over 30 days and 23.28% quarter to date. It sits 28.29% below its 22 June peak. That reads as a bounce inside a downtrend. Annualised volatility of 32.98% means large daily swings are normal.",
+    "semis": "Chips beat the S&P 500 by 3.28% in the last session. They still trail it over 7 days (-2.25%), 30 days (-4.33%) and the quarter (-22.97%). Chips are leading the decline. One day of relief does not change that. It looks like a rebound, not a change of leadership.",
+    "vix": "The VIX is 20.73, down from 21.83, and a month ago it was 19.92. That is a watchful market, not a panicking one. Hedging demand eased a little. Given the AI losses, this suggests the damage is concentrated in one theme and has not yet become an index-wide fear event.",
+    "hy": "The high-yield spread is 3.65%, up from 3.6% and from 3.34% a month ago. The CCC spread is 13.69%, up from 13.59% and 13.11%. Credit is drifting wider, not breaking. Lenders want a little more for risk. The weakest borrowers still face costly funding, but there is no sign of a credit scare.",
+    "y10": "The 10-year yield is 4.92%, down from 5.01% but above 4.88% a month ago. The 2-year is 4.78%. The curve is flat at 0.15%, against 0.25% a month ago. Yields this high weigh on valuations of long-dated growth stocks. The small dip gives only modest relief. A flat curve points to doubts about growth.",
+    "layers": "Over the quarter, chips (-25.53%) and infrastructure (-25.29%) fell most, energy fell 18.28% and apps 13.93%. Over 30 days, apps (-9.18%) and infrastructure (-8.79%) are weakest, while energy is up 0.94%. Apps fell 1.91% in the last session while the other layers rose. Weakness is spreading from hardware toward software.",
+    "breadth": "Only 39.3% of stocks are above their 20-session average, 16.7% above the 50-session and 11.9% above the 200-session. Most stocks are in established downtrends, with chips weakest at 3.4% above the 200-session. Apps look better at 40.0%, but that group appears small. Short-term and long-term readings disagree: a bounce is under way, but the damage is deep.",
+    "together": "This looks like a broad unwinding across the AI complex, not a rotation within it. Every layer is down on the quarter and breadth is poor. Yet the VIX, high-yield spreads and curve show only mild stress. That points to an equity-specific de-risking, not a flight from risk across assets. The last-session bounce is unconfirmed."
    },
-   "dropped": [
-    "semis:numbers 2.3"
-   ],
+   "dropped": [],
    "usage": {
     "in": 1471,
-    "out": 2380,
+    "out": 2192,
     "stop": "end_turn"
    },
    "parsed": true,
-   "chars": 2433
+   "chars": 2672
   },
   "gemini": {
    "model": "gemini-4-carbon",
    "ok": true,
    "texts": {
-    "lead": "A tentative bounce in AI stocks and semiconductors in the last session clashes with widening credit spreads and a 5.01% 10-year yield, pointing to a brief pause within a deeper valuation reset.",
-    "ai": "Gaining 0.35% in the last session barely dents a -23.28% quarter-to-date slide. Sitting -28.29% below its peak with 32.98% annualised volatility, the basket remains in a deep drawdown where small gains reflect temporary stabilization rather than renewed conviction.",
-    "semis": "Outperforming the S&P 500 by 3.28% in the last session interrupts a -22.97% relative slide quarter to date. Such a sharp single-session reversal after a -4.33% 30-day lag usually indicates short covering or tactical bargain hunting, not durable market leadership.",
-    "vix": "Slipping from 21.83 to 20.73 signals easing immediate stress, matching the calmer equity tone in the last session. However, remaining above the 19.92 level from a month ago shows hedging demand stays elevated and option markets still price turbulent trading.",
-    "hy": "High-yield spreads edging up to 3.65% from 3.34% a month ago, alongside CCC spreads reaching 13.69%, show steady credit tightening. Bond markets disagree with the equity bounce, signaling growing caution toward weaker balance sheets without indicating acute systemic distress.",
-    "y10": "A 10-year yield holding at 5.01%, up from 4.86% a month ago, keeps heavy discount-rate pressure on long-duration growth valuations. Meanwhile, the 2-year yield rising to 4.83% compressed the curve from 0.32% to 0.14%, reflecting tighter near-term financing conditions.",
-    "layers": "Energy rose 0.82% in the last session and is the sole gainer over 30 days at 0.94%, while applications fell -1.91%. Even with chips and infrastructure down -25.53% and -25.29% quarter to date, capital favors physical power bottlenecks over software revenue.",
-    "breadth": "Only 11.9% of stocks sit above their 200-session average and 16.7% top their 50-session average, confirming severe trend damage, especially in chips at 3.4%. Having 39.3% above their 20-session average shows short-term healing, though 22.6% at 10-session lows proves selling persists.",
-    "together": "Signals disagree across asset classes. Equities staged a relief bounce in the last session, with semiconductors beating the S&P 500 by 3.28% and volatility dipping to 20.73. Yet credit and rates refuse to confirm: high-yield spreads widened to 3.65%, CCC spreads hit 13.69%, and the 10-year yield holds at 5.01%. Inside AI, capital leaned toward energy while exiting applications, leaving the basket -28.29% below its peak. Together, this reads as selective rotation inside a rate-driven valuation reset, not a broad return to risk."
+    "lead": "AI stocks paused their steep quarterly slide in the last session, pointing to a rate-driven valuation reset rather than broad market panic.",
+    "ai": "Sitting 28.3% below its June peak and down 23.3% quarter-to-date, the basket remains in a deep downturn. The 0.35% gain in the last session merely marks a brief pause. Annualised volatility at 33.0% shows sentiment remains fragile and pricing uncertain.",
+    "semis": "Chips outperformed the broader market by 3.3% in the last session, interrupting a 23.0% relative drop quarter-to-date. Such a sharp single-session bounce within a steep downtrend usually reflects short-term positioning adjustments rather than returning conviction in sector leadership.",
+    "vix": "At 20.7, down from 21.8, implied volatility signals watchful caution rather than disorder. Remaining above the 19.9 level from a month ago shows persistent hedging demand, even as equity selling cooled.",
+    "hy": "High-yield spreads at 3.65% and CCC spreads at 13.7% have crept wider from 3.34% and 13.1% a month ago. Credit conditions are tightening slowly for weaker borrowers, disagreeing with the dip in equity volatility, though corporate funding remains orderly.",
+    "y10": "A 10-year yield at 4.92%, edging down from 5.01%, keeps heavy pressure on growth valuations through high discount rates. Meanwhile, the curve flattening to 0.15% from 0.25% a month ago implies tight financial conditions are weighing on growth expectations.",
+    "layers": "Physical buildout layers steadied in the last session, with energy up 0.8% and holding a 0.9% gain over 30 days. Conversely, applications fell 1.9% in the last session and 9.2% over 30 days, showing growing doubt over software monetization despite resilient power demand.",
+    "breadth": "With just 11.9% of stocks above their 200-session average and 16.7% above their 50-session average, long-term trends remain broken, especially in chips at 3.4%. Still, 39.3% sitting above their 20-session average hints at tentative short-term stabilization despite 22.6% sitting at recent lows.",
+    "together": "Taken together, these moves reflect a thematic valuation reset rather than a broad flight from risk. Yields at 4.92% have compressed AI multiples quarter-to-date, while volatility at 20.7 remains contained. However, signals disagree at the margins: chip stocks bounced in the last session and volatility eased, yet credit spreads widened to 3.65% and application stocks slumped further. Investors are rotating out of uncertain software payoffs while credit markets quietly grow more cautious."
    },
    "dropped": [],
    "usage": {
     "in": 1359,
-    "out": 709,
-    "think": 2807,
+    "out": 652,
+    "think": 2649,
     "stop": "STOP"
    },
    "parsed": true,
-   "chars": 2691
+   "chars": 2578
   }
  },
  "adtech": {
@@ -56,43 +55,42 @@
    "model": "claude-sonnet-5-5",
    "ok": true,
    "texts": {
-    "laggards": "Digital Turbine is down 34.42 over 30 days, after a Seeking Alpha downgrade on margin concerns. Taboola (-41.96) and MNTN (-43.76) are the weakest for the quarter. Viant fell 16.1 over 30 days. No headline explains Taboola, MNTN or Viant, so the cause is unclear. The Trade Desk is still down 59.04 year to date.",
-    "themes": "First, AI: AppLovin's next AI act, agentic AI replacing agencies, and OpenAI's ad-budget incentives. Second, retail media: Home Depot, Lufthansa and UK grocers. Third, measurement: incrementality and lab-grade experiments. Smaller threads include CTV at NEM Zagreb, Apple Ads capability through an agency deal, and ad-network mediation.",
-    "entravision": "Entravision is the best performer year to date at +238.46, and +211.93 over one year. It is up 31.16 for the quarter, ahead of The Trade Desk and Unity. It slipped 1.83 over 7 days, while Criteo, Nexxen, Magnite and PubMatic rose. It gained 0.84 in the last session. No headline names it."
+    "lead": "Ad tech is rallying hard in the quarter, with most names well ahead of the S&P 500, which is down 4.97% quarter to date. The market is picking winners by name, not lifting the whole group. Several big drops remain.",
+    "leaders": "Criteo leads, up 64.61% quarter to date and 22.05% in 7 days. AppLovin is up 50.47% and Unity 32.3%. Magnite, PubMatic and Nexxen also posted strong weekly gains. These are mostly scaled platforms with exposure to AI-driven performance, supply-side access or CTV, and they are rebounding or extending long runs.",
+    "laggards": "MNTN is down 43.76% and Taboola 41.96% quarter to date. No headline explains either move. Digital Turbine is down 34.42% over 30 days, and a Seeking Alpha downgrade cites margin concerns overshadowing improving fundamentals. Viant fell 16.1% over 30 days, with no headline giving a cause.",
+    "themes": "First, CTV and measurement: sellers that withhold data are expected to lose out, and the VAB directory has grown to 24 firms. Second, AI: agentic AI is pitched as the new agency, and AppLovin's AI story is getting attention. Third, retail media keeps appearing, alongside calls to measure incrementality properly.",
+    "entravision": "Entravision is up 238.46% year to date, the highest in this group. It is up 31.16% quarter to date, fourth behind Criteo, AppLovin and Unity. It is 1.83% lower over 7 days, a small dip, and 0.84% higher in the last session. It beats the S&P 500 in every period shown.",
+    "watch": "Watch whether CTV buyers keep pushing for open data and standard measurement. Watch AppLovin's AI narrative and whether Digital Turbine's margin worries persist. Watch how agentic AI changes agency and buying workflows. Retail media and incrementality testing may also draw more budget talk heading into 2027, which AdExchanger says will be full of curveballs."
    },
-   "dropped": [
-    "lead:advice",
-    "leaders:advice",
-    "watch:advice"
-   ],
+   "dropped": [],
    "usage": {
-    "in": 3203,
-    "out": 1800,
+    "in": 3169,
+    "out": 1513,
     "stop": "end_turn"
    },
    "parsed": true,
-   "chars": 1910
+   "chars": 1831
   },
   "gemini": {
    "model": "gemini-4-carbon",
    "ok": true,
    "texts": {
-    "lead": "Ad tech stocks are rallying quarter to date even as the S&P 500 fell 4.97%. Still, wide year-to-date gaps show a market rewarding AI catalysts while punishing margin weakness.",
-    "leaders": "Investors are rewarding visible growth and AI momentum. Criteo surged 64.61% quarter to date and 2.96% in the last session, landing among top ad-tech gainers. AppLovin jumped 50.47% quarter to date on sustained consumer growth prospects and its unpriced AI potential. PubMatic and Magnite also stand out, rising 157.5% and 91.99% year to date.",
-    "laggards": "Margin pressure is drawing swift punishment. Digital Turbine fell 1.59% in the last session and 34.42% over 30 days after a rating downgrade tied to margin concerns overshadowing improving fundamentals. Steep year-to-date losses also weigh on The Trade Desk at -59.04%, Taboola at -57.7%, and MNTN at -52.09%. MNTN dropped 3.38% in the last session.",
-    "themes": "Three themes dominate the headlines. First, AI is reshaping the business through agentic AI agencies, top 2026 marketing trends, and OpenAI's ad budget incentives. Second, retail media is broadening as Lufthansa targets affluent travellers, Home Depot bets on projects, and in-store screens test creator content. Third, effectiveness and Connected TV stand out via incrementality debates, lab-grade experiments, and regional CTV focus.",
-    "entravision": "Entravision leads the entire listed group over the past year. Shares are up 238.46% year to date and 211.93% over one year, far outpacing the S&P 500's 7.11% year-to-date gain. Recent trading remains firm. The stock gained 0.84% in the last session, 3.66% over 30 days, and 31.16% quarter to date, with only a 1.83% dip over 7 days.",
-    "watch": "Key storylines ahead include 2027 market curveballs and OpenAI's incentives for bigger ad budgets. Investors are also watching whether AppLovin's next AI act gets priced in and how deals adding Apple Ads capability play out. Meanwhile, lab-grade advertising experiments, smarter creative, publisher mediation tools, and creator content on in-store screens signal where budgets and product roadmaps are moving."
+    "lead": "Ad tech stocks are diverging sharply while beating a flat S&P 500, which rose 0.05% in the last session and fell 4.97% quarter to date. The market is rewarding companies tied to AI upside and strong momentum while punishing margin concerns.",
+    "leaders": "Momentum and AI prospects unite the recent winners. Criteo surged 64.61% quarter to date, 50.63% over 30 days, and 2.96% in the last session, landing among top ad-tech gainers. AppLovin jumped 50.47% quarter to date as headlines highlight consumer growth prospects and unpriced AI upside. Year to date, Entravision is up 238.46%, PubMatic is up 157.5%, and Magnite is up 91.99%.",
+    "laggards": "Margin pressure is getting punished. Digital Turbine fell 34.42% over 30 days and 1.59% in the last session after a rating downgrade noted margin concerns overshadow improving fundamentals. Other peers face steep losses: The Trade Desk is down 59.04% year to date, Taboola is down 57.7%, and MNTN is down 52.09%, dropping 3.38% in the last session. Viant fell 16.1% over 30 days.",
+    "themes": "Three themes dominate the headlines: AI, TV measurement, and retail media. Agentic AI is emerging as the new ad agency while driving AppLovin's narrative. In CTV and TV, data withholding and dealmaking remain hurdles, even as VAB's measurement directory reaches 24 firms. Meanwhile, retail media is expanding in-store through shopper engagement platforms, creator content on screens, and Home Depot's focus on projects.",
+    "entravision": "Entravision leads the listed group year to date, up 238.46%, and over one year, up 211.93%, well ahead of the S&P 500's 7.11% year-to-date gain. Recent trading remains positive: shares rose 0.84% in the last session, 3.66% over 30 days, and 31.16% quarter to date, with only a 1.83% dip over 7 days.",
+    "watch": "Watch how streaming TV sellers handle data, as IAS says those withholding data will lose out. Monitor European cross-media measurement deals, which CIMM and WFA find slow progress more than code. Also track agentic AI opportunities and risks, retail media in-store screen tests, AdTech Holding's Apple Ads move, and expectations that 2027 will be full of curveballs."
    },
    "dropped": [],
    "usage": {
-    "in": 2452,
-    "out": 559,
-    "think": 4220,
+    "in": 2433,
+    "out": 604,
+    "think": 2893,
     "stop": "STOP"
    },
    "parsed": true,
-   "chars": 2121
+   "chars": 2159
   }
  }
 }
