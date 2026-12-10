@@ -2,7 +2,7 @@
 // S.win holds the period: y, w, m, m3, m6, y1, q, ytd, so (since the sell-off began), all (with S.start 2022 or 2025) and cu (from the date in S.from).
 var PER_OPTS = [['y', 'Last session'], ['w', '7 days'], ['m', '30 days'], ['m3', '3 months'], ['m6', '6 months'], ['y1', '1 year'], ['q', 'Quarter to date'], ['ytd', 'Year to date'],
   ['so', 'Since the sell-off began'], ['all25', 'Since Jan 2025'], ['all22', 'Since Nov 2022'], ['cu', 'Custom start date']];
-var VIEWS = [['news', 'News'], ['macro', 'US macro'], ['markets', 'Markets'], ['reentry', 'Re-entry'], ['spill', 'Spillover'], ['adtech', 'AdTech'], ['adnews', 'AdTech news'], ['evc', 'Entravision'], ['cash', 'Cash & bonds'], ['compare', 'Side by side'], ['dives', 'Deep dives']];
+var VIEWS = [['news', 'News'], ['global', 'Global markets'], ['macro', 'US macro'], ['markets', 'Markets'], ['reentry', 'Re-entry'], ['spill', 'Spillover'], ['adtech', 'AdTech'], ['adnews', 'AdTech news'], ['evc', 'Entravision'], ['cash', 'Cash & bonds'], ['compare', 'Side by side'], ['dives', 'Deep dives']];
 function perValue(S) { return S.win === 'all' ? (S.start === '2022' ? 'all22' : 'all25') : S.win; }
 // The chosen period is kept in this browser, so a reload does not undo it. Storage can be missing or refuse: then nothing is kept.
 function keepPeriod(S) { try { localStorage.setItem('acm.period', JSON.stringify({ v: perValue(S), from: S.from || '' })); } catch (e) {} }
@@ -12,7 +12,7 @@ function keptPeriod() {
 // In the last-session view the charts keep ten sessions on screen, so that one day can be read in context.
 function chNote(S) { return LIVE && S.win === 'y' ? ' The chart shows the last ten sessions; changes are measured from the close before the last one.' : ''; }
 // Tabs whose content is read on its own dates and does not follow the Period menu.
-function perUnused(S) { return !S.all && (S.view === 'reentry' || S.view === 'macro'); }
+function perUnused(S) { return !S.all && (S.view === 'reentry' || S.view === 'macro' || S.view === 'global'); }
 function perState(v) { return v === 'all22' ? { win: 'all', start: '2022' } : v === 'all25' ? { win: 'all', start: '2025' } : { win: v }; }
 function isoShift(iso, months) {
   var d = new Date(iso + 'T00:00:00Z'), day = d.getUTCDate();
@@ -93,7 +93,7 @@ function applyCustom(S) {
 // ---------- tabs and toggles ----------
 // Each tab has its own address (…#us-macro), so a reload, a bookmark and the Back button keep the reader's place.
 // The names differ from the ids of the sections on purpose: the browser must not scroll to them by itself.
-var HASH = { adnews: 'adtech-news', adtech: 'adtech', spill: 'spillover', reentry: 're-entry', markets: 'ai-markets', evc: 'entravision', cash: 'cash-bonds', compare: 'side-by-side', dives: 'deep-dives', macro: 'us-macro', news: 'ai-news' };
+var HASH = { global: 'global-markets', adnews: 'adtech-news', adtech: 'adtech', spill: 'spillover', reentry: 're-entry', markets: 'ai-markets', evc: 'entravision', cash: 'cash-bonds', compare: 'side-by-side', dives: 'deep-dives', macro: 'us-macro', news: 'ai-news' };
 function viewOfHash() { var h = '', k; try { h = (location.hash || '').replace(/^#/, ''); } catch (e) {} for (k in HASH) if (HASH[k] === h) return k; return null; }
 function setHash(v) { try { if (viewOfHash() !== v) location.hash = HASH[v]; } catch (e) {} }
 function setView(v, extra) {

@@ -10,7 +10,7 @@ from playwright.async_api import async_playwright
 
 DATA = json.load(open(ROOT / 'dist/data/latest.json'))
 OLD = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
-TABS = [('news', 'News'), ('macro', 'US macro'), ('markets', 'Markets'), ('reentry', 'Re-entry'), ('spill', 'Spillover'), ('adtech', 'AdTech'), ('adnews', 'AdTech news'), ('evc', 'Entravision'), ('cash', 'Cash & bonds'), ('compare', 'Side by side'), ('dives', 'Deep dives')]
+TABS = [('news', 'News'), ('global', 'Global markets'), ('macro', 'US macro'), ('markets', 'Markets'), ('reentry', 'Re-entry'), ('spill', 'Spillover'), ('adtech', 'AdTech'), ('adnews', 'AdTech news'), ('evc', 'Entravision'), ('cash', 'Cash & bonds'), ('compare', 'Side by side'), ('dives', 'Deep dives')]
 PERIODS = ['y', 'w', 'm', 'm3', 'm6', 'y1', 'q', 'ytd', 'so', 'all25', 'all22', 'cu']
 BAD = re.compile(r'undefined|NaN|\bnull\b|\[object|Infinity')
 res = []
@@ -461,7 +461,7 @@ async def main():
         b, pg, errs = await open_page(p, 1440, 1000)
         # ---------- tabs
         labels = await pg.evaluate("[...document.querySelectorAll('nav.bar [data-k^=\"tab-\"]')].map(x => x.innerText.trim())")
-        ok('eight tabs, in order', labels == [t[1] for t in TABS], labels)
+        ok('twelve tabs, in order', labels == [t[1] for t in TABS], labels)
         await pg.goto(URL); await pg.wait_for_timeout(1500)
         ok('the page opens on News, one section at a time', await pg.evaluate("[...document.querySelectorAll('main > section')].map(s => s.id)") == ['news'])
         await pg.goto(URL + '#re-entry'); await pg.wait_for_timeout(1500)
@@ -663,7 +663,7 @@ async def main():
         await b.close()
         b, pg, errs = await open_page(p, 820, 1180)
         fit = await pg.evaluate("(() => { const t = document.querySelector('nav.bar .tabs'); return { sw: t.scrollWidth, cw: t.clientWidth, h: Math.min(...[...t.children].map(x => x.getBoundingClientRect().height)), fs: parseFloat(getComputedStyle(t.children[0]).fontSize) }; })()") if labels else {'sw': 1, 'cw': 0, 'h': 0, 'fs': 0}
-        ok('on an iPad held upright (820 px) the eleven tabs scroll sideways (under three tab widths), still 44 px high', fit['sw'] - fit['cw'] < 300 and fit['h'] >= 44 and fit['fs'] >= 15, fit)
+        ok('on an iPad held upright (820 px) the twelve tabs scroll sideways (under four tab widths), still 44 px high', fit['sw'] - fit['cw'] < 420 and fit['h'] >= 44 and fit['fs'] >= 15, fit)
         await b.close()
         if OLD:
             b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])

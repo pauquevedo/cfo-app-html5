@@ -727,3 +727,29 @@ table.lights td:nth-child(3) small{margin-top:6px}
   .kpi,.stat,.smp,.news>aside,.rd-tog,.tband,div.lights{box-shadow:var(--lift);border-color:color-mix(in srgb,var(--rule) 80%,transparent)}
   :root[data-mode="dark"] .kpi,:root[data-mode="dark"] .stat,:root[data-mode="dark"] .smp,:root[data-mode="dark"] .news>aside,:root[data-mode="dark"] .rd-tog,:root[data-mode="dark"] .tband,:root[data-mode="dark"] div.lights{box-shadow:none}
 }
+
+/* ========== 19. Global markets: each chart is one card with its Claude | Gemini reading underneath ========== */
+.gm-ban{margin:14px 0 0;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,var(--paper));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--paper));font-size:14px}
+.gm .regime{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-card);padding:18px 20px}
+.gm .rg-h{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin-bottom:12px}
+.gm .rg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.gm .rg-c{display:grid;gap:4px;padding-left:12px;border-left:1px solid var(--rule)}
+.gm .rg-c:first-child{border-left:0;padding-left:0}
+.gm .rg-l{font-size:12.5px;color:var(--ink-3);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.gm .rg-c small{color:var(--ink-2);font-size:12.5px}
+.gm .gheat td.x{background:transparent;color:var(--ink-2);font-size:13px}
+.gm .gheat tr.grp th{text-align:left;padding-top:14px;font-size:12.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
+.gm .gcard{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-card);padding:22px 22px 0;overflow:hidden;display:flex;flex-direction:column}
+.gm .gcard>.fig{flex:1;display:flex;flex-direction:column;gap:10px}
+.gm .g2>.gcard{min-width:0}
+.gm .qx{margin:14px -22px 0;padding:18px 26px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));border-top:1px solid color-mix(in srgb,var(--accent) 28%,var(--rule));margin-top:auto}
+.gm .qx-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.gm .qx-on{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+.gm .qx-seg button{padding:5px 12px;font-size:12.5px;min-height:30px}
+.gm .qx-b{margin:0;padding:2px 0 0 26px;position:relative}
+.gm .qx-b::before{content:"\201C";position:absolute;left:-4px;top:-14px;font:700 54px/1 Georgia,"Times New Roman",serif;color:var(--accent);opacity:.55}
+.gm .qx-b p{font:italic 400 18px/1.5 "Newsreader",Georgia,"Times New Roman",serif;color:var(--ink);max-width:68ch;text-wrap:pretty}
+.gm .qx-f{margin-top:8px;padding-left:26px;font-size:12px;color:var(--ink-3)}
+@media(max-width:980px){.gm .rg{grid-template-columns:repeat(3,minmax(0,1fr))}.gm .rg-c:nth-child(4){border-left:0;padding-left:0}}
+@media(max-width:620px){.gm .rg{grid-template-columns:repeat(2,minmax(0,1fr))}.gm .rg-c{border-left:0;padding-left:0}.gm .gcard{padding:16px 16px 0}.gm .qx{margin:12px -16px 0;padding:14px 16px}.gm .qx-b p{font-size:16.5px}}
+@media screen{.gm .gcard{box-shadow:var(--lift)}:root[data-mode="dark"] .gm .gcard{box-shadow:none}}

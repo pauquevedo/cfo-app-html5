@@ -26,7 +26,7 @@ python3 -m http.server 8770 --directory dist
 
 ## How the page is laid out
 
-- Eleven tabs in a bar that stays at the top: News, US macro, Markets, Re-entry, Spillover, AdTech, AdTech news, Entravision, Cash & bonds, Side by side, Deep dives. One tab is on screen at a time.
+- Twelve tabs in a bar that stays at the top: News, Global markets (a preview with example numbers; see the spec in docs/superpowers/specs), US macro, Markets, Re-entry, Spillover, AdTech, AdTech news, Entravision, Cash & bonds, Side by side, Deep dives. One tab is on screen at a time.
 - The look is executive editorial: a light title band and a translucent tab bar, charcoal ink on alabaster paper, white cards and ruled tables; red and green only for risk. Dark mode follows the system. The accent swatches under the title row change only the accent colours.
 - One Period menu in the same bar, with the chosen dates next to it. Each tab says whether the period applies to it.
 - Each tab opens with its conclusion and main charts. The detail sits in named toggles, closed by default.
