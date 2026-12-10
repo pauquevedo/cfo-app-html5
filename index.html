@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Cycle Monitor · preview</title>
-<meta name="claude:search" content="A monitor of AI stocks worldwide for a finance chief, in eleven tabs under a light title band: ranked news, US macro, markets by layer and region with breadth and volatility, five weekly rule-based re-entry lights (broad market, credit, rates, AI turn, cash drag), spillover beyond AI, listed ad tech and its headlines, Entravision (EVC), cash and bonds in dollars and euros, a side-by-side table of funds, and deep dives. One Period menu sets the span; detail sits in named toggles under charts and ruled tables. Prices, rates, filings and news load from data files; the temperature index in the deep dives is a sample.">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#11141a" media="(prefers-color-scheme: dark)">
+<meta name="claude:search" content="A monitor of AI stocks worldwide for a finance chief, in eleven tabs, in a calm Nordic style with linen paper and a warm accent and a light or dark mode,: ranked news, US macro, markets by layer and region with breadth and volatility, five weekly rule-based re-entry lights (broad market, credit, rates, AI turn, cash drag), spillover beyond AI, listed ad tech and its headlines, Entravision (EVC), cash and bonds in dollars and euros, a side-by-side table of funds, and deep dives. One Period menu sets the span; detail sits in named toggles under charts and ruled tables. Prices, rates, filings and news load from data files; the temperature index in the deep dives is a sample.">
+<meta name="theme-color" content="#f4f2ed">
+<script>try{if(localStorage.getItem('acm.mode')==='dark')document.documentElement.setAttribute('data-mode','dark')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE   A graphics-desk risk monitor for a CFO: findings as headlines, facts before opinion.
-   IDEA    Executive editorial: calm surfaces where only the data, the five lights and the charts carry colour.
-   PICTURE The re-entry lights and the AI basket's charts on clean cards and ruled tables.
-   COLOUR AND TYPE  Charcoal ink on alabaster paper, white cards, one cool accent; red and green only for risk and state.
-           Red Hat Display for headlines and figures, Red Hat Text for reading; tabular figures everywhere.
+/* VOICE   A risk monitor for a CFO in a calm Nordic register: findings as headlines, facts before opinion, nothing loud.
+   IDEA    A Scandinavian annual report: linen paper, birch-white cards, slate ink, soft corners and a lot of air.
+   PICTURE The re-entry lights and the AI basket's charts on quiet cards and ruled tables.
+   COLOUR AND TYPE  Slate ink on linen, one warm accent (burnt amber), fjord blue for "cool", fir green as the third series;
+           red and green only for risk and state. Manrope throughout, tabular figures everywhere.
    LAYOUT  A light title band, a translucent sticky tab bar, small multiples on one scale, ruled tables, a left rail for the deep dives.
    ORDER   tokens · base · controls · title band · tab bar · sections · figures · cards · tables · lights · news ·
            readings and quotes · deep dives · toggles · footer · one-page brief · print */
@@ -23,39 +23,27 @@
 /* ========== 1. tokens (light). build.py injects the dark set at the marker below ========== */
 :root{
   color-scheme:light;
-  --f-display:"Red Hat Display",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-text:"Red Hat Text",system-ui,-apple-system,"Segoe UI",sans-serif;
-  /* surfaces and ink: ink-3 is the lightest grey that still reads at 12 px (4.5:1 on paper, surface and well) */
-  --paper:#f9fafb; --surface:#ffffff; --well:#f1f3f6;
-  --ink:#111318; --ink-2:#4b5565; --ink-3:#646d7c;
-  --rule:#e3e7ee; --grid:#edf0f5;
-  /* the title band and the tab bar sit on the same light surface as the page */
-  --band:#ffffff; --band-ink:#111318; --band-ink-2:#525d70; --band-rule:#e3e7ee;
-  /* accents: cool names things; warm and alarm mean heat or loss */
-  --cool:#1d6ae5; --warm:#d9651f; --alarm:#d1185b; --neg:#c81e52; --link:#1a5bc4; --neutral:#8b94a3;
-  /* the accent of the interface (open tab, focus, quote bar); a palette changes it and the series colours, never the meaning of cool and warm */
-  --accent:#1d6ae5;
-  --c1:#1d6ae5; --c2:#0f9d82; --c3:#6d52dc; --cx:#9ca6b8;
-  --tip-bg:#111318; --tip-ink:#ffffff;
+  --f-display:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-text:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  /* linen paper, birch-white cards; ink-3 is the lightest grey that still reads at 12 px (4.5:1 on paper, surface and well) */
+  --paper:#f4f2ed; --surface:#fdfcfa; --well:#ece9e2;
+  --ink:#1e272d; --ink-2:#4a555c; --ink-3:#5c666c;
+  --rule:#dedad1; --grid:#e9e6df;
+  /* the title band and the tab bar sit on the same linen as the page */
+  --band:#f4f2ed; --band-ink:#1e272d; --band-ink-2:#4d585f; --band-rule:#dedad1;
+  /* cool names things (fjord blue); warm and alarm mean heat or loss */
+  --cool:#2a6fb0; --warm:#c8652a; --alarm:#b8325a; --neg:#b02c4f; --link:#2a6fb0; --neutral:#8d949a;
+  /* the accent of the interface (open tab, focus, quote bar) and the series colours: burnt amber, fjord blue, fir green (checked for colour-blind readers) */
+  --accent:#b5581e;
+  --c1:#b5581e; --c2:#2a6fb0; --c3:#0f9077; --cx:#a3a7a4;
+  --tip-bg:#1e272d; --tip-ink:#ffffff;
   /* traffic light: three hues that also differ in lightness, checked for colour-blind readers; always shown with a shape and a word */
   --go:#168a5b; --hold:#c47f00; --stop:#c41c48; --go-ink:#0f6340; --hold-ink:#8a5700; --stop-ink:#9e1439;
   /* the same hues where they sit on the title band */
-  --b-cool:#1d6ae5; --b-warm:#d9651f; --b-alarm:#d1185b; --b-go:#168a5b; --b-hold:#c47f00; --b-stop:#c41c48;
+  --b-cool:#2a6fb0; --b-warm:#c8652a; --b-alarm:#b8325a; --b-go:#168a5b; --b-hold:#c47f00; --b-stop:#c41c48;
+  --r-card:16px; --lift:0 1px 2px rgba(30,39,45,.04),0 6px 20px -12px rgba(30,39,45,.10);
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0d0f13;--surface:#15181f;--well:#1c2029;--ink:#f2f4f8;--ink-2:#a0aab8;--ink-3:#838e9f;--rule:#252b36;--grid:#1b202a;--band:#11141a;--band-ink:#f2f4f8;--band-ink-2:#9aa4b4;--band-rule:#252b36;--cool:#4b96ff;--accent:#4b96ff;--warm:#f08a4b;--alarm:#f2558d;--neg:#ff78a5;--link:#7bb4ff;--neutral:#6f7a8c;--c1:#4b96ff;--c2:#24b497;--c3:#9a86f5;--cx:#556075;--tip-bg:#f2f4f8;--tip-ink:#111318;--go:#34c78a;--hold:#f0b429;--stop:#eb4876;--go-ink:#6fe3b2;--hold-ink:#fad16b;--stop-ink:#ff8aad;--b-cool:#4b96ff;--b-warm:#f08a4b;--b-alarm:#f2558d;--b-go:#34c78a;--b-hold:#f0b429;--b-stop:#eb4876}}
-:root[data-theme="dark"]{color-scheme:dark;--paper:#0d0f13;--surface:#15181f;--well:#1c2029;--ink:#f2f4f8;--ink-2:#a0aab8;--ink-3:#838e9f;--rule:#252b36;--grid:#1b202a;--band:#11141a;--band-ink:#f2f4f8;--band-ink-2:#9aa4b4;--band-rule:#252b36;--cool:#4b96ff;--accent:#4b96ff;--warm:#f08a4b;--alarm:#f2558d;--neg:#ff78a5;--link:#7bb4ff;--neutral:#6f7a8c;--c1:#4b96ff;--c2:#24b497;--c3:#9a86f5;--cx:#556075;--tip-bg:#f2f4f8;--tip-ink:#111318;--go:#34c78a;--hold:#f0b429;--stop:#eb4876;--go-ink:#6fe3b2;--hold-ink:#fad16b;--stop-ink:#ff8aad;--b-cool:#4b96ff;--b-warm:#f08a4b;--b-alarm:#f2558d;--b-go:#34c78a;--b-hold:#f0b429;--b-stop:#eb4876}
-/* accent palettes: only the interface accent and the series colours change; surfaces and meanings stay. Each set is checked for colour-blind readers in both modes */
-:root[data-palette="warm"]{--accent:#b5581e;--c1:#b5581e}
-:root[data-palette="teal"]{--accent:#0e8a78;--c1:#0e8a78;--c2:#b5581e}
-:root[data-palette="ink"]{--accent:#3d4ba0;--c1:#3d4ba0;--c3:#b5581e}
-@media (prefers-color-scheme:dark){
-  :root[data-palette="warm"]:not([data-theme="light"]){--accent:#e07a3a;--c1:#e07a3a}
-  :root[data-palette="teal"]:not([data-theme="light"]){--accent:#24b497;--c1:#24b497;--c2:#e07a3a}
-  :root[data-palette="ink"]:not([data-theme="light"]){--accent:#7d8ceb;--c1:#7d8ceb;--c3:#e07a3a}
-}
-:root[data-theme="dark"][data-palette="warm"]{--accent:#e07a3a;--c1:#e07a3a}
-:root[data-theme="dark"][data-palette="teal"]{--accent:#24b497;--c1:#24b497;--c2:#e07a3a}
-:root[data-theme="dark"][data-palette="ink"]{--accent:#7d8ceb;--c1:#7d8ceb;--c3:#e07a3a}
+:root[data-mode="dark"]{color-scheme:dark;--paper:#14181b;--surface:#1b2024;--well:#22282d;--ink:#edefec;--ink-2:#a8b0b3;--ink-3:#8f989c;--rule:#2b3237;--grid:#20262a;--band:#14181b;--band-ink:#edefec;--band-ink-2:#a3abae;--band-rule:#2b3237;--cool:#5aa2e8;--accent:#d9813f;--warm:#e8925a;--alarm:#f2558d;--neg:#ff7a9f;--link:#7fb6ee;--neutral:#6f7a80;--c1:#d9813f;--c2:#5aa2e8;--c3:#24b497;--cx:#566067;--tip-bg:#edefec;--tip-ink:#1e272d;--go:#34c78a;--hold:#f0b429;--stop:#eb4876;--go-ink:#6fe3b2;--hold-ink:#fad16b;--stop-ink:#ff8aad;--b-cool:#5aa2e8;--b-warm:#e8925a;--b-alarm:#f2558d;--b-go:#34c78a;--b-hold:#f0b429;--b-stop:#eb4876}
 
 /* ========== 2. base ========== */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -75,7 +63,7 @@ a{color:var(--link);text-underline-offset:3px}
 .sep{height:1px;background:var(--rule);margin:8px 0}
 
 /* ========== 3. controls ========== */
-.b{border:1px solid var(--rule);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:8px;font-weight:600;font-size:14px;min-height:38px;white-space:nowrap}
+.b{border:1px solid var(--rule);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:10px;font-weight:600;font-size:14px;min-height:38px;white-space:nowrap}
 .b:hover{border-color:var(--ink-3);background:var(--well)}
 .b-wrap{white-space:normal;max-width:100%;text-align:left;line-height:1.3}
 .b-p{background:var(--ink);color:var(--paper);border-color:var(--ink)}
@@ -140,7 +128,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
 header.band{border-bottom:1px solid var(--band-rule)}
 .mast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding-block:12px}
 .mast-l{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
-.brand{font:800 20px/1 var(--f-display);letter-spacing:-.015em;color:var(--band-ink)}
+.brand{font:700 21px/1 var(--f-display);letter-spacing:-.02em;color:var(--band-ink)}
 .mast-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:13px;color:var(--band-ink-2)}
 .mast-r .b{min-height:44px}
 /* the five lights in small, one button that opens the Re-entry tab */
@@ -151,19 +139,15 @@ header.band{border-bottom:1px solid var(--band-rule)}
 .ld-green{background:var(--b-go);transform:none}
 .ld-amber{background:var(--b-hold);border-radius:0;clip-path:polygon(50% 4%,100% 96%,0 96%);transform:none}
 .ld-red{background:var(--b-stop);border-radius:2px;transform:rotate(45deg) scale(.8)}
-/* accent swatches: a quiet row at the foot of the masthead */
-.palette{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;padding-bottom:10px;margin-top:-4px}
-.palette-l{font-size:12.5px;color:var(--ink-3);margin-right:4px}
-.sw{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 10px 0 8px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink-2);font-size:12.5px;font-weight:500}
-.sw:hover{border-color:var(--ink-3);color:var(--ink)}
-.sw[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:600}
-.sw i{display:inline-block;width:9px;height:9px;border-radius:50%}
-.sw span{margin-left:3px}
-@media(pointer:coarse){.sw{min-height:44px;min-width:44px;justify-content:center}}
-@media(max-width:700px){.palette{justify-content:flex-start;margin-top:0}.sw span{display:none}.sw{padding-inline:10px}}
+/* the dark-mode switch in the masthead: a small track and knob, the page starts light */
+.b-mode{display:inline-flex;align-items:center;gap:9px;font-weight:600}
+.b-mode .trk{position:relative;width:30px;height:18px;border-radius:999px;background:var(--well);box-shadow:inset 0 0 0 1px var(--rule);flex:none}
+.b-mode .trk::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--ink-3)}
+.b-mode[aria-pressed=true] .trk{background:var(--accent);box-shadow:none}
+.b-mode[aria-pressed=true] .trk::after{left:15px;background:var(--surface)}
 /* the opening of a tab that leads with a headline in the band (Re-entry, the loading screen) */
 .hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:28px 64px;align-items:center;padding-block:40px 44px}
-.hero h1{font:800 clamp(28px,3.2vw,44px)/1.08 var(--f-display);letter-spacing:-.025em;text-wrap:balance;color:var(--band-ink)}
+.hero h1{font:700 clamp(28px,3.2vw,44px)/1.08 var(--f-display);letter-spacing:-.025em;text-wrap:balance;color:var(--band-ink)}
 .dek{margin-top:16px;font-size:17px;line-height:1.55;color:var(--band-ink-2);max-width:64ch;text-wrap:pretty}
 .hero .tgs{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:16px}
 #reentry{padding-top:0}
@@ -217,12 +201,12 @@ div.lights li .lt{grid-column:2;grid-row:1 / span 2}
 /* ========== 6. sections and headings ========== */
 .sec{padding-top:36px}
 .sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:24px;padding-bottom:12px;border-bottom:1px solid var(--ink)}
-.sh h2{font:800 30px/1.1 var(--f-display);letter-spacing:-.022em}
+.sh h2{font:700 30px/1.1 var(--f-display);letter-spacing:-.022em}
 .sh .rng{font-size:13px;color:var(--ink-2)}
 .sh-r{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 14px}
 .ft{font:700 19px/1.28 var(--f-display);letter-spacing:-.01em;text-wrap:balance;max-width:66ch}
 .ft-l{font-size:24px;line-height:1.2;letter-spacing:-.016em}
-.lead{font:800 clamp(26px,2.6vw,36px)/1.1 var(--f-display);letter-spacing:-.025em;max-width:30ch;text-wrap:balance}
+.lead{font:700 clamp(26px,2.6vw,36px)/1.1 var(--f-display);letter-spacing:-.025em;max-width:30ch;text-wrap:balance}
 .lead-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px}
 .fs{font-size:14px;color:var(--ink-2);max-width:86ch;text-wrap:pretty}
 .fs-l{font-size:16px;line-height:1.55;max-width:76ch}
@@ -304,7 +288,7 @@ div.lights li .lt{grid-column:2;grid-row:1 / span 2}
 
 /* ========== 8. cards: key figures, stats without boxes, small multiples ========== */
 .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:14px}
-.kpi{display:grid;grid-template-rows:auto auto auto 1fr;align-content:start;gap:2px;background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
+.kpi{display:grid;grid-template-rows:auto auto auto 1fr;align-content:start;gap:2px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-card);padding:16px 18px}
 .kpi dt{font-size:12.5px;line-height:1.35;color:var(--ink-2);min-height:34px}
 .kpi dd{font:700 26px/1.15 var(--f-display);letter-spacing:-.018em;white-space:nowrap;margin-top:2px}
 .kpi small{font-size:12.5px;line-height:1.35;color:var(--ink-3)}
@@ -315,7 +299,7 @@ div.lights li .lt{grid-column:2;grid-row:1 / span 2}
 @media(max-width:980px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{padding:14px}.kpi dd{font-size:24px}}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.stat{display:grid;align-content:start;gap:2px;background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:14px 16px}
+.stat{display:grid;align-content:start;gap:2px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-card);padding:14px 16px}
 .stat dt{font-size:13px;color:var(--ink-2);line-height:1.35}
 .stat dd{font:700 24px/1.2 var(--f-display);letter-spacing:-.015em}
 .stat small{font-size:13px;color:var(--ink-2)}
@@ -325,7 +309,7 @@ div.lights li .lt{grid-column:2;grid-row:1 / span 2}
 .sm4{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:1100px){.sm5{grid-template-columns:repeat(3,minmax(0,1fr))}.sm4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.sm5{grid-template-columns:repeat(2,minmax(0,1fr))}.sm{gap:10px}}
-.smp{display:grid;gap:4px;align-content:start;background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:16px}
+.smp{display:grid;gap:4px;align-content:start;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-card);padding:16px}
 .smp-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
 .smp-h b{font-weight:600}
 .smp-h span{font-size:13px;color:var(--ink-2);white-space:nowrap}
@@ -352,7 +336,7 @@ table.t{border-collapse:collapse;width:100%;min-width:var(--min,0);font-size:14p
 .t .sp{width:120px;min-width:96px;padding-block:8px 4px}
 .t .wn{white-space:nowrap}
 .t .hi{font-weight:600}
-@media (max-width:600px){.t-lab td:first-child{min-width:170px}}
+@media (max-width:600px){.t-lab td:first-child{min-width:190px}}
 /* the heat table: one cell per layer and region */
 .heat{border-collapse:separate;border-spacing:3px;width:100%;min-width:400px;font-size:14px}
 .heat th{font-weight:600;font-size:12.5px;color:var(--ink-2);text-align:center;padding:4px 6px}
@@ -470,7 +454,7 @@ table.lights td:nth-child(3) small{margin-top:6px}
 
 /* ========== 11. news ========== */
 .news{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(270px,1fr);gap:48px 64px;align-items:start}
-.news>aside{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:20px}
+.news>aside{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-card);padding:20px}
 @media(max-width:980px){.news{grid-template-columns:minmax(0,1fr)}}
 .filters{display:grid;gap:8px;margin-bottom:10px}
 .nl li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 16px;align-items:start;padding:24px 0;border-top:1px solid var(--rule)}
@@ -541,7 +525,7 @@ table.lights td:nth-child(3) small{margin-top:6px}
 .rd-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px}
 .rd-who{display:flex;gap:8px}
 .rd-lead{font:600 clamp(20px,1.9vw,26px)/1.35 var(--f-display);letter-spacing:-.012em;max-width:46ch;color:var(--ink)}
-.rd-tog{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:20px 24px;max-width:80ch}
+.rd-tog{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-card);padding:20px 24px;max-width:80ch}
 .rd-tog h4,.rd-c h4{font:700 13px/1.3 var(--f-text);letter-spacing:.01em;color:var(--ink-3);margin-bottom:8px}
 .rd-tog p{font-size:16.5px;line-height:1.6;color:var(--ink)}
 .rd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px 40px}
@@ -581,10 +565,10 @@ table.lights td:nth-child(3) small{margin-top:6px}
 .panel{display:grid;gap:30px;align-content:start}
 .ph{display:grid;gap:8px}
 .ph-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
-.ph h3{font:800 26px/1.15 var(--f-display);letter-spacing:-.02em}
+.ph h3{font:700 26px/1.15 var(--f-display);letter-spacing:-.02em}
 .ph p{font-size:16px;color:var(--ink-2);max-width:78ch;text-wrap:pretty}
 .cohead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
-.cohead h4{font:800 30px/1.1 var(--f-display);letter-spacing:-.022em}
+.cohead h4{font:700 30px/1.1 var(--f-display);letter-spacing:-.022em}
 .sliders{display:grid;gap:22px}
 .sl{display:grid;gap:6px}
 .sl-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
@@ -675,12 +659,12 @@ table.lights td:nth-child(3) small{margin-top:6px}
 
 /* ========== 16. the one-page brief: always printed on white ========== */
 .briefbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-block:16px}
-.sheet{background:#fff;color:#111318;max-width:880px;margin:0 auto 48px;padding:40px 44px;border:1px solid #e3e7ee;border-radius:12px;box-shadow:0 18px 50px rgba(17,19,24,.08);color-scheme:light;
+.sheet{background:#fff;color:#111318;max-width:880px;margin:0 auto 48px;padding:40px 44px;border:1px solid #e3e7ee;border-radius:var(--r-card);box-shadow:0 18px 50px rgba(17,19,24,.08);color-scheme:light;
   --paper:#fff;--surface:#fff;--well:#f1f3f6;--ink:#111318;--ink-2:#4b5565;--ink-3:#646d7c;--rule:#e3e7ee;--neg:#c81e52;--link:#1a5bc4;
   --c1:#1d6ae5;--cool:#1d6ae5;--warm:#d9651f;--alarm:#d1185b;--cx:#9ca6b8;
   --go:#168a5b;--hold:#c47f00;--stop:#c41c48;--go-ink:#0f6340;--hold-ink:#8a5700;--stop-ink:#9e1439}
 .sheet-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;border-bottom:2px solid var(--ink);padding-bottom:10px}
-.sheet-h b{font:800 22px var(--f-display);letter-spacing:-.015em}
+.sheet-h b{font:700 22px var(--f-display);letter-spacing:-.015em}
 .sheet-h span{font-size:13px;color:var(--ink-2)}
 .sheet-r{display:flex;align-items:flex-end;gap:16px;margin:22px 0 18px}
 .sheet-r .n{font:700 72px/.8 var(--f-display);letter-spacing:-.04em}
@@ -713,11 +697,11 @@ table.lights td:nth-child(3) small{margin-top:6px}
 
 /* ========== 17. paper: last in the file so it wins over the screen rules above ========== */
 @media print{
-  :root:root:root:root{color-scheme:light;--paper:#fff;--surface:#fff;--well:#f1f3f6;--ink:#111318;--ink-2:#4b5565;--ink-3:#646d7c;--rule:#e3e7ee;--grid:#edf0f5;
-    --band:#fff;--band-ink:#111318;--band-ink-2:#525d70;--band-rule:#e3e7ee;--warm:#d9651f;--alarm:#d1185b;--neg:#c81e52;--link:#1a5bc4;--neutral:#8b94a3;--cx:#9ca6b8;
+  :root:root:root:root{color-scheme:light;--paper:#fff;--surface:#fff;--well:#ece9e2;--ink:#1e272d;--ink-2:#4a555c;--ink-3:#5c666c;--rule:#dedad1;--grid:#e9e6df;--accent:#b5581e;--c1:#b5581e;--c2:#2a6fb0;--c3:#0f9077;--cool:#2a6fb0;
+    --band:#fff;--band-ink:#1e272d;--band-ink-2:#4d585f;--band-rule:#dedad1;--warm:#d9651f;--alarm:#d1185b;--neg:#c81e52;--link:#1a5bc4;--neutral:#8b94a3;--cx:#9ca6b8;
     --tip-bg:#111318;--tip-ink:#fff;--go:#168a5b;--hold:#c47f00;--stop:#c41c48;--go-ink:#0f6340;--hold-ink:#8a5700;--stop-ink:#9e1439;--b-go:#168a5b;--b-hold:#c47f00;--b-stop:#c41c48}
   *,*::before,*::after{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .bar,.briefbar,.foot,.rail,.mast-r,.palette,.mini,.b.oa,main .b.b-s{display:none!important}
+  .bar,.briefbar,.foot,.rail,.mast-r,.mini,.b.oa,main .b.b-s{display:none!important}
   body{background:#fff}
   .sheet{box-shadow:none;border:0;margin:0;padding:0;max-width:none}
   .tog>summary::before{display:none}
@@ -750,6 +734,12 @@ table.lights td:nth-child(3) small{margin-top:6px}
   .sheet .fine{margin-top:10px;padding-top:6px;font-size:11.5px}
 }
 @page{margin:10mm 12mm}
+
+/* ========== 18. Nordic finish: cards float a hair above the linen ========== */
+@media screen{
+  .kpi,.stat,.smp,.news>aside,.rd-tog,.tband,div.lights{box-shadow:var(--lift);border-color:color-mix(in srgb,var(--rule) 80%,transparent)}
+  :root[data-mode="dark"] .kpi,:root[data-mode="dark"] .stat,:root[data-mode="dark"] .smp,:root[data-mode="dark"] .news>aside,:root[data-mode="dark"] .rd-tog,:root[data-mode="dark"] .tband,:root[data-mode="dark"] div.lights{box-shadow:none}
+}
 </style>
 </head>
 <body>
@@ -1726,25 +1716,15 @@ function readingBlock(S) {
     (ks.length > 1 ? 'The two models write without seeing each other. ' : '') + 'A reading, not a forecast. Not investment advice.</p></div>';
   return h;
 }
-// Accent palettes: a quiet row of swatches at the foot of the masthead. A palette changes only the accent colours
-// (--cool, --c1, --c2, --c3, set in styles.css for the light and the dark page); the surfaces stay as they are, and red and green stay reserved for risk.
-var PALETTES = [
-  ['Blue', '', ['#1d6ae5', '#0f9d82', '#6d52dc']],
-  ['Warm', 'warm', ['#b5581e', '#0f9d82', '#6d52dc']],
-  ['Teal', 'teal', ['#0e8a78', '#b5581e', '#6d52dc']],
-  ['Ink', 'ink', ['#3d4ba0', '#0f9d82', '#b5581e']]
-], PAL = 0;
-function setPalette(i) {
-  var id = PALETTES[i][1], r = document.documentElement;
-  PAL = i;
-  if (id) r.setAttribute('data-palette', id); else r.removeAttribute('data-palette');
-  draw();                                                    // the charts read their colours when they are drawn
+// Light or dark: the page always starts light; the switch in the masthead turns dark mode on, and the choice is kept on this device.
+function setMode(dark) {
+  var r = document.documentElement;
+  if (dark) r.setAttribute('data-mode', 'dark'); else r.removeAttribute('data-mode');
+  try { localStorage.setItem('acm.mode', dark ? 'dark' : 'light'); } catch (e) {}
 }
-function PALETTE_ROW() {
-  return '<div class="palette" role="group" aria-label="Accent colour"><span class="palette-l" aria-hidden="true">Accent</span>' + each(PALETTES, function (p, i) {
-    return '<button type="button" class="sw" data-a="' + act(function () { setPalette(i); }) + '" data-k="sw-' + i + '" aria-pressed="' + (i === PAL) + '" aria-label="' + p[0] + ' accent" title="' + p[0] + ' accent">' +
-      p[2].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '<span>' + p[0] + '</span></button>';
-  }) + '</div>';
+function MODE_BTN() {
+  var d = isDark();
+  return '<button type="button" class="b b-mode" data-a="' + act(function () { setMode(!isDark()); }) + '" data-k="mode" aria-pressed="' + d + '"><span class="trk" aria-hidden="true"></span>Dark mode</button>';
 }
 // Page views: title band with the thermal strip, window bar, markets, temperature, news, macro, footer.
 var INTRO = true;
@@ -1853,8 +1833,8 @@ function bandView(S, v) {
     (staleDays() ? ' <b class="stale">That is ' + staleDays() + ' days old: the daily update has not arrived.</b>' : '') : '', RE = reData();
   var mini = RE ? '<button type="button" class="mini" data-a="' + act(function () { setView('reentry'); }) + '" data-k="mini" aria-label="Re-entry lights, week to ' + ldate(RE.week_ending, false) + ': ' + countsShort(RE) + '. Open the Re-entry tab">' +
     each(RE.signals, function (s) { return '<i class="ld ld-' + (LT[s.status] ? s.status : 'none') + '" title="' + LIGHT[s.id].short + ': ' + (LT[s.status] || 'no reading') + '"></i>'; }) + '<span>Lights, week to ' + ldate(RE.week_ending, false) + '</span></button>' : '';
-  return '<header class="band"><div class="wrap"><div class="mast"><div class="mast-l"><div class="brand">AI Cycle Monitor</div>' + mini + '</div><div class="mast-r"><span role="status">' + (st + (st && LIVE_MSG ? ' ' : '') + LIVE_MSG) + '</span>' + btn(v.doUpdate, 'b', 'Refresh data', 'refresh') +
-    btn(function () { C.setState({ brief: true }); window.scrollTo(0, 0); }, 'b b-p', 'One-page brief', 'brief') + '</div></div>' + PALETTE_ROW() + '</div></header>';
+  return '<header class="band"><div class="wrap"><div class="mast"><div class="mast-l"><div class="brand">AI Cycle Monitor</div>' + mini + '</div><div class="mast-r"><span role="status">' + (st + (st && LIVE_MSG ? ' ' : '') + LIVE_MSG) + '</span>' + MODE_BTN() + btn(v.doUpdate, 'b', 'Refresh data', 'refresh') +
+    btn(function () { C.setState({ brief: true }); window.scrollTo(0, 0); }, 'b b-p', 'One-page brief', 'brief') + '</div></div></div></header>';
 }
 function barView(S, v) {
   var pv = perValue(S), last = LIVE ? lastClose() : '2026-12-08';
@@ -1874,7 +1854,7 @@ function layerMiniOpt(P, id, name, yr) {
     yfmt: function (y) { return num(y - 100, 0); }, vfmt: function (y) { return num(y - 100); },
     series: [{ name: 'All stocks', data: P.all.map(r2), color: k.cx, width: 1.5 }, { name: name, data: P.by[id].map(r2), color: k.c1, width: 2.25, dot: true }], refs: [{ y: 100 }] });
 }
-function isDark() { var t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); }
+function isDark() { return document.documentElement.getAttribute('data-mode') === 'dark'; }
 function tint(x, mx) {
   if (x == null) return '';
   var a = Math.min(1, Math.abs(x) / mx), p = Math.round(10 + a * (isDark() ? 58 : 62));      // capped so the page ink keeps 4.5:1 on the strongest cell
@@ -2713,7 +2693,7 @@ function adList() {
   return l;
 }
 // Entravision, the readers' own company, is drawn in the page's ink: near black on the light page, near white on the dark one
-function adCol(a) { return a.id === 'EVC' ? (isDark() ? '#f2f4f8' : '#111318') : AD_COL[a.id] || 'var(--c1)'; }
+function adCol(a) { return a.id === 'EVC' ? (isDark() ? '#edefec' : '#1e272d') : AD_COL[a.id] || 'var(--c1)'; }
 function adName(a) { return a.id === 'EVC' ? 'Entravision' : a.name; }
 function adOn(S, key, list) {
   var on = S[key];
@@ -2837,19 +2817,25 @@ function adtechSection(S, v) {
 function adnewsSection(S, v) {
   var all = adNewsItems(), h = '<section class="sec wrap" id="adnews">' + secHead(S, 'adnews', 'AdTech news', NEWS && NEWS.adtech ? tag('live', 'Live, ' + NEWS.adtech.sources.filter(function (s) { return s.ok; }).length + ' of ' + NEWS.adtech.sources.length + ' feeds, updated ' + ago(NEWS.asof_utc, Date.now())) : tag('sample', 'Not loaded'), { noToggle: 1 }) + '<div class="stack">';
   if (!all.length) return h + '<p class="fs">The ad-tech news is not in the data file yet. It arrives with the next daily run.</p></div></section>';
-  var tp = S.adt || 'all', co = S.adc || 'all';
+  var tp = S.adt || 'all', co = S.adc || 'all', sr = S.ads || 'all';
   function cnt(f) { return all.filter(f).length; }
   var topics = []; all.forEach(function (i) { if (topics.indexOf(i.topic) < 0) topics.push(i.topic); });
   var cos = []; all.forEach(function (i) { if (i.co && cos.indexOf(i.co) < 0) cos.push(i.co); });
   cos.sort(function (a, b) { return cnt(function (i) { return i.co === b; }) - cnt(function (i) { return i.co === a; }); });
-  var list = all.filter(function (i) { return (tp === 'all' || i.topic === tp) && (co === 'all' || i.co === co); });
+  var srcs = []; all.forEach(function (i) { if (srcs.indexOf(i.source) < 0) srcs.push(i.source); });
+  srcs.sort(function (a, b) { return cnt(function (i) { return i.source === b; }) - cnt(function (i) { return i.source === a; }); });
+  var list = all.filter(function (i) { return (tp === 'all' || i.topic === tp) && (co === 'all' || i.co === co) && (sr === 'all' || i.source === sr); });
   var byT = topics.map(function (t) { return [t, cnt(function (i) { return i.topic === t; })]; }).sort(function (a, b) { return b[1] - a[1]; });
   h += '<div class="stack-s"><h3 class="ft lead">' + all.length + ' ad-tech headlines in the last 60 days; the most covered company is ' + esc(cos[0] || '–') + '</h3><p class="fs fs-l">' +
     byT.slice(0, 3).map(function (t) { return esc(t[0]) + ' ' + t[1]; }).join(', ') + ' are the largest themes. Headlines are tagged by a rule on their words, not read by a model.</p>' +
     '<div class="filters">' + pills([{ id: 'all', label: 'All themes', on: tp === 'all', n: all.length, pick: function () { C.setState({ adt: 'all' }); } }].concat(byT.map(function (t) { return { id: t[0], label: esc(t[0]), on: tp === t[0], n: t[1], pick: function () { C.setState({ adt: t[0] }); } }; })), 'adt') +
-    pills([{ id: 'all', label: 'All companies', on: co === 'all', pick: function () { C.setState({ adc: 'all' }); } }].concat(cos.slice(0, 12).map(function (c) { return { id: c, label: esc(c), on: co === c, n: cnt(function (i) { return i.co === c; }), pick: function () { C.setState({ adc: c }); } }; })), 'adc') + '</div></div>';
-  h += list.length ? adNewsList(list.slice(0, 40), Date.now()) : '<p class="fs">No headlines match this filter.</p>';
-  h += '<p class="note">Sources: ' + NEWS.adtech.sources.map(function (s) { return esc(s.source) + (s.ok ? '' : ' (no answer)'); }).join(', ') + '. Headlines open the original article; those found through Google News pass through its redirect.</p>';
+    pills([{ id: 'all', label: 'All companies', on: co === 'all', pick: function () { C.setState({ adc: 'all' }); } }].concat(cos.slice(0, 12).map(function (c) { return { id: c, label: esc(c), on: co === c, n: cnt(function (i) { return i.co === c; }), pick: function () { C.setState({ adc: c }); } }; })), 'adc') +
+    pills([{ id: 'all', label: 'All sources', on: sr === 'all', pick: function () { C.setState({ ads: 'all' }); } }].concat(srcs.slice(0, 12).map(function (c) { return { id: c, label: esc(c), on: sr === c, n: cnt(function (i) { return i.source === c; }), pick: function () { C.setState({ ads: c }); } }; })), 'ads') + '</div></div>';
+  h += list.length ? adNewsList(list.slice(0, 60), Date.now()) : '<p class="fs">No headlines match this filter.</p>';
+  var fs = NEWS.adtech.sources, okA = fs.filter(function (s) { return s.ok && s.n > 0; }).length;
+  h += '<div class="togs">' + tog(S, 'adnews:feeds', 'Where the ad-tech news comes from', okA + ' of ' + fs.length + ' feeds answered; ' + all.length + ' headlines kept', function () {
+    return table(['Feed', ['Articles read', 'r'], ['Kept as ad-tech news', 'r'], 'Status'], fs.map(function (s) { return [esc(s.source), s.n == null ? '–' : s.n, s.kept == null ? '–' : s.kept, s.ok && s.n > 0 ? chip('Answered', 'cool') : chip('No answer', 'alarm')]; }), { min: 520 }) +
+      '<p class="note">Trade press for programmatic, connected TV and mobile apps, plus Google News searches for the listed companies and for mobile user acquisition. A headline is kept when it names one of the companies or uses ad-tech words; a rule tags its theme and company. Headlines open the original article; those found through Google News pass through its redirect.</p>'; }) + '</div>';
   return h + '</div></section>';
 }
 
@@ -3811,12 +3797,12 @@ window.addEventListener('resize', function () { var ts = APP && APP.querySelecto
 // Paper has no toggles: print the open tab with its breakdowns open, then put the page back as it was.
 var PRINT_THEME;
 window.addEventListener('beforeprint', function () {
-  var r = document.documentElement; PRINT_THEME = r.getAttribute('data-theme');
-  if (isDark()) r.setAttribute('data-theme', 'light');
+  var r = document.documentElement; PRINT_THEME = r.getAttribute('data-mode');
+  if (isDark()) r.removeAttribute('data-mode');
   if (LOADING || C.state.brief || PRINTING) return; PRINTING = true; draw(); });
 window.addEventListener('afterprint', function () {
   var r = document.documentElement;
-  if (PRINT_THEME === undefined) { /* no print in progress */ } else if (PRINT_THEME === null) r.removeAttribute('data-theme'); else r.setAttribute('data-theme', PRINT_THEME);
+  if (PRINT_THEME === undefined) { /* no print in progress */ } else if (PRINT_THEME === null) r.removeAttribute('data-mode'); else r.setAttribute('data-mode', PRINT_THEME);
   PRINT_THEME = undefined;
   if (!PRINTING) return; PRINTING = false; draw(); });
 function draw() {
@@ -3861,9 +3847,8 @@ document.addEventListener('mouseout', function (e) {
   var p = e.target.closest && e.target.closest('#strip');
   if (p && !p.contains(e.relatedTarget)) { p.querySelector('.sx').hidden = true; p.querySelector('.stip').hidden = true; }
 });
-// follow the viewer's theme, and redraw charts once the web fonts are in
-new MutationObserver(function () { if (!LOADING) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'), onMq = function () { if (!LOADING) draw(); }; if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq); }
+// redraw when the reader switches light or dark (charts read their colours when drawn), and once the web fonts are in
+new MutationObserver(function () { if (!LOADING) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (EC.length) { disposeCharts(); mountCharts(); } });
 window.__ecLate = function () { if (!LOADING) { disposeCharts(); mountCharts(); } };
 draw();
