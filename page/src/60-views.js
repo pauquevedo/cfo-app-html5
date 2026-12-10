@@ -268,13 +268,13 @@ function newsSection(S, v, X) {
   var pool = newsPool(S), ref = Math.max(Date.now(), Date.parse(NEWS.asof_utc)), nl = S.nl || 'all', nr = S.nr || 'all';      // ages are counted from the reader's clock
   function cnt(key, val) { return pool.filter(function (p) { return p.i[key] === val; }).length; }
   var list = pool.filter(function (p) { return (nl === 'all' || p.i.layer === nl) && (nr === 'all' || p.i.region === nr); });
-  var okN = NEWS.sources.filter(function (s) { return s.ok && s.n > 0; }).length, rest = list.slice(5, 60);
+  var okN = NEWS.sources.filter(function (s) { return s.ok && s.n > 0; }).length, rest = list.slice(20, 80);
   var h = open + secHead(S, 'news', 'News', tag('live', 'Live, ' + okN + ' of ' + NEWS.sources.length + ' feeds, updated ' + ago(NEWS.asof_utc, Date.now())), { rng: v.winRange }) + '<div class="stack"><div class="news"><div class="stack-s">';
   h += '<h3 class="ft ft-l">Top developments, ' + v.winLabel + '</h3><p class="fs">' + pool.length + ' articles about the AI value chain in this period, ranked by a rule; no model reads them yet.</p>' + qNews(S, pool);
   h += '<div class="filters">' + pills([{ id: 'all', label: 'All layers', on: nl === 'all', n: pool.length, pick: function () { C.setState({ nl: 'all' }); } }].concat(NL.map(function (l) { return { id: l, label: l, on: nl === l, n: cnt('layer', l), pick: function () { C.setState({ nl: l }); } }; }).filter(function (p) { return p.n; })), 'nl');
   h += pills([{ id: 'all', label: 'All regions', on: nr === 'all', pick: function () { C.setState({ nr: 'all' }); } }].concat(NR.map(function (r) { return { id: r, label: r, on: nr === r, n: cnt('region', r), pick: function () { C.setState({ nr: r }); } }; }).filter(function (p) { return p.n; })), 'nr') + '</div>';
   if (!list.length) h += '<p class="fs">No articles match this filter in this period. Choose a longer period or “All layers”.</p>';
-  else h += '<ol class="nl">' + list.slice(0, 5).map(function (p, q) {
+  else h += '<ol class="nl">' + list.slice(0, 20).map(function (p, q) {
     var i = p.i;
     var pic = i.img && /^https:\/\//.test(i.img) ? '<a class="pic" href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="' + esc(i.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="var l=this.closest(\'li\');if(l){l.classList.remove(\'has-pic\');var c=l.querySelector(\'.credit\');if(c)c.remove();}this.parentNode.remove()"></a>' : '';
     return '<li' + (pic ? ' class="has-pic"' : '') + '><span class="rk">' + (q + 1) + '</span>' + pic + '<div><a class="hd" href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '</a>' +
@@ -284,7 +284,7 @@ function newsSection(S, v, X) {
     return '<div><time>' + w.d + '</time><b>' + w.e + '</b><p class="ex">' + w.c + '</p><p>' + w.y + '</p></div>';
   }) + '</div></aside></div>';
   var T = [];
-  if (rest.length) T.push(tog(S, 'news:more', 'More articles, in ranked order', rest.length + ' more ' + perWords(S).news + (list.length > 60 ? ', of ' + list.length + ' that match' : ''), function () {
+  if (rest.length) T.push(tog(S, 'news:more', 'More articles, in ranked order', rest.length + ' more ' + perWords(S).news + (list.length > 80 ? ', of ' + list.length + ' that match' : ''), function () {
     return '<div class="nmore">' + rest.map(function (p) { var i = p.i; return '<div class="nm"><span>' + ago(i.date, ref) + '</span><a href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '</a><span>' + esc(i.source) + '</span></div>'; }).join('') + '</div>' +
       '<p class="note">Headlines open the original article in a new tab; those found through Google News pass through its redirect. The filters above apply to this list too.</p>'; }));
   T.push(tog(S, 'news:feeds', 'Where the news comes from, and how it is ranked', okN + ' of ' + NEWS.sources.length + ' feeds answered; ' + pool.length + ' articles in this period', function () {

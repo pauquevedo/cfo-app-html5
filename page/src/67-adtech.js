@@ -116,19 +116,97 @@ function evcPeersBlock(S, v) {
   return '<div class="stack-s"><h3 class="ft ft-l">Entravision against each ad-tech company, ' + v.winLabel + '</h3>' + adRead(S, R) +
     '<p class="fs">Tap a name to show or hide it; the choice is shared with the AdTech tab. Change since the start of the period, local currency, dividends included.</p>' + adPicker(S, 'adsel', list) + R.html + '</div>';
 }
+// ---------- AdTech: the sector against the market and the other sectors ----------
+var AD_SECT = [['XLK', 'Technology'], ['IGV', 'Software'], ['XLC', 'Communication services'], ['XLY', 'Consumer discretionary'], ['XLF', 'Financials'], ['XLV', 'Health care'], ['XLI', 'Industrials'], ['XLE', 'Energy'], ['XLP', 'Consumer staples'], ['XLU', 'Utilities']];
+function adPeers() { return aGroup('adtech'); }
+function adAvg(list, S) { return avgOf(list, function (a) { return aCh(a, S); }); }
+function adCompare(S, v) {
+  var ad = adPeers(), tv = aGroup('media'), aiC = avgOf(v.cos, function (m) { return m.chg; });
+  var rows = [{ id: 'ad', l: '<b>Ad tech, equal weight</b>', v: adAvg(ad, S), c: 'var(--c1)' }, { id: 'ai', l: 'AI basket', v: aiC, c: 'var(--c2)' }, { id: 'tv', l: 'Broadcast and radio', v: adAvg(tv, S), c: 'var(--c3)' }];
+  [['SPY', 'S&P 500'], ['RSP', 'S&P 500, equal weight'], ['QQQ', 'Nasdaq 100']].forEach(function (x) { var a = asset(x[0]); if (a) rows.push({ id: x[0], l: x[1], v: aCh(a, S), c: 'var(--ink-2)' }); });
+  AD_SECT.forEach(function (x) { var a = asset(x[0]); if (a) rows.push({ id: x[0], l: x[1], v: aCh(a, S), c: 'var(--cx)', sect: 1 }); });
+  rows = rows.filter(function (r) { return fin(r.v); }).sort(function (a, b) { return b.v - a.v; });
+  var adR = rows.filter(function (r) { return r.id === 'ad'; })[0], sects = rows.filter(function (r) { return r.sect || r.id === 'ad'; }), rank = sects.indexOf(adR) + 1, sp = rows.filter(function (r) { return r.id === 'SPY'; })[0];
+  return { rows: rows, ad: adR, rank: rank, n: sects.length, sp: sp };
+}
+function adCompareBlock(S, v, C0) {
+  if (!C0.ad) return '';
+  var t = 'Ad tech ranks ' + C0.rank + ' of ' + C0.n + ' against the US sectors ' + perTxt(S);
+  var gap = C0.sp ? C0.ad.v - C0.sp.v : null;
+  var p = 'The ' + adPeers().length + ' listed ad-tech companies, equal weight, ' + moved(C0.ad.v) + (C0.sp ? '; the S&P 500 ' + moved(C0.sp.v) + ', a gap of ' + (gap > 0 ? '+' : gap < 0 ? '−' : '') + Math.abs(gap).toFixed(1) + ' percentage points' : '') + '. Sectors are the SPDR sector funds; software is iShares IGV.';
+  return '<div class="stack-s"><h3 class="ft ft-l">' + t + '</h3><p class="fs">' + p + '</p>' +
+    dbars(C0.rows.map(function (r) { return { l: r.l, v: r.v, t: chg(r.v, dg(r.v)), c: r.c }; }), { lw: 210, vw: 66 }) +
+    '<p class="note">Change since the start of the period, dividends included, follows the Period menu. Ad tech in the accent colour; the AI basket and Entravision’s broadcast peers for reference; market indices in dark grey; sectors in light grey.</p></div>';
+}
+function adPathsBlock(S, v) {
+  var ad = adPeers(), tv = aGroup('media'), g = { ad: ad.map(function (m) { return mem(m, S); }), ai: v.cos, spx: [mem(asset('SPY'), S)], sw: [mem(asset('IGV'), S)], tv: tv.map(function (m) { return mem(m, S); }) };
+  if (Object.keys(g).some(function (k) { return !g[k].length || !g[k][0] || !g[k][0].lv; })) return '';
+  var P = groupPaths(S, g); if (!P) return '';
+  var lines = function (k) { return [{ k: 'sw', name: 'Software', color: k.cx, width: 1.5, dash: true }, { k: 'tv', name: 'Broadcast and radio', color: k.c3, width: 1.5 }, { k: 'spx', name: 'S&P 500', color: k.ink, width: 1.75, end: true }, { k: 'ai', name: 'AI basket', color: k.c2, width: 2, end: true }, { k: 'ad', name: 'Ad tech', color: k.c1, width: 3, end: true }]; };
+  var last = function (k) { var a = P.by[k]; for (var i = a.length - 1; i >= 0; i--) if (a[i] != null) return a[i] - 100; return null; }, ae = last('ad'), se = last('spx');
+  var title = fin(ae) && fin(se) ? (ae > se ? 'Ad tech has run ahead of the S&P 500 ' : 'Ad tech has fallen behind the S&P 500 ') + perTxt(S) + ': ' + adSg(ae) + ' against ' + adSg(se) : 'Ad tech against the market ' + perTxt(S);
+  return fig('adpaths', title, { hx: 'h3', big: 1, h: 360, sub: 'Each line starts at 0 at the start of the period; equal-weight baskets; software dashed. ' + tag('live', 'Live: Yahoo Finance'),
+    opt: function () { return pathsOpt(P, lines(tok()), { right: 70 }); }, tbl: pathsTbl(P, lines({}).reverse()) });
+}
+// How rough the ride is: volatility, distance from the peak and the share of companies above their 200-session average.
+function adRiskBlock() {
+  var ad = adPeers(), tv = aGroup('media');
+  function grpRow(name, list) {
+    return [name, chgOr(avgOf(list, function (a) { return a.ch && a.ch.y1; })), pctOr(medianOf(list.map(function (a) { return a.vol; }))), chgOr(medianOf(list.map(function (a) { return a.dd; }))),
+      list.length ? Math.round(list.filter(function (a) { return fin(a.ma200) && a.ma200 > 0; }).length / list.length * 100) + '% of ' + list.length : '–'];
+  }
+  function oneRow(id, name) { var a = asset(id); return a ? [name, chgOr(a.ch && a.ch.y1), pctOr(a.vol), chgOr(a.dd), fin(a.ma200) ? (a.ma200 > 0 ? 'Above' : 'Below') + ' (' + num(a.ma200, 1) + ')' : '–'] : null; }
+  var rows = [grpRow('<b>Ad tech</b> (median of ' + ad.length + ')', ad), grpRow('Broadcast and radio (median of ' + tv.length + ')', tv)];
+  [['SPY', 'S&P 500'], ['QQQ', 'Nasdaq 100']].concat(AD_SECT).forEach(function (x) { var r = oneRow(x[0], x[1]); if (r) rows.push(r); });
+  var adVol = medianOf(ad.map(function (a) { return a.vol; })), sp = asset('SPY'), k = sp && fin(sp.vol) && fin(adVol) ? adVol / sp.vol : null;
+  var t = fin(k) ? 'A typical ad-tech stock swings ' + k.toFixed(1) + ' times as much as the S&P 500' : 'How rough the ride is';
+  return '<div class="stack-s"><h3 class="ft ft-l">' + t + '</h3><p class="fs">One year of daily moves. For ad tech and broadcast, the middle company of the group, so one outlier does not set the number.</p>' +
+    table(['Group', ['One year', 'r'], ['Volatility, a year', 'r'], ['From its peak', 'r'], ['Above its 200-session average', 'r']], rows, { min: 640, cls: 't-lab' }) +
+    '<p class="note">Volatility: the annualised standard deviation of daily returns. From its peak: the fall from the highest close in the data. For ad tech and broadcast, the last column counts the companies above their 200-session average; for a fund, it shows the fund’s own distance from it, in percent.</p></div>';
+}
+function adSg(x) { return (x > 0.05 ? '+' : x < -0.05 ? '−' : '') + Math.abs(x).toFixed(1) + '%'; }
+function chgOr(x) { return fin(x) ? chg(x, dg(x)) : '–'; }
+function pctOr(x) { return fin(x) ? x.toFixed(0) + '%' : '–'; }
+// Valuation, growth and margins, company by company, against the market's and the sectors' P/E.
+function adValBlock() {
+  var V = LIVE && LIVE.adtech_val;
+  if (!V || !V.stocks || !V.stocks.length) return '<div class="stack-s"><h3 class="ft ft-l">Valuation, growth and margins</h3><p class="fs">The company figures are not in the data file yet. They arrive with the next daily run.</p></div>';
+  var byId = {}; adList().forEach(function (a) { byId[a.id] = a; });
+  var rows = V.stocks.slice().sort(function (a, b) { return (b.mcap || 0) - (a.mcap || 0); });
+  function x(v, d) { return fin(v) ? v.toFixed(d == null ? 1 : d) + '×' : '–'; }
+  function p(v) { return fin(v) ? chg(v, 0) : '–'; }
+  var peers = rows.filter(function (r) { return r.sym !== 'EVC'; });
+  function med(f) { return medianOf(peers.map(f)); }
+  var r40 = function (r) { return fin(r.rev_g) && fin(r.fcf_m) ? r.rev_g + r.fcf_m : null; };
+  var body = rows.map(function (r) {
+    var a = byId[r.sym], nm = a ? adName(a) : r.sym;
+    return [(r.sym === 'EVC' ? '<b>' + esc(nm) + '</b>' : esc(nm)), fin(r.mcap) ? '$' + (r.mcap >= 10 ? r.mcap.toFixed(0) : r.mcap.toFixed(1)) + 'bn' : '–', x(r.pe_fwd), x(r.ev_rev), x(r.ev_ebitda), p(r.rev_g), p(r.om), p(r.fcf_m), p(r40(r)), a && a.ch ? chgOr(a.ch.y1) : '–'];
+  });
+  body.push({ grp: 'Middle company of the ' + peers.length + ' peers, Entravision not included' });
+  body.push(['Median', '–', x(med(function (r) { return r.pe_fwd; })), x(med(function (r) { return r.ev_rev; })), x(med(function (r) { return r.ev_ebitda; })), p(med(function (r) { return r.rev_g; })), p(med(function (r) { return r.om; })), p(med(function (r) { return r.fcf_m; })), p(med(r40)), chgOr(medianOf(peers.map(function (r) { return byId[r.sym] && byId[r.sym].ch && byId[r.sym].ch.y1; })))]);
+  var mPe = med(function (r) { return r.pe_fwd; }), spF = (V.funds || []).filter(function (f) { return f.sym === 'SPY'; })[0];
+  var t = fin(mPe) && spF && fin(spF.pe_ttm) ? 'The middle ad-tech company trades at ' + mPe.toFixed(1) + '× next year’s earnings; the S&P 500 at ' + spF.pe_ttm.toFixed(1) + '× the last twelve months' : 'Valuation, growth and margins';
+  var names = { SPY: 'S&P 500', QQQ: 'Nasdaq 100' }; AD_SECT.forEach(function (s) { names[s[0]] = s[1]; });
+  var fr = (V.funds || []).filter(function (f) { return fin(f.pe_ttm); }).sort(function (a, b) { return b.pe_ttm - a.pe_ttm; });
+  var mx = Math.max.apply(null, fr.map(function (f) { return f.pe_ttm; }).concat([1]));
+  return '<div class="stack-s"><h3 class="ft ft-l">' + t + '</h3><p class="fs">Company figures from Yahoo Finance, last twelve months unless the column says otherwise. “Growth + FCF margin” adds revenue growth and free-cash-flow margin: above 40 is the usual bar for a healthy software business.</p>' +
+    table(['Company', ['Market value', 'r'], ['P/E, next year', 'r'], ['EV / sales', 'r'], ['EV / EBITDA', 'r'], ['Revenue growth', 'r'], ['Operating margin', 'r'], ['FCF margin', 'r'], ['Growth + FCF margin', 'r'], ['Share price, one year', 'r']], body, { min: 980, cls: 't-lab' }) +
+    (fr.length ? '<h4 class="ft">Price to the last twelve months’ earnings, the market and the sectors</h4>' + hbars(fr.map(function (f) { return { l: esc(names[f.sym] || f.sym), v: f.pe_ttm, t: f.pe_ttm.toFixed(1) + '×', c: f.sym === 'SPY' || f.sym === 'QQQ' ? 'var(--ink-2)' : 'var(--cx)' }; }), { lw: 210, vw: 60, max: mx }) + '<p class="note">Trailing P/E of each fund as Yahoo Finance reports it, ' + sdate(V.asof) + '. A dash means Yahoo has no figure (no earnings, or not reported).</p>' : '') + '</div>';
+}
 function adtechSection(S, v) {
   var list = adList();
   var h = '<section class="sec wrap" id="adtech">' + secHead(S, 'adtech', 'AdTech', LIVE ? tag('live', 'Live, closes to ' + ldate(pxDate())) : tag('sample', 'Not loaded'), { rng: v.winRange, noToggle: 1 }) + '<div class="stack">';
   if (list.length < 2) return h + '<p class="fs">The data file carries no ad-tech prices yet.</p></div></section>';
-  var R = adBars(S, 'adsel', list);
-  h += '<div class="stack-s"><h3 class="ft lead">Listed ad tech, ' + v.winLabel + '</h3>' + adRead(S, R) +
-    '<p class="fs">DSPs, SSPs, mobile ad networks and SDKs, with Entravision. Google and Meta are left out: their size would drown the rest.</p>' + adKpis(S, list) + '</div>';
+  var C0 = adCompare(S, v), R = adBars(S, 'adsel', list);
+  var lead = C0.ad ? 'Ad tech ' + moved(C0.ad.v) + ' ' + perTxt(S) + (C0.sp ? ', against ' + adSg(C0.sp.v) + ' for the S&P 500' : '') : 'Listed ad tech, ' + v.winLabel;
+  h += '<div class="stack-s"><h3 class="ft lead">' + lead + '</h3><p class="fs fs-l">DSPs, SSPs, mobile ad networks and SDKs, measured against the market, the US sectors and the AI basket. Google and Meta are left out: their size would drown the rest.</p>' + adKpis(S, list) + '</div>';
+  h += '<div class="g21"><div>' + adPathsBlock(S, v) + '</div>' + adCompareBlock(S, v, C0) + '</div>';
+  h += adRiskBlock();
+  h += adValBlock();
   h += adReading(S);
-  h += '<div class="stack-s"><h3 class="ft ft-l">Pick the companies</h3><p class="fs">Each company keeps its colour in both charts below. The choice is kept while you move between tabs.</p>' + adPicker(S, 'adsel', list) + '</div>';
+  h += '<div class="stack-s"><h3 class="ft ft-l">Company by company</h3>' + adRead(S, R) + '<p class="fs">Tap a name to show or hide it in both charts below; each company keeps its colour. The choice is kept while you move between tabs.</p>' + adPicker(S, 'adsel', list) + '</div>';
   h += '<div class="g21"><div>' + adLine(S, 'adsel', list) + '</div><div class="stack-s"><h3 class="ft">Change ' + perTxt(S) + '</h3>' + R.html + '<p class="note">Follows the Period menu. Equal-weight average of the peers shown, Entravision not included in it.</p></div></div>';
-  var items = adNewsItems();
-  if (items.length) h += '<div class="stack-s"><div class="rd-top"><h3 class="ft ft-l">Latest in ad tech</h3>' + btn(function () { setView('adnews'); }, 'b b-s', 'All ad-tech news', 'go-adnews', false) + '</div>' + adNewsList(items.slice(0, 5), Date.now()) + '</div>';
-  h += '<p class="note">Yahoo Finance closes; headlines from AdExchanger, Digiday, Adweek and Google News. Not investment advice.</p>';
+  h += '<p class="note">Prices: Yahoo Finance daily closes. Company figures: Yahoo Finance. The headlines are on the AdTech news tab. Not investment advice.</p>';
   return h + '</div></section>';
 }
 function adnewsSection(S, v) {
