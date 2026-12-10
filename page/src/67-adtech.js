@@ -10,7 +10,7 @@ function adList() {
   return l;
 }
 // Entravision, the readers' own company, is drawn in the page's ink: near black on the light page, near white on the dark one
-function adCol(a) { return a.id === 'EVC' ? (isDark() ? '#f2f4f8' : '#111318') : AD_COL[a.id] || 'var(--c1)'; }
+function adCol(a) { return a.id === 'EVC' ? (isDark() ? '#edefec' : '#1e272d') : AD_COL[a.id] || 'var(--c1)'; }
 function adName(a) { return a.id === 'EVC' ? 'Entravision' : a.name; }
 function adOn(S, key, list) {
   var on = S[key];

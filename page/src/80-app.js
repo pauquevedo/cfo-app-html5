@@ -84,12 +84,12 @@ window.addEventListener('resize', function () { var ts = APP && APP.querySelecto
 // Paper has no toggles: print the open tab with its breakdowns open, then put the page back as it was.
 var PRINT_THEME;
 window.addEventListener('beforeprint', function () {
-  var r = document.documentElement; PRINT_THEME = r.getAttribute('data-theme');
-  if (isDark()) r.setAttribute('data-theme', 'light');
+  var r = document.documentElement; PRINT_THEME = r.getAttribute('data-mode');
+  if (isDark()) r.removeAttribute('data-mode');
   if (LOADING || C.state.brief || PRINTING) return; PRINTING = true; draw(); });
 window.addEventListener('afterprint', function () {
   var r = document.documentElement;
-  if (PRINT_THEME === undefined) { /* no print in progress */ } else if (PRINT_THEME === null) r.removeAttribute('data-theme'); else r.setAttribute('data-theme', PRINT_THEME);
+  if (PRINT_THEME === undefined) { /* no print in progress */ } else if (PRINT_THEME === null) r.removeAttribute('data-mode'); else r.setAttribute('data-mode', PRINT_THEME);
   PRINT_THEME = undefined;
   if (!PRINTING) return; PRINTING = false; draw(); });
 function draw() {
@@ -134,9 +134,8 @@ document.addEventListener('mouseout', function (e) {
   var p = e.target.closest && e.target.closest('#strip');
   if (p && !p.contains(e.relatedTarget)) { p.querySelector('.sx').hidden = true; p.querySelector('.stip').hidden = true; }
 });
-// follow the viewer's theme, and redraw charts once the web fonts are in
-new MutationObserver(function () { if (!LOADING) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'), onMq = function () { if (!LOADING) draw(); }; if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq); }
+// redraw when the reader switches light or dark (charts read their colours when drawn), and once the web fonts are in
+new MutationObserver(function () { if (!LOADING) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (EC.length) { disposeCharts(); mountCharts(); } });
 window.__ecLate = function () { if (!LOADING) { disposeCharts(); mountCharts(); } };
 draw();

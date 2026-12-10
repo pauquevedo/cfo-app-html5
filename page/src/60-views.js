@@ -18,25 +18,15 @@ function readingBlock(S) {
     (ks.length > 1 ? 'The two models write without seeing each other. ' : '') + 'A reading, not a forecast. Not investment advice.</p></div>';
   return h;
 }
-// Accent palettes: a quiet row of swatches at the foot of the masthead. A palette changes only the accent colours
-// (--cool, --c1, --c2, --c3, set in styles.css for the light and the dark page); the surfaces stay as they are, and red and green stay reserved for risk.
-var PALETTES = [
-  ['Blue', '', ['#1d6ae5', '#0f9d82', '#6d52dc']],
-  ['Warm', 'warm', ['#b5581e', '#0f9d82', '#6d52dc']],
-  ['Teal', 'teal', ['#0e8a78', '#b5581e', '#6d52dc']],
-  ['Ink', 'ink', ['#3d4ba0', '#0f9d82', '#b5581e']]
-], PAL = 0;
-function setPalette(i) {
-  var id = PALETTES[i][1], r = document.documentElement;
-  PAL = i;
-  if (id) r.setAttribute('data-palette', id); else r.removeAttribute('data-palette');
-  draw();                                                    // the charts read their colours when they are drawn
+// Light or dark: the page always starts light; the switch in the masthead turns dark mode on, and the choice is kept on this device.
+function setMode(dark) {
+  var r = document.documentElement;
+  if (dark) r.setAttribute('data-mode', 'dark'); else r.removeAttribute('data-mode');
+  try { localStorage.setItem('acm.mode', dark ? 'dark' : 'light'); } catch (e) {}
 }
-function PALETTE_ROW() {
-  return '<div class="palette" role="group" aria-label="Accent colour"><span class="palette-l" aria-hidden="true">Accent</span>' + each(PALETTES, function (p, i) {
-    return '<button type="button" class="sw" data-a="' + act(function () { setPalette(i); }) + '" data-k="sw-' + i + '" aria-pressed="' + (i === PAL) + '" aria-label="' + p[0] + ' accent" title="' + p[0] + ' accent">' +
-      p[2].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '<span>' + p[0] + '</span></button>';
-  }) + '</div>';
+function MODE_BTN() {
+  var d = isDark();
+  return '<button type="button" class="b b-mode" data-a="' + act(function () { setMode(!isDark()); }) + '" data-k="mode" aria-pressed="' + d + '"><span class="trk" aria-hidden="true"></span>Dark mode</button>';
 }
 // Page views: title band with the thermal strip, window bar, markets, temperature, news, macro, footer.
 var INTRO = true;
@@ -145,8 +135,8 @@ function bandView(S, v) {
     (staleDays() ? ' <b class="stale">That is ' + staleDays() + ' days old: the daily update has not arrived.</b>' : '') : '', RE = reData();
   var mini = RE ? '<button type="button" class="mini" data-a="' + act(function () { setView('reentry'); }) + '" data-k="mini" aria-label="Re-entry lights, week to ' + ldate(RE.week_ending, false) + ': ' + countsShort(RE) + '. Open the Re-entry tab">' +
     each(RE.signals, function (s) { return '<i class="ld ld-' + (LT[s.status] ? s.status : 'none') + '" title="' + LIGHT[s.id].short + ': ' + (LT[s.status] || 'no reading') + '"></i>'; }) + '<span>Lights, week to ' + ldate(RE.week_ending, false) + '</span></button>' : '';
-  return '<header class="band"><div class="wrap"><div class="mast"><div class="mast-l"><div class="brand">AI Cycle Monitor</div>' + mini + '</div><div class="mast-r"><span role="status">' + (st + (st && LIVE_MSG ? ' ' : '') + LIVE_MSG) + '</span>' + btn(v.doUpdate, 'b', 'Refresh data', 'refresh') +
-    btn(function () { C.setState({ brief: true }); window.scrollTo(0, 0); }, 'b b-p', 'One-page brief', 'brief') + '</div></div>' + PALETTE_ROW() + '</div></header>';
+  return '<header class="band"><div class="wrap"><div class="mast"><div class="mast-l"><div class="brand">AI Cycle Monitor</div>' + mini + '</div><div class="mast-r"><span role="status">' + (st + (st && LIVE_MSG ? ' ' : '') + LIVE_MSG) + '</span>' + MODE_BTN() + btn(v.doUpdate, 'b', 'Refresh data', 'refresh') +
+    btn(function () { C.setState({ brief: true }); window.scrollTo(0, 0); }, 'b b-p', 'One-page brief', 'brief') + '</div></div></div></header>';
 }
 function barView(S, v) {
   var pv = perValue(S), last = LIVE ? lastClose() : '2026-12-08';
@@ -166,7 +156,7 @@ function layerMiniOpt(P, id, name, yr) {
     yfmt: function (y) { return num(y - 100, 0); }, vfmt: function (y) { return num(y - 100); },
     series: [{ name: 'All stocks', data: P.all.map(r2), color: k.cx, width: 1.5 }, { name: name, data: P.by[id].map(r2), color: k.c1, width: 2.25, dot: true }], refs: [{ y: 100 }] });
 }
-function isDark() { var t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); }
+function isDark() { return document.documentElement.getAttribute('data-mode') === 'dark'; }
 function tint(x, mx) {
   if (x == null) return '';
   var a = Math.min(1, Math.abs(x) / mx), p = Math.round(10 + a * (isDark() ? 58 : 62));      // capped so the page ink keeps 4.5:1 on the strongest cell
