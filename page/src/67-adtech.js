@@ -134,18 +134,24 @@ function adtechSection(S, v) {
 function adnewsSection(S, v) {
   var all = adNewsItems(), h = '<section class="sec wrap" id="adnews">' + secHead(S, 'adnews', 'AdTech news', NEWS && NEWS.adtech ? tag('live', 'Live, ' + NEWS.adtech.sources.filter(function (s) { return s.ok; }).length + ' of ' + NEWS.adtech.sources.length + ' feeds, updated ' + ago(NEWS.asof_utc, Date.now())) : tag('sample', 'Not loaded'), { noToggle: 1 }) + '<div class="stack">';
   if (!all.length) return h + '<p class="fs">The ad-tech news is not in the data file yet. It arrives with the next daily run.</p></div></section>';
-  var tp = S.adt || 'all', co = S.adc || 'all';
+  var tp = S.adt || 'all', co = S.adc || 'all', sr = S.ads || 'all';
   function cnt(f) { return all.filter(f).length; }
   var topics = []; all.forEach(function (i) { if (topics.indexOf(i.topic) < 0) topics.push(i.topic); });
   var cos = []; all.forEach(function (i) { if (i.co && cos.indexOf(i.co) < 0) cos.push(i.co); });
   cos.sort(function (a, b) { return cnt(function (i) { return i.co === b; }) - cnt(function (i) { return i.co === a; }); });
-  var list = all.filter(function (i) { return (tp === 'all' || i.topic === tp) && (co === 'all' || i.co === co); });
+  var srcs = []; all.forEach(function (i) { if (srcs.indexOf(i.source) < 0) srcs.push(i.source); });
+  srcs.sort(function (a, b) { return cnt(function (i) { return i.source === b; }) - cnt(function (i) { return i.source === a; }); });
+  var list = all.filter(function (i) { return (tp === 'all' || i.topic === tp) && (co === 'all' || i.co === co) && (sr === 'all' || i.source === sr); });
   var byT = topics.map(function (t) { return [t, cnt(function (i) { return i.topic === t; })]; }).sort(function (a, b) { return b[1] - a[1]; });
   h += '<div class="stack-s"><h3 class="ft lead">' + all.length + ' ad-tech headlines in the last 60 days; the most covered company is ' + esc(cos[0] || '–') + '</h3><p class="fs fs-l">' +
     byT.slice(0, 3).map(function (t) { return esc(t[0]) + ' ' + t[1]; }).join(', ') + ' are the largest themes. Headlines are tagged by a rule on their words, not read by a model.</p>' +
     '<div class="filters">' + pills([{ id: 'all', label: 'All themes', on: tp === 'all', n: all.length, pick: function () { C.setState({ adt: 'all' }); } }].concat(byT.map(function (t) { return { id: t[0], label: esc(t[0]), on: tp === t[0], n: t[1], pick: function () { C.setState({ adt: t[0] }); } }; })), 'adt') +
-    pills([{ id: 'all', label: 'All companies', on: co === 'all', pick: function () { C.setState({ adc: 'all' }); } }].concat(cos.slice(0, 12).map(function (c) { return { id: c, label: esc(c), on: co === c, n: cnt(function (i) { return i.co === c; }), pick: function () { C.setState({ adc: c }); } }; })), 'adc') + '</div></div>';
-  h += list.length ? adNewsList(list.slice(0, 40), Date.now()) : '<p class="fs">No headlines match this filter.</p>';
-  h += '<p class="note">Sources: ' + NEWS.adtech.sources.map(function (s) { return esc(s.source) + (s.ok ? '' : ' (no answer)'); }).join(', ') + '. Headlines open the original article; those found through Google News pass through its redirect.</p>';
+    pills([{ id: 'all', label: 'All companies', on: co === 'all', pick: function () { C.setState({ adc: 'all' }); } }].concat(cos.slice(0, 12).map(function (c) { return { id: c, label: esc(c), on: co === c, n: cnt(function (i) { return i.co === c; }), pick: function () { C.setState({ adc: c }); } }; })), 'adc') +
+    pills([{ id: 'all', label: 'All sources', on: sr === 'all', pick: function () { C.setState({ ads: 'all' }); } }].concat(srcs.slice(0, 12).map(function (c) { return { id: c, label: esc(c), on: sr === c, n: cnt(function (i) { return i.source === c; }), pick: function () { C.setState({ ads: c }); } }; })), 'ads') + '</div></div>';
+  h += list.length ? adNewsList(list.slice(0, 60), Date.now()) : '<p class="fs">No headlines match this filter.</p>';
+  var fs = NEWS.adtech.sources, okA = fs.filter(function (s) { return s.ok && s.n > 0; }).length;
+  h += '<div class="togs">' + tog(S, 'adnews:feeds', 'Where the ad-tech news comes from', okA + ' of ' + fs.length + ' feeds answered; ' + all.length + ' headlines kept', function () {
+    return table(['Feed', ['Articles read', 'r'], ['Kept as ad-tech news', 'r'], 'Status'], fs.map(function (s) { return [esc(s.source), s.n == null ? '–' : s.n, s.kept == null ? '–' : s.kept, s.ok && s.n > 0 ? chip('Answered', 'cool') : chip('No answer', 'alarm')]; }), { min: 520 }) +
+      '<p class="note">Trade press for programmatic, connected TV and mobile apps, plus Google News searches for the listed companies and for mobile user acquisition. A headline is kept when it names one of the companies or uses ad-tech words; a rule tags its theme and company. Headlines open the original article; those found through Google News pass through its redirect.</p>'; }) + '</div>';
   return h + '</div></section>';
 }

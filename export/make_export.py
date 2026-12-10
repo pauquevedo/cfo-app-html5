@@ -179,6 +179,7 @@ async def capture():
           o.verdict = q('#reentry h1').innerText.trim();
           for (const id of ['reentry', 'markets', 'news', 'evc', 'cash', 'compare', 'macro']) o[id] = S.blocks(q('#' + id));
           o.spill = S.blocks(q('#spill'));
+          o.adfeeds = q('#adnews .togs') ? S.blocks(q('#adnews .togs')) : '';
           o.footer = S.blocks(q('#app > footer'));
           o.titles = [...document.querySelectorAll('#reentry .ft, #markets .ft-l, #evc .ft-l, #cash .ft-l, #compare .ft-l, #macro .ft-l, #spill .ft-l')].filter(e => !e.closest('[data-x="1"]')).map(e => [e.closest('section').id, e.innerText.trim()]);
           return o; }""")
@@ -284,7 +285,7 @@ def build(cap):
               f'<div class="tw"><table><tr><th>Company</th><th>Ticker</th><th>Layer</th><th>Sub-layer</th><th>Region</th>{heads}<th>Against 200-day average</th><th>Note</th></tr>{co_rows}</table></div>')
 
     keys = ''.join(f'<li><a href="#{ "spill" if sid == "dives" else sid }">{E(t)}</a></li>' for sid, t in m['titles'] if re.search(r'\d', t) and not re.match(r'(Ten|Seven|Top) ', t))
-    toc = [('read-first', 'Read this first'), ('reentry', 'Re-entry lights'), ('headline', 'Headline'), ('markets', 'Layers and regions'), ('news', 'News'), ('evc', 'Entravision'), ('cash', 'Cash and bonds'), ('compare', 'Side by side'), ('spill', 'Spillover'), ('macro', 'US macro'), ('stocks', 'The 84 stocks'), ('paths', 'Paths this year'), ('sources', 'Sources and method')]
+    toc = [('read-first', 'Read this first'), ('reentry', 'Re-entry lights'), ('headline', 'Headline'), ('markets', 'Layers and regions'), ('news', 'News'), ('evc', 'Entravision'), ('adnews', 'Ad-tech news sources'), ('cash', 'Cash and bonds'), ('compare', 'Side by side'), ('spill', 'Spillover'), ('macro', 'US macro'), ('stocks', 'The 84 stocks'), ('paths', 'Paths this year'), ('sources', 'Sources and method')]
 
     out.append(f'<header><h1>AI Cycle Monitor: static export</h1><p>{E(m["status"])} News as of {news_asof}. Main view: quarter to date, {E(W["q"]["rng"])}.</p>'
                '<nav>' + ' · '.join(f'<a href="#{i}">{t}</a>' for i, t in toc) + '</nav></header><main>')
@@ -310,6 +311,7 @@ def build(cap):
     out.append('<section id="markets"><h2>AI stocks by layer and region (Markets)</h2>' + strip_h2(m['markets']) + multi + '</section>')
     out.append('<section id="news"><h2>News</h2>' + strip_h2(m['news']).replace('<!--NEWS-->', f'<p class="s">The {len(cap["news_order"])} highest-ranked articles of the quarter view, in the page’s order. Times are publication times in UTC. Only the headline, the publisher and the link are kept.</p>' + news_table(cap['news_order'])) + '</section>')
     out.append('<section id="evc"><h2>Entravision (NYSE: EVC)</h2>' + strip_h2(m['evc']).replace('<!--EVCNEWS-->', evc_table(cap['evc_order'])) + '</section>')
+    if m.get('adfeeds'): out.append('<section id="adnews"><h2>Ad-tech news: sources</h2><p class="s">The ad-tech headlines themselves change every day and stay on the live page; this is where they come from.</p>' + m['adfeeds'] + '</section>')
     out.append('<section id="cash"><h2>Cash and bonds</h2>' + strip_h2(m['cash']) + '</section>')
     out.append('<section id="compare"><h2>Side by side: every asset in one place</h2>' + strip_h2(m['compare']) + '</section>')
     out.append('<section id="spill"><h2>Spillover beyond AI</h2><p class="s">From the page’s Spillover tab, shown in its default frame, since the sell-off began. The deep dives hold sample values and are left out.</p>' + m['spill'] + '</section>')
