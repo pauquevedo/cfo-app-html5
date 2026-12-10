@@ -277,11 +277,20 @@ ADTECH_FEEDS = [
     ("AdExchanger", "https://www.adexchanger.com/feed/", 1.0),
     ("Digiday", "https://digiday.com/feed/", 0.9),
     ("Adweek", "https://www.adweek.com/feed/", 0.8),
-    ("MediaPost", "https://www.mediapost.com/publications/rss/", 0.7),
-    ("Mobile Dev Memo", "https://mobiledevmemo.com/feed/", 1.0),
+    ("ExchangeWire", "https://www.exchangewire.com/feed/", 1.0),
+    ("Ad Age", "https://adage.com/arc/outboundfeeds/rss/", 0.8),
+    ("PPC Land", "https://ppc.land/rss/", 0.6),
+    ("MarTech", "https://martech.org/feed/", 0.7),
+    ("Marketing Dive", "https://www.marketingdive.com/feeds/news/", 0.7),
+    # connected TV and video advertising
+    ("Beet.TV", "https://www.beet.tv/feed", 0.9),
+    ("VideoWeek", "https://videoweek.com/feed/", 0.9),
+    # mobile apps, games and user acquisition
+    ("PocketGamer.biz", "https://www.pocketgamer.biz/rss/", 0.8),
     ("Google News · ad tech", gnews('"ad tech" OR adtech OR "programmatic advertising"', days=21), 0.9),
     ("Google News · ad-tech companies", gnews('AppLovin OR "The Trade Desk" OR Magnite OR PubMatic OR Criteo OR "Digital Turbine" OR "Unity Ads" OR Viant OR Taboola OR Nexxen', days=21), 1.0),
     ("Google News · CTV and mobile ads", gnews('"connected TV advertising" OR "in-app advertising" OR "mobile ad network" OR "retail media"', days=21), 0.8),
+    ("Google News · mobile user acquisition", gnews('"user acquisition" OR "app install ads" OR "mobile DSP" OR SKAdNetwork OR AdAttributionKit OR "mobile measurement"', days=21), 0.9),
 ]
 ADTECH_COS = [("AppLovin", r"applovin"), ("The Trade Desk", r"trade desk|\bttd\b"), ("Magnite", r"magnite"), ("PubMatic", r"pubmatic"), ("Criteo", r"criteo"),
               ("Viant", r"\bviant\b"), ("Perion", r"perion"), ("Digital Turbine", r"digital turbine"), ("Unity", r"\bunity\b"), ("Nexxen", r"nexxen"),
@@ -302,7 +311,11 @@ ADTECH_TOPICS = [
 def classify_adtech(title, summary=""):
     text = f"{title} {summary}"
     co = next((n for n, r in ADTECH_COS if re.search(r, title, re.I)), None)
-    if not co and not re.search(ADTECH_WORDS, text):
+    words = re.search(ADTECH_WORDS, text)
+    # the big platforms make news of every kind: a headline about them counts only when it is also about advertising
+    if not co and not words:
+        return None
+    if co in ("Google", "Meta", "Amazon") and not re.search(ADTECH_WORDS, title):
         return None
     topic = next((n for r, n in ADTECH_TOPICS if re.search(r, title)), "Market")
     return {"co": co, "topic": topic}
