@@ -6,9 +6,21 @@
   "days": null
  },
  {
+  "date": "2026-10-30",
+  "shares": 7551643,
+  "pct_float": null,
+  "days": null
+ },
+ {
   "date": "2026-11-13",
   "shares": 7222444,
   "pct_float": 16.29,
   "days": 4.86
+ },
+ {
+  "date": "2026-11-30",
+  "shares": 7046161,
+  "pct_float": 15.89,
+  "days": 3.99
  }
 ]
