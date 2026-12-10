@@ -136,7 +136,9 @@ async def fix_pass(p, labels):
     for view, per in (('reentry', 'y'), ('markets', 'y'), ('markets', 'y1'), ('markets', 'so'), ('macro', 'y1')):
         await tab(pg, 'markets'); await period(pg, per); await tab(pg, view)
         hb[view + ':' + per] = await pg.evaluate("Math.round(document.querySelector('nav.bar').getBoundingClientRect().height)")
-    ok('on a desktop the bar keeps one height whatever the tab and the period (ten tabs: tabs on one row, the Period menu on a second)', len(set(hb.values())) == 1 and max(hb.values()) <= 120, hb)
+    ok('on a desktop the bar keeps one height whatever the tab and the period (tabs in two rows of six, the Period menu beside them)', len(set(hb.values())) == 1 and max(hb.values()) <= 120, hb)
+    rows = await pg.evaluate("(() => { const ys = [...document.querySelectorAll('nav.bar .tab')].map(t => Math.round(t.getBoundingClientRect().top)); return [...new Set(ys)].map(y => ys.filter(v => v === y).length); })()")
+    ok('on a desktop the twelve tabs sit in two rows of six, with no sideways scrolling', rows == [6, 6] and await pg.evaluate("(() => { const t = document.querySelector('nav.bar .tabs'); return t.scrollWidth <= t.clientWidth + 1; })()"), rows)
     # ---- controls a finger can hit, and no generic "more" label
     await period(pg, 'm3'); await pg.reload(); await pg.wait_for_timeout(1800)
     ok('the chosen period survives a reload', await pg.evaluate("document.getElementById('period').value") == 'm3', await pg.evaluate("document.getElementById('period').value"))
@@ -647,7 +649,7 @@ async def main():
             if m['sw'] > m['iw'] + 1:
                 wide.append((view, m))
         ok('on a 390 px phone no tab is wider than the screen', labels and not wide, wide)
-        ok('on a phone the tabs can be reached (the bar scrolls sideways)', await pg.evaluate("(() => { const t = document.querySelector('nav.bar .tabs'); return !!t && t.scrollWidth >= t.clientWidth && getComputedStyle(t).overflowX !== 'visible'; })()"))
+        ok('on a phone every tab is on screen at once, with no sideways scrolling', await pg.evaluate("(() => { const t = document.querySelector('nav.bar .tabs'); if (!t) return false; const a = t.getBoundingClientRect(); return t.scrollWidth <= t.clientWidth + 1 && [...t.children].every(x => { const r = x.getBoundingClientRect(); return r.left >= a.left - 1 && r.right <= a.right + 1 && r.right <= window.innerWidth; }); })()"))
         seen = {}
         for view in ('macro', 'news', 'reentry'):
             if labels:
@@ -658,12 +660,11 @@ async def main():
         if labels:
             await pg.select_option('#period', 'm'); await pg.wait_for_timeout(400)
         ok('changing the period does not move the reader', abs(await pg.evaluate("window.scrollY") - 900) < 4, await pg.evaluate("window.scrollY"))
-        ok('on a phone the tab strip shows that it continues (its far edge fades)', await pg.evaluate("(() => { const t = document.querySelector('nav.bar .tabs'); t.scrollLeft = 0; t.dispatchEvent(new Event('scroll')); return t.classList.contains('more-r') && !t.classList.contains('more-l'); })()"))
         ok('no page errors on a phone', not errs, errs[:3])
         await b.close()
         b, pg, errs = await open_page(p, 820, 1180)
         fit = await pg.evaluate("(() => { const t = document.querySelector('nav.bar .tabs'); return { sw: t.scrollWidth, cw: t.clientWidth, h: Math.min(...[...t.children].map(x => x.getBoundingClientRect().height)), fs: parseFloat(getComputedStyle(t.children[0]).fontSize) }; })()") if labels else {'sw': 1, 'cw': 0, 'h': 0, 'fs': 0}
-        ok('on an iPad held upright (820 px) the twelve tabs scroll sideways (under four tab widths), still 44 px high', fit['sw'] - fit['cw'] < 420 and fit['h'] >= 44 and fit['fs'] >= 15, fit)
+        ok('on an iPad held upright (820 px) the twelve tabs fit with no sideways scrolling, still 44 px high', fit['sw'] <= fit['cw'] + 1 and fit['h'] >= 44 and fit['fs'] >= 15, fit)
         await b.close()
         if OLD:
             b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
