@@ -66,8 +66,8 @@ UNIVERSE = [
     _u("KIE", "KIE", "Insurers", "sector"), _u("BIZD", "BIZD", "Private-credit funds (BDCs)", "sector", paths=True),
     _u("XLU", "XLU", "Utilities", "sector", paths=True), _u("XLI", "XLI", "Industrials", "sector"), _u("XLB", "XLB", "Materials", "sector"),
     _u("XLE", "XLE", "Energy", "sector"), _u("XLRE", "XLRE", "Real estate", "sector"), _u("XLP", "XLP", "Consumer staples", "sector", paths=True),
-    _u("XLV", "XLV", "Health care", "sector"), _u("XLY", "XLY", "Consumer discretionary", "sector"), _u("XLC", "XLC", "Communication services", "sector"),
-    _u("XLK", "XLK", "Technology", "sector"), _u("IGV", "IGV", "Software", "sector", paths=True), _u("PAVE", "PAVE", "US infrastructure builders", "sector"),
+    _u("XLV", "XLV", "Health care", "sector"), _u("XLY", "XLY", "Consumer discretionary", "sector", paths=True), _u("XLC", "XLC", "Communication services", "sector", paths=True),
+    _u("XLK", "XLK", "Technology", "sector", paths=True), _u("IGV", "IGV", "Software", "sector", paths=True), _u("PAVE", "PAVE", "US infrastructure builders", "sector"),
     _u("CPER", "CPER", "Copper", "sector"),
     _u("EUBK", "EXV1.DE", "European banks", "sector", "EUR"), _u("EUUT", "EXH9.DE", "European utilities", "sector", "EUR"),
     # listed private-credit lenders and managers

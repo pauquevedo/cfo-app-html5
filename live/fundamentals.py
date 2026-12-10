@@ -208,6 +208,24 @@ def valuation_block(info: dict, funds, stocks, y10, today: dt.date) -> dict:
 
 
 # ---------- euro pulse ----------
+def adtech_block(info: dict, today: dt.date) -> dict:
+    """Valuation, growth and margins of each listed ad-tech company, and the trailing P/E of the sector funds it is set against."""
+    pct = lambda x: _r(x * 100, 1) if _ok(x) else None
+    rows = []
+    for sym in ADTECH:
+        i = info.get(sym, {})
+        if not i:
+            continue
+        fcf, rev = i.get("freeCashflow"), i.get("totalRevenue")
+        rows.append({"sym": sym, "mcap": _r(i["marketCap"] / 1e9, 2) if _ok(i.get("marketCap")) else None,
+                     "pe_fwd": _pos(i.get("forwardPE")), "pe_ttm": _pos(i.get("trailingPE")),
+                     "ev_rev": _pos(i.get("enterpriseToRevenue")), "ev_ebitda": _pos(i.get("enterpriseToEbitda")),
+                     "rev_g": pct(i.get("revenueGrowth")), "gm": pct(i.get("grossMargins")), "om": pct(i.get("operatingMargins")),
+                     "fcf_m": _r(fcf / rev * 100, 1) if _ok(fcf) and _ok(rev) and rev > 0 else None})
+    funds = [{"sym": s, "pe_ttm": _pos(info.get(s, {}).get("trailingPE"))} for s in SECTOR_FUNDS + ("SPY", "QQQ") if info.get(s)]
+    return {"asof": today.isoformat(), "stocks": rows, "funds": funds}
+
+
 def euro_block(fred: dict, bund2, bund10) -> dict:
     hicp, hd = _last(fred.get("hicp"))
     dfr, dd = _last(fred.get("ecb"))
@@ -241,7 +259,11 @@ CAPEX_TAGS = ("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquirePr
 CIK = {"MSFT": 789019, "GOOGL": 1652044, "AMZN": 1018724, "META": 1326801, "ORCL": 1341439}
 FUNDS = ("SPY", "QQQ", "RSP", "SMH")
 STOCKS = ("MSFT", "GOOGL", "AMZN", "META", "ORCL", "NVDA")
-INFO_KEYS = ("forwardPE", "trailingPE", "priceToSalesTrailing12Months", "marketCap")
+INFO_KEYS = ("forwardPE", "trailingPE", "priceToSalesTrailing12Months", "marketCap",
+             "enterpriseToRevenue", "enterpriseToEbitda", "revenueGrowth", "grossMargins", "operatingMargins", "freeCashflow", "totalRevenue")
+# listed ad tech with Entravision, and the US sector funds it is compared with on the AdTech tab
+ADTECH = ("APP", "TTD", "MGNI", "PUBM", "CRTO", "DSP", "PERI", "APPS", "U", "NEXN", "ZETA", "TBLA", "MNTN", "EVC")
+SECTOR_FUNDS = ("XLK", "IGV", "XLC", "XLY", "XLF", "XLV", "XLI", "XLE", "XLP", "XLU")
 
 
 def _note(errors, what, e):
@@ -254,7 +276,7 @@ def _facts(sec_get, cik, tag):
 
 def build(fred: dict, fred_get, sec_get, info_get, cash_get, bund_get, today: dt.date, errors: list) -> dict:
     info = {}
-    for sym in FUNDS + STOCKS:
+    for sym in FUNDS + STOCKS + ADTECH + SECTOR_FUNDS:
         for attempt in (1, 2):          # Yahoo's summary times out now and then: one more try before giving up
             try:
                 info[sym] = info_get(sym) or {}
@@ -263,7 +285,7 @@ def build(fred: dict, fred_get, sec_get, info_get, cash_get, bund_get, today: dt
                 if attempt == 2:
                     _note(errors, f"yahoo info {sym}", e)
     y10, _ = _last(fred.get("y10"))
-    out = {"valuation": valuation_block(info, FUNDS, STOCKS, y10, today)}
+    out = {"valuation": valuation_block(info, FUNDS, STOCKS, y10, today), "adtech_val": adtech_block(info, today)}
     rows = []
     for sym, cik in CIK.items():
         ocf = capex = y_o = y_c = None

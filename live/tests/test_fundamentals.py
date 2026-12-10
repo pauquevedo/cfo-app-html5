@@ -316,7 +316,7 @@ def build(**over):
 
 def test_build_returns_the_four_blocks_and_no_errors():
     b, errors = build()
-    assert set(b) == {"valuation", "capex", "liquidity", "euro", "rates"} and errors == []
+    assert set(b) == {"valuation", "adtech_val", "capex", "liquidity", "euro", "rates"} and errors == []
     assert [r["sym"] for r in b["capex"]["rows"]] == ["MSFT", "GOOGL", "AMZN", "META", "ORCL"]
     assert b["capex"]["rows"][0]["src"] == "sec" and b["capex"]["rows"][0]["ratio"] == 50.0
     assert b["rates"] == {"us2": 4.8, "de2": 3.04, "gap": 1.76, "date": "2026-12-07"}
@@ -436,3 +436,13 @@ def test_a_yahoo_summary_that_fails_twice_is_noted_once():
         raise TimeoutError()
     b, errors = build(info_get=dead)
     assert b["valuation"]["funds"] == [] and errors.count("yahoo info SPY: TimeoutError") == 1
+
+
+def test_adtech_block_turns_ratios_into_percent_and_skips_missing_companies():
+    info = {"TTD": {"marketCap": 6.95e9, "forwardPE": 12.3, "enterpriseToRevenue": 2.1, "revenueGrowth": -0.005, "operatingMargins": 0.188,
+                    "freeCashflow": 6e8, "totalRevenue": 2.4e9}, "XLC": {"trailingPE": 17.5}}
+    b = F.adtech_block(info, dt.date(2026, 12, 10))
+    assert [r["sym"] for r in b["stocks"]] == ["TTD"]
+    r = b["stocks"][0]
+    assert r["mcap"] == 6.95 and r["rev_g"] == -0.5 and r["om"] == 18.8 and r["fcf_m"] == 25.0 and r["pe_ttm"] is None
+    assert b["funds"] == [{"sym": "XLC", "pe_ttm": 17.5}]

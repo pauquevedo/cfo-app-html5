@@ -357,7 +357,7 @@ def main(argv=None, now=None):
     doc = {"asof_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "rule": "sessions dated before the run day (UTC); local currency; closes adjusted for splits and dividends",
            "quarter_start": qs.isoformat(), "year_start": ys.isoformat(), "companies": companies, "gauges": gauges,
            "macro": macro, "ai": ai, "assets": assets, "evc": evc, "reentry": lights, "internals": ins, "fx": fx,
-           "valuation": two.get("valuation"), "capex": two.get("capex"), "liquidity": two.get("liquidity"), "euro": two.get("euro"), "rates": two.get("rates"),
+           "valuation": two.get("valuation"), "adtech_val": two.get("adtech_val"), "capex": two.get("capex"), "liquidity": two.get("liquidity"), "euro": two.get("euro"), "rates": two.get("rates"),
            "errors": errors}
     text = json.dumps(doc, separators=(",", ":"))
     for secret in ("FRED_API_KEY", "GEMINI_API_KEY", "SEC_USER_AGENT"):
