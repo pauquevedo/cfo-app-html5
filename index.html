@@ -1850,10 +1850,10 @@ function kpiRow(S, v, D) {
   }) + '</dl>';
   return h;
 }
-// How many whole days separate the reader's clock from the snapshot. The data arrives once a day, so two or more means an update was missed.
+// How many whole days separate the reader's clock from the snapshot. The data arrives twice a day, so two or more days means an update was missed.
 function staleDays() { var d = LIVE ? Math.floor((Date.now() - Date.parse(LIVE.asof_utc)) / 86400000) : 0; return d >= 2 ? d : 0; }
 function bandView(S, v) {
-  var st = LIVE ? 'Prices to ' + ldate(pxDate()) + '. Snapshot taken ' + LIVE.asof_utc.slice(11, 16) + ' UTC on ' + dShort(LIVE.asof_utc.slice(0, 10)) + '.' +
+  var st = LIVE ? 'Prices to ' + ldate(pxDate()) + '. Snapshot taken ' + LIVE.asof_utc.slice(11, 16) + ' UTC on ' + dShort(LIVE.asof_utc.slice(0, 10)) + '. Updates 09:30 and 22:30 Berlin.' +
     (staleDays() ? ' <b class="stale">That is ' + staleDays() + ' days old: the daily update has not arrived.</b>' : '') : '', RE = reData();
   var mini = RE ? '<button type="button" class="mini" data-a="' + act(function () { setView('reentry'); }) + '" data-k="mini" aria-label="Re-entry lights, week to ' + ldate(RE.week_ending, false) + ': ' + countsShort(RE) + '. Open the Re-entry tab">' +
     each(RE.signals, function (s) { return '<i class="ld ld-' + (LT[s.status] ? s.status : 'none') + '" title="' + LIGHT[s.id].short + ': ' + (LT[s.status] || 'no reading') + '"></i>'; }) + '<span>Lights, week to ' + ldate(RE.week_ending, false) + '</span></button>' : '';
