@@ -154,7 +154,7 @@ async def capture():
             cap['win'][w] = await pg.evaluate(r"""() => ({
               h1: document.querySelector('#markets .lead').innerText.trim(),
               rng: (document.querySelector('#markets .rng') || { innerText: '' }).innerText.trim().replace(/^Period:\s*/, ''),
-              heat: [...document.querySelector('#markets table.heat:not(.brl)').rows].map(r => [...r.cells].map(c => c.innerText.trim())),
+              heat: [...document.querySelector('#markets table.heat:not(.brl):not(.pls)').rows].map(r => [...r.cells].map(c => c.innerText.trim())),
               subs: [...document.querySelectorAll('#markets .subs-list .hb')].map(r => { const lab = r.children[0].cloneNode(true); const sm = lab.querySelector('small'); const n = sm ? sm.textContent.trim() : ''; if (sm) sm.remove(); return [lab.textContent.trim(), n, r.querySelector('.v').innerText.trim()]; }) })""")
         # this year, week by week: the tables behind three charts
         await period(pg, 'ytd'); await open_tables(pg); await pg.evaluate(SER_JS)

@@ -165,6 +165,7 @@ function tint(x, mx) {
 function marketsSection(S, v, D) {
   var ly = D.layers.slice().sort(function (a, b) { return b.chg - a.chg; }), best = ly[0], worst = ly[ly.length - 1], per = perTxt(S), I = insData();
   var h = '<section class="sec wrap" id="markets">' + secHead(S, 'markets', 'AI Markets', LIVE ? tag('live', 'Live, closes to ' + ldate(pxDate())) : tag('sample', 'Sample numbers'), { rng: v.winRange }) + '<div class="stack">';
+  h += aiPulse(S, v);         // first: the pulse of every layer of the chain
   var HT = heroText(S, v, D);
   h += '<div class="stack-s"><h3 class="ft lead">' + HT.h + '</h3><p class="fs fs-l">' + HT.dek + '</p>' + kpiRow(S, v, D) +
     (LIVE ? '<p class="note">The first and third figures follow the period; the others show the latest reading.' + (lagNote() ? ' ' + esc(lagNote()) : '') + '</p>' : '') + '</div>';
