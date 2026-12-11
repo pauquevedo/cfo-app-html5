@@ -1,9 +1,12 @@
-# One run a day: fetch prices, macro and news, and save them to the live-data branch.
-# GitHub schedules run in UTC: 04:30 UTC is 05:30 in Berlin in winter and 06:30 in summer.
+# Two runs a day: fetch prices, macro and news, and save them to the live-data branch.
+# GitHub schedules run in UTC: 04:30 and 16:30 UTC are 05:30 and 17:30 in Berlin in winter (06:30 and 18:30 in summer),
+# so the data is ready by 06:00 and 18:00. GitHub's own cron can run late or skip a run: the Claude scheduled
+# tasks at 06:05 and 18:05 Berlin check it and start this workflow by hand when no fresh snapshot exists.
 name: daily-refresh
 on:
   schedule:
     - cron: "30 4 * * *"
+    - cron: "30 16 * * *"
   workflow_dispatch:
 concurrency: live-snapshot
 jobs:
