@@ -354,11 +354,20 @@ def main(argv=None, now=None):
                                  fundamentals.yahoo_cash, fundamentals.fetch_bundesbank, today, errors)
     except Exception as e:
         errors.append(f"phase-two blocks: {type(e).__name__}: {e}"[:160])
+    # ---- regional markets (EU, Asia-Pacific without China, China, Spain). An addition: a failure here costs only this block
+    regs = {}
+    try:
+        from live import regions
+        rp = extra.fetch_extra(regions.symbols())
+        regs = regions.build(rp, today, qs, ys, errors, basket_w=basket_w if len(basket_w) else None,
+                             fred_fetch=(lambda sid: fetch_fred(sid, "lin", key, start="2021-10-01")) if key else None)
+    except Exception as e:
+        errors.append(f"regions block: {type(e).__name__}: {e}"[:160])
     doc = {"asof_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "rule": "sessions dated before the run day (UTC); local currency; closes adjusted for splits and dividends",
            "quarter_start": qs.isoformat(), "year_start": ys.isoformat(), "companies": companies, "gauges": gauges,
            "macro": macro, "ai": ai, "assets": assets, "evc": evc, "reentry": lights, "internals": ins, "fx": fx,
            "valuation": two.get("valuation"), "adtech_val": two.get("adtech_val"), "capex": two.get("capex"), "liquidity": two.get("liquidity"), "euro": two.get("euro"), "rates": two.get("rates"),
-           "errors": errors}
+           "regions": regs, "errors": errors}
     text = json.dumps(doc, separators=(",", ":"))
     for secret in ("FRED_API_KEY", "GEMINI_API_KEY", "SEC_USER_AGENT"):
         v = os.environ.get(secret)
