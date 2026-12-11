@@ -18,7 +18,7 @@ def test_every_region_and_symbol_list():
     assert ids == ["eu", "apac", "cn", "es"]
     syms = regions.symbols()
     assert len(syms) == len(set(syms))
-    assert "^IBEX" in syms and "000300.SS" in syms and "2330.TW" in syms
+    assert "^IBEX" in syms and "000001.SS" in syms and "2330.TW" in syms
     for r in regions.REGIONS:
         assert r["lead"] in [it["sym"] for it in r["items"]]
 
