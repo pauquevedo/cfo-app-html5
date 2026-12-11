@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Cycle Monitor · preview</title>
-<meta name="claude:search" content="A monitor of AI stocks worldwide for a finance chief, in twelve tabs, in a calm Nordic style with linen paper and a warm accent and a light or dark mode,: ranked news, US macro, markets by layer and region with breadth and volatility, five weekly rule-based re-entry lights (broad market, credit, rates, AI turn, cash drag), global markets outside AI (preview, example numbers), spillover beyond AI, listed ad tech and its headlines, Entravision (EVC), cash and bonds in dollars and euros, a side-by-side table of funds, and deep dives. One Period menu sets the span; detail sits in named toggles under charts and ruled tables. Prices, rates, filings and news load from data files; the temperature index in the deep dives is a sample.">
+<title>Simplemente finanzas</title>
+<meta name="claude:search" content="Simplemente finanzas: markets for a finance chief, in fourteen tabs (AI Markets with Markets, Re-entry and Spillover as sub-tabs; EU, APAC ex CN, CN and Spain with indexes, sectors, largest companies, yields and currencies), in a calm Nordic style with linen paper and a warm accent and a light or dark mode,: ranked news, US macro, markets by layer and region with breadth and volatility, five weekly rule-based re-entry lights (broad market, credit, rates, AI turn, cash drag), global markets outside AI (preview, example numbers), spillover beyond AI, listed ad tech and its headlines, Entravision (EVC), cash and bonds in dollars and euros, a side-by-side table of funds, and deep dives. One Period menu sets the span; detail sits in named toggles under charts and ruled tables. Prices, rates, filings and news load from data files; the temperature index in the deep dives is a sample.">
 <meta name="theme-color" content="#f4f2ed">
 <script>try{if(localStorage.getItem('acm.mode')==='dark')document.documentElement.setAttribute('data-mode','dark')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -166,10 +166,10 @@ div.lights li .lt{grid-column:2;grid-row:1 / span 2}
 .lights-f{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;font-size:13px;color:var(--ink-3);padding-top:4px}
 .lights-n{font-size:14px;color:var(--ink-2)}
 
-/* ========== 5. the sticky tab bar: twelve tabs in two rows of six, set like a table, the Period menu beside them ========== */
+/* ========== 5. the sticky tab bar: fourteen tabs in two rows of seven, set like a table, the Period menu beside them ========== */
 .bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--band) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--band-ink);border-bottom:1px solid var(--band-rule)}
 .bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding-block:4px 6px}
-.tabs{display:grid;grid-template-columns:repeat(6,auto);gap:0 2px;flex:0 1 auto;min-width:0;overflow:visible}
+.tabs{display:grid;grid-template-columns:repeat(7,auto);gap:0 2px;flex:0 1 auto;min-width:0;overflow:visible}
 .tab{border:0;background:none;color:var(--ink-2);font:600 15px/1 var(--f-text);letter-spacing:-.003em;padding:0 11px;min-height:44px;border-radius:8px;white-space:nowrap;text-align:left}
 .tab:hover{background:var(--well);color:var(--ink)}
 .tab[aria-current=page]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent);border-radius:8px 8px 0 0}
@@ -185,7 +185,7 @@ div.lights li .lt{grid-column:2;grid-row:1 / span 2}
 /* a wide screen: the dates next to the menu get a fixed width, so the bar does not change height when a longer range is chosen */
 @media(min-width:1366px){.per{flex-wrap:nowrap}.per select{width:184px}.per-r{min-width:160px;text-align:right}}
 /* an upright tablet: the two rows take the full width, the Period menu goes under them */
-@media(min-width:701px) and (max-width:1100px){.tabs{flex-basis:100%;grid-template-columns:repeat(6,minmax(0,1fr))}.tab{padding:0 8px}.per{margin-left:0}}
+@media(min-width:701px) and (max-width:1100px){.tabs{flex-basis:100%;grid-template-columns:repeat(7,minmax(0,1fr))}.tab{padding:0 8px}.per{margin-left:0}}
 /* a phone: every tab on screen at once, three to a row; the bar stays at the top of the page instead of following the reader, so it does not cover the content */
 @media(max-width:700px){
   .bar{position:static}
@@ -195,6 +195,13 @@ div.lights li .lt{grid-column:2;grid-row:1 / span 2}
   .per{margin-left:0;width:100%}
   .per select{flex:1 1 150px}
 }
+
+/* the sub-tabs of AI Markets: a segmented row at the top of the tab */
+.subtabs{display:inline-flex;flex-wrap:wrap;gap:2px;margin-top:20px;padding:3px;border:1px solid var(--rule);border-radius:10px;background:var(--well)}
+.stab{border:0;background:none;color:var(--ink-2);font:600 14px/1 var(--f-text);padding:0 14px;min-height:40px;border-radius:7px}
+.stab:hover{color:var(--ink)}
+.stab[aria-current=page]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(17,19,24,.12)}
+@media(max-width:700px){.subtabs{display:flex}.stab{flex:1 1 0;padding:0 8px}}
 
 /* ========== 6. sections and headings ========== */
 .sec{padding-top:36px}
@@ -767,7 +774,7 @@ table.lights td:nth-child(3) small{margin-top:6px}
 </style>
 </head>
 <body>
-<div id="app"><header class="band"><div class="wrap"><div class="mast"><div class="brand">AI Cycle Monitor</div><div class="mast-r">Loading…</div></div></div></header></div>
+<div id="app"><header class="band"><div class="wrap"><div class="mast"><div class="brand">Simplemente finanzas</div><div class="mast-r">Loading…</div></div></div></header></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.6.0/echarts.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js';s.onload=function(){if(window.__ecLate)window.__ecLate()};document.head.appendChild(s)"></script>
 <script>
 {
@@ -972,7 +979,12 @@ class Component extends DCLogic {
 // S.win holds the period: y, w, m, m3, m6, y1, q, ytd, so (since the sell-off began), all (with S.start 2022 or 2025) and cu (from the date in S.from).
 var PER_OPTS = [['y', 'Last session'], ['w', '7 days'], ['m', '30 days'], ['m3', '3 months'], ['m6', '6 months'], ['y1', '1 year'], ['q', 'Quarter to date'], ['ytd', 'Year to date'],
   ['so', 'Since the sell-off began'], ['all25', 'Since Jan 2025'], ['all22', 'Since Nov 2022'], ['cu', 'Custom start date']];
-var VIEWS = [['news', 'News'], ['global', 'Global markets'], ['macro', 'US macro'], ['markets', 'Markets'], ['reentry', 'Re-entry'], ['spill', 'Spillover'], ['adtech', 'AdTech'], ['adnews', 'AdTech news'], ['evc', 'Entravision'], ['cash', 'Cash & bonds'], ['compare', 'Side by side'], ['dives', 'Deep dives']];
+// The tab bar: AI Markets holds three views (Markets, Re-entry, Spillover) as sub-tabs; every other tab is one view.
+var AI_SUB = [['markets', 'Overview'], ['reentry', 'Re-entry'], ['spill', 'Spillover']];
+var TOP_TABS = [['news', 'News'], ['global', 'Global markets'], ['macro', 'US macro'], ['markets', 'AI Markets', AI_SUB], ['eu', 'EU'], ['apac', 'APAC ex CN'], ['cn', 'CN'], ['es', 'España'],
+  ['adtech', 'AdTech'], ['adnews', 'AdTech news'], ['evc', 'Entravision'], ['cash', 'Cash & bonds'], ['compare', 'Side by side'], ['dives', 'Deep dives']];
+function inTab(t, view) { return t[2] ? t[2].some(function (s) { return s[0] === view; }) : t[0] === view; }
+var VIEWS = [['news', 'News'], ['global', 'Global markets'], ['macro', 'US macro'], ['markets', 'Markets'], ['reentry', 'Re-entry'], ['spill', 'Spillover'], ['eu', 'EU'], ['apac', 'APAC ex CN'], ['cn', 'CN'], ['es', 'España'], ['adtech', 'AdTech'], ['adnews', 'AdTech news'], ['evc', 'Entravision'], ['cash', 'Cash & bonds'], ['compare', 'Side by side'], ['dives', 'Deep dives']];
 function perValue(S) { return S.win === 'all' ? (S.start === '2022' ? 'all22' : 'all25') : S.win; }
 // The chosen period is kept in this browser, so a reload does not undo it. Storage can be missing or refuse: then nothing is kept.
 function keepPeriod(S) { try { localStorage.setItem('acm.period', JSON.stringify({ v: perValue(S), from: S.from || '' })); } catch (e) {} }
@@ -1063,7 +1075,7 @@ function applyCustom(S) {
 // ---------- tabs and toggles ----------
 // Each tab has its own address (…#us-macro), so a reload, a bookmark and the Back button keep the reader's place.
 // The names differ from the ids of the sections on purpose: the browser must not scroll to them by itself.
-var HASH = { global: 'global-markets', adnews: 'adtech-news', adtech: 'adtech', spill: 'spillover', reentry: 're-entry', markets: 'ai-markets', evc: 'entravision', cash: 'cash-bonds', compare: 'side-by-side', dives: 'deep-dives', macro: 'us-macro', news: 'ai-news' };
+var HASH = { global: 'global-markets', adnews: 'adtech-news', adtech: 'adtech', spill: 'spillover', reentry: 're-entry', markets: 'ai-markets', evc: 'entravision', cash: 'cash-bonds', compare: 'side-by-side', dives: 'deep-dives', macro: 'us-macro', news: 'ai-news', eu: 'eu-markets', apac: 'apac-ex-cn', cn: 'china', es: 'espana' };
 function viewOfHash() { var h = '', k; try { h = (location.hash || '').replace(/^#/, ''); } catch (e) {} for (k in HASH) if (HASH[k] === h) return k; return null; }
 function setHash(v) { try { if (viewOfHash() !== v) location.hash = HASH[v]; } catch (e) {} }
 function setView(v, extra) {
@@ -1857,13 +1869,13 @@ function bandView(S, v) {
     (staleDays() ? ' <b class="stale">That is ' + staleDays() + ' days old: the daily update has not arrived.</b>' : '') : '', RE = reData();
   var mini = RE ? '<button type="button" class="mini" data-a="' + act(function () { setView('reentry'); }) + '" data-k="mini" aria-label="Re-entry lights, week to ' + ldate(RE.week_ending, false) + ': ' + countsShort(RE) + '. Open the Re-entry tab">' +
     each(RE.signals, function (s) { return '<i class="ld ld-' + (LT[s.status] ? s.status : 'none') + '" title="' + LIGHT[s.id].short + ': ' + (LT[s.status] || 'no reading') + '"></i>'; }) + '<span>Lights, week to ' + ldate(RE.week_ending, false) + '</span></button>' : '';
-  return '<header class="band"><div class="wrap"><div class="mast"><div class="mast-l"><div class="brand">AI Cycle Monitor</div>' + mini + '</div><div class="mast-r"><span role="status">' + (st + (st && LIVE_MSG ? ' ' : '') + LIVE_MSG) + '</span>' + MODE_BTN() + btn(v.doUpdate, 'b', 'Refresh data', 'refresh') +
+  return '<header class="band"><div class="wrap"><div class="mast"><div class="mast-l"><div class="brand">Simplemente finanzas</div>' + mini + '</div><div class="mast-r"><span role="status">' + (st + (st && LIVE_MSG ? ' ' : '') + LIVE_MSG) + '</span>' + MODE_BTN() + btn(v.doUpdate, 'b', 'Refresh data', 'refresh') +
     btn(function () { C.setState({ brief: true }); window.scrollTo(0, 0); }, 'b b-p', 'One-page brief', 'brief') + '</div></div></div></header>';
 }
 function barView(S, v) {
   var pv = perValue(S), last = LIVE ? lastClose() : '2026-12-08';
-  var h = '<nav class="bar" aria-label="Sections and period"><div class="wrap"><div class="tabs">' + each(VIEWS, function (t) {
-    return '<button type="button" class="tab" data-a="' + act(function () { setView(t[0]); }) + '" data-k="tab-' + t[0] + '"' + (S.view === t[0] && !S.all ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }) + '</div>';
+  var h = '<nav class="bar" aria-label="Sections and period"><div class="wrap"><div class="tabs">' + each(TOP_TABS, function (t) {
+    return '<button type="button" class="tab" data-a="' + act(function () { setView(t[0]); }) + '" data-k="tab-' + t[0] + '"' + (inTab(t, S.view) && !S.all ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }) + '</div>';
   var off = perUnused(S);
   h += '<div class="per' + (off ? ' per-off' : '') + '"><label class="per-l" for="period">Period</label><select id="period" aria-describedby="per-r">' + each(PER_OPTS, function (o) {
     return '<option value="' + o[0] + '"' + (o[0] === pv ? ' selected' : '') + (perOk(o[0]) ? '' : ' disabled') + '>' + o[1] + '</option>'; }) + '</select>';
@@ -1886,7 +1898,7 @@ function tint(x, mx) {
 }
 function marketsSection(S, v, D) {
   var ly = D.layers.slice().sort(function (a, b) { return b.chg - a.chg; }), best = ly[0], worst = ly[ly.length - 1], per = perTxt(S), I = insData();
-  var h = '<section class="sec wrap" id="markets">' + secHead(S, 'markets', 'Markets', LIVE ? tag('live', 'Live, closes to ' + ldate(pxDate())) : tag('sample', 'Sample numbers'), { rng: v.winRange }) + '<div class="stack">';
+  var h = '<section class="sec wrap" id="markets">' + secHead(S, 'markets', 'AI Markets', LIVE ? tag('live', 'Live, closes to ' + ldate(pxDate())) : tag('sample', 'Sample numbers'), { rng: v.winRange }) + '<div class="stack">';
   var HT = heroText(S, v, D);
   h += '<div class="stack-s"><h3 class="ft lead">' + HT.h + '</h3><p class="fs fs-l">' + HT.dek + '</p>' + kpiRow(S, v, D) +
     (LIVE ? '<p class="note">The first and third figures follow the period; the others show the latest reading.' + (lagNote() ? ' ' + esc(lagNote()) : '') + '</p>' : '') + '</div>';
@@ -3905,6 +3917,155 @@ function divesSection(S, v, D, X) {
   return h;
 }
 
+// Regional markets: EU, Asia-Pacific without China, China, Spain. Read from the `regions` block of latest.json
+// (Yahoo closes in local currency, FRED/OECD monthly 10-year yields). The Period menu applies, as on AI Markets.
+var REG_TABS = [['eu', 'EU'], ['apac', 'APAC ex CN'], ['cn', 'CN'], ['es', 'España']];
+var regionSection = (function () {
+  var FULL = { eu: 'European Union', apac: 'Asia-Pacific without China', cn: 'China and Hong Kong', es: 'Spain' };
+  var FXK = { eu: 'EURUSD=X', apac: 'JPY=X', cn: 'CNY=X', es: 'EURUSD=X' };
+  function R(id) { return LIVE && LIVE.regions && LIVE.regions[id] && LIVE.regions[id].items && LIVE.regions[id].items.length ? LIVE.regions[id] : null; }
+  function d1(x) { return x == null ? null : Math.abs(x) >= 100 ? 0 : 1; }
+  function pc(x) { return x == null ? '–' : chg(x, d1(x)); }
+  function pct(x) { return x == null ? '–' : num(x, d1(x)); }
+  // the series the period is read from: daily closes when they reach back far enough, weekly closes otherwise
+  function src(x, S) { var st = lStartDate(S); return isDaily(S) && x.daily && x.daily.length && x.daily[0][0] <= st ? x.daily : (x.weekly || x.daily || []); }
+  // change over the chosen period; windows the job computes come from the file, the others from the closes
+  function pch(x, S) {
+    var k = lkey(S);
+    if (k !== 'so' && k !== 'cu' && x.ch && x.ch[k] !== undefined) return x.ch[k];
+    var s = src(x, S), st = lStartDate(S), b = null;
+    for (var i = 0; i < s.length; i++) { if (s[i][0] <= st) b = s[i]; else break; }
+    if (!b || !s.length || !b[1]) return null;
+    return Math.round((s[s.length - 1][1] / b[1] - 1) * 10000) / 100;
+  }
+  function path(x, S) { return lSlice(x.daily || [], x.weekly || null, S); }
+  function lastDate(G) { return G.items.reduce(function (a, x) { return x.last_date > a ? x.last_date : a; }, ''); }
+  function byGrp(G, g) { return G.items.filter(function (x) { return x.grp === g; }); }
+  function rank(list, S) { return list.map(function (x) { return { x: x, v: pch(x, S) }; }).filter(function (r) { return r.v != null; }).sort(function (a, b) { return b.v - a.v; }); }
+  function bars(rows) { return dbars(rows.map(function (r) { return { l: esc(r.x.name), v: r.v, t: pct(r.v) }; }), { lw: 170, vw: 64 }); }
+  function short(n) { return String(n).replace(/\s*\(.*\)$/, ''); }
+
+  // several indexes on one chart: the lead index sets the dates, the others are read on or before each of them; all start at 100
+  function idxOpt(list, S) {
+    var k = tok(), cols = [k.c1, k.c2, k.c3, k.cx, k.ink3, k.warm, k.neutral];
+    var base = path(list[0], S), dates = base.map(function (p) { return p[0]; });
+    var series = list.map(function (x, j) {
+      var p = path(x, S), out = [], i = 0, cur = null, b = null;
+      dates.forEach(function (d) { while (i < p.length && p[i][0] <= d) { cur = p[i][1]; i++; } if (b == null && cur != null) b = cur; out.push(cur == null || !b ? null : +(cur / b * 100).toFixed(2)); });
+      return { name: short(x.name), data: out, color: cols[j % cols.length], width: j ? 1.5 : 2.5, dot: !j };
+    });
+    var lo = 1e9, hi = -1e9; series.forEach(function (r) { r.data.forEach(function (v) { if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }); });
+    var yr = niceRange(Math.min(lo, 100), Math.max(hi, 100), 0.06), daily = isDaily(S);
+    return lineOpt({ x: dates.map(daily ? dShort : dMon), xl: dates.map(function (d) { return ldate(d); }), ticks: ticks(dates.length, 5), min: yr[0], max: yr[1], step: yr[2],
+      yfmt: function (y) { return num(y - 100, 0); }, vfmt: function (y) { return num(y - 100); }, series: series, refs: [{ y: 100 }] });
+  }
+  function rateOpt(rates) {
+    var k = tok(), cols = [k.c1, k.c2, k.c3, k.cx, k.warm], set = {};
+    rates.forEach(function (r) { r.monthly.forEach(function (p) { set[p[0]] = 1; }); });
+    var months = Object.keys(set).sort();
+    var series = rates.map(function (r, j) { var m = {}; r.monthly.forEach(function (p) { m[p[0]] = p[1]; }); return { name: r.name, data: months.map(function (x) { return m[x] == null ? null : m[x]; }), color: cols[j % cols.length], width: j ? 1.5 : 2.25, dot: true }; });
+    var lo = 1e9, hi = -1e9; series.forEach(function (r) { r.data.forEach(function (v) { if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }); });
+    var yr = niceRange(lo, hi, 0.08);
+    return lineOpt({ x: months.map(function (m) { return dMon(m + '-01'); }), ticks: ticks(months.length, 5), min: yr[0], max: yr[1], step: yr[2],
+      yfmt: function (y) { return y.toFixed(1) + '%'; }, vfmt: function (y) { return y.toFixed(2) + '%'; }, series: series });
+  }
+
+  return function (S, v, id) {
+    var G = R(id), name = (REG_TABS.filter(function (t) { return t[0] === id; })[0] || [id, id])[1];
+    var h = '<section class="sec wrap" id="' + id + '">';
+    if (!G) {
+      return h + secHead(S, id, name, tag('sample', 'No data yet'), { noToggle: true }) + '<p class="note">The ' + FULL[id] + ' block arrives with the next daily update of the data file (09:30 and 22:30 Berlin). Nothing on this tab is estimated in the meantime.</p></section>';
+    }
+    var per = perTxt(S), wl = v.winLabel, ld = lastDate(G);
+    var idx = byGrp(G, 'idx'), funds = byGrp(G, 'fund'), cos = byGrp(G, 'stock'), fxs = byGrp(G, 'fx');
+    var lead = G.items.filter(function (x) { return x.sym === G.lead; })[0] || idx[0] || G.items[0];
+    var lc = pch(lead, S), rc = rank(cos, S), ups = rc.filter(function (r) { return r.v > 0; }).length, br = G.breadth || {};
+    h += secHead(S, id, name, tag('live', 'Live, closes to ' + ldate(ld)), { rng: v.winRange });
+    h += '<div class="stack"><div class="stack-s">';
+    h += '<h3 class="ft lead">' + esc(short(lead.name)) + ' ' + (lc == null ? 'has no reading' : (lc >= 0 ? 'up ' : 'down ') + fx(lc, d1(lc)) + '%') + ' ' + per +
+      (br.n ? '; ' + br.above + ' of its ' + br.n + ' largest companies trade above their 200-session average' : '') + '</h3>';
+    if (rc.length) h += '<p class="fs fs-l">' + ups + ' of ' + rc.length + ' large companies rose ' + per + '. Best: ' + esc(rc[0].x.name) + ' (' + pct(rc[0].v) + '). Worst: ' + esc(rc[rc.length - 1].x.name) + ' (' + pct(rc[rc.length - 1].v) + '). Local currency, dividends included where Yahoo has them.</p>';
+    // KPIs
+    var K = [];
+    K.push({ l: short(lead.name), v: pct(lc), s: wl, sp: path(lead, S).map(function (p) { return p[1]; }) });
+    K.push({ l: short(lead.name) + ', year to date', v: pct(lead.ch && lead.ch.ytd), s: 'and ' + pct(lead.ch && lead.ch.y1) + ' in 1 year' });
+    K.push({ l: 'From the 52-week high', v: pct(lead.dd), s: lead.hi_date ? 'high on ' + ldate(lead.hi_date) : '' });
+    if (br.n) K.push({ l: 'Above 200-session average', v: Math.round(br.above / br.n * 100) + '%', s: br.above + ' of ' + br.n + ' companies', meter: Math.round(br.above / br.n * 100) });
+    if (G.pe_median != null) K.push({ l: 'Median P/E, largest companies', v: G.pe_median.toFixed(1) + '×', s: 'trailing earnings, Yahoo' });
+    var rt = G.rates || [];
+    if (id === 'es' && rt.length >= 2 && rt[0].key === 'es') K.push({ l: 'Spain over Germany, 10 years', v: Math.round((rt[0].last - rt[1].last) * 100) + ' bp', s: 'Spain ' + rt[0].last.toFixed(2) + '%, ' + dMon(rt[0].date + '-01') });
+    else if (rt.length) K.push({ l: rt[0].name + ' 10-year yield', v: rt[0].last.toFixed(2) + '%', s: (rt[0].y1 == null ? '' : num(rt[0].y1 * 100, 0, ' bp') + ' in 1 year, ') + dMon(rt[0].date + '-01') });
+    var fxr = G.items.filter(function (x) { return x.sym === FXK[id]; })[0];
+    if (fxr && K.length < 6) K.push({ l: short(fxr.name), v: fxr.last.toFixed(fxr.last >= 100 ? 1 : 4), s: pct(pch(fxr, S)) + ' ' + per, sp: path(fxr, S).map(function (p) { return p[1]; }) });
+    h += '<dl class="kpis kpis-l">' + each(K, function (x) {
+      return '<div class="kpi"><dt>' + esc(x.l) + '</dt><dd>' + x.v + '</dd><small>' + (x.s || '&nbsp;') + '</small>' + (x.meter != null ? '<div class="meter"><i style="width:' + x.meter + '%"></i></div>' : x.sp ? spark(x.sp) : '') + '</div>';
+    }) + '</dl>';
+    h += '<p class="note">The first figure and the currency follow the period; the others show the latest reading. Indexes and companies close on their own exchange calendars.</p></div>';
+
+    // 1. indexes on one chart
+    if (idx.length) {
+      var ri = rank(idx, S), ttl = ri.length > 1 ? esc(short(ri[0].x.name)) + ' led ' + per + ' (' + pct(ri[0].v) + '); ' + esc(short(ri[ri.length - 1].x.name)) + ' trailed (' + pct(ri[ri.length - 1].v) + ')' : esc(short(idx[0].name)) + ' ' + pct(ri.length ? ri[0].v : null) + ' ' + per;
+      var paths = idx.map(function (x) { return { x: x, p: path(x, S) }; }).filter(function (o) { return o.p.length > 1; });
+      if (paths.length) {
+        var list = [lead].concat(paths.map(function (o) { return o.x; }).filter(function (x) { return x !== lead; }));
+        h += fig('rg-' + id + '-idx', ttl, { big: 1, h: 300, sub: 'Main indexes in local currency, rebased to 0% at the start of the period.' + chNote(S), opt: function () { return idxOpt(list, S); }, legend: list.map(function (x, j) { var k = tok(); return [esc(short(x.name)), [k.c1, k.c2, k.c3, k.cx, k.ink3, k.warm, k.neutral][j % 7]]; }),
+          tbl: { head: ['Index', [wl, 'r'], ['Year to date', 'r'], ['1 year', 'r']], rows: ri.map(function (r) { return [esc(r.x.name), pc(r.v), pc(r.x.ch.ytd), pc(r.x.ch.y1)]; }) } });
+      }
+    }
+    // 2. companies, best to worst
+    if (rc.length) {
+      h += '<figure class="fig"><figcaption class="fig-h"><h4 class="ft">' + ups + ' of ' + rc.length + ' large companies rose ' + per + '; ' + esc(rc[0].x.name) + ' led, ' + esc(rc[rc.length - 1].x.name) + ' lagged</h4>' +
+        '<p class="fs">Change ' + per + ', local currency.</p></figcaption>' + bars(rc) + '</figure>';
+    }
+    // 3. sector or country funds
+    if (funds.length) {
+      var rf = rank(funds, S), what = id === 'eu' ? 'sector' : 'fund';
+      if (rf.length > 1) h += '<figure class="fig"><figcaption class="fig-h"><h4 class="ft">' + (id === 'eu' ? 'By sector: ' : 'By fund: ') + esc(short(rf[0].x.name)) + ' did best ' + per + ' (' + pct(rf[0].v) + '), ' + esc(short(rf[rf.length - 1].x.name)) + ' worst (' + pct(rf[rf.length - 1].v) + ')</h4>' +
+        '<p class="fs">' + (id === 'eu' ? 'STOXX Europe 600 sector funds (iShares, Xetra), in euros.' : 'Exchange-traded ' + what + 's; those marked USD are in dollars, so they include the currency move.') + '</p></figcaption>' + bars(rf) + '</figure>';
+    }
+    h += '</div>';
+
+    // the detail, in toggles
+    var T = [];
+    T.push(tog(S, id + ':cos', 'Largest companies: change, valuation and dividend', cos.length + ' companies; median P/E ' + (G.pe_median == null ? '–' : G.pe_median.toFixed(1) + '×'), function () {
+      var rows = cos.slice().sort(function (a, b) { return (b.mcap || 0) - (a.mcap || 0); }).map(function (x) {
+        return [esc(x.name), esc(x.sector || ''), pc(pch(x, S)), pc(x.ch.ytd), pc(x.ch.y1), pc(x.ma200), pc(x.dd), x.pe == null ? '–' : x.pe.toFixed(1) + '×', x.fpe == null ? '–' : x.fpe.toFixed(1) + '×', x.dy == null ? '–' : x.dy.toFixed(1) + '%'];
+      });
+      return table(['Company', 'Sector', [wl, 'r'], ['Year to date', 'r'], ['1 year', 'r'], ['Against 200-session average', 'r'], ['From 52-week high', 'r'], ['P/E', 'r'], ['Forward P/E', 'r'], ['Dividend yield', 'r']], rows, { min: 920 }) +
+        '<p class="note">Sorted by market value. P/E, forward P/E and dividend yield as Yahoo Finance reports them on the day of the update; a dash means Yahoo has no figure.</p>';
+    }));
+    T.push(tog(S, id + ':idx', 'Indexes and funds: every window', (idx.length + funds.length) + ' series', function () {
+      var mx = 1, rows = [];
+      idx.concat(funds).forEach(function (x) { ['w', 'm', 'ytd', 'y1'].forEach(function (k) { if (x.ch[k] != null) mx = Math.max(mx, Math.abs(x.ch[k])); }); });
+      function cell(x) { return x == null ? '<td class="na">–</td>' : '<td style="' + tint(x, mx) + '">' + num(x, d1(x)) + '</td>'; }
+      [['Indexes', idx], [id === 'eu' ? 'Sectors' : 'Funds', funds]].forEach(function (g) {
+        if (!g[1].length) return;
+        rows.push('<tr class="grp"><th colspan="10" scope="colgroup">' + g[0] + '</th></tr>');
+        g[1].forEach(function (x) { rows.push('<tr><th class="l" scope="row">' + esc(x.name) + '</th>' + cell(pch(x, S)) + cell(x.ch.w) + cell(x.ch.m) + cell(x.ch.ytd) + cell(x.ch.y1) + '<td>' + pct(x.ma200) + '</td><td>' + pct(x.dd) + '</td><td>' + (x.vol == null ? '–' : x.vol.toFixed(0) + '%') + '</td><td>' + (x.c52 == null ? '–' : x.c52.toFixed(2)) + '</td></tr>'); });
+      });
+      return '<div class="tw"><table class="heat" style="--min:860px"><thead><tr><th class="l" scope="col">Series</th><th scope="col">' + wl + '</th><th scope="col">7 days</th><th scope="col">30 days</th><th scope="col">Year to date</th><th scope="col">1 year</th><th scope="col">Against 200-session average</th><th scope="col">From 52-week high</th><th scope="col">Volatility, 1 year</th><th scope="col">Correlation with AI basket</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' +
+        '<p class="note">Changes in per cent, local currency. Volatility: weekly changes over 52 weeks, annualised. Correlation: weekly changes against the 84-stock AI basket over 52 weeks.</p>';
+    }));
+    if (rt.length) {
+      var hiR = rt.slice().sort(function (a, b) { return b.last - a.last; });
+      T.push(tog(S, id + ':rates', '10-year government yields', hiR[0].name + ' ' + hiR[0].last.toFixed(2) + '%' + (hiR.length > 1 ? ', ' + hiR[hiR.length - 1].name + ' ' + hiR[hiR.length - 1].last.toFixed(2) + '%' : ''), function () {
+        var t = hiR.length > 1 ? hiR[0].name + ' pays the most (' + hiR[0].last.toFixed(2) + '%), ' + hiR[hiR.length - 1].name + ' the least (' + hiR[hiR.length - 1].last.toFixed(2) + '%)' : rt[0].name + ' pays ' + rt[0].last.toFixed(2) + '%';
+        return fig('rg-' + id + '-rates', t, { h: 240, sub: 'Monthly averages, OECD via FRED. Latest month: ' + dMon(rt[0].date + '-01') + '.', opt: function () { return rateOpt(rt); },
+          legend: rt.map(function (r, j) { var k = tok(); return [r.name, [k.c1, k.c2, k.c3, k.cx, k.warm][j % 5]]; }),
+          tbl: { head: ['Country', ['Latest', 'r'], ['Change in 1 year', 'r'], ['Month', 'r'], ['FRED series', 'r']], rows: rt.map(function (r) { return [r.name, r.last.toFixed(2) + '%', r.y1 == null ? '–' : num(r.y1 * 100, 0, ' bp'), dMon(r.date + '-01'), r.id]; }) } });
+      }));
+    }
+    if (fxs.length) T.push(tog(S, id + ':fx', 'Exchange rates of the region', fxs.map(function (x) { return short(x.name) + ' ' + pct(pch(x, S)); }).join('; '), function () {
+      return table(['Rate', ['Last', 'r'], [wl, 'r'], ['Year to date', 'r'], ['1 year', 'r'], ['Date', 'r']], fxs.map(function (x) {
+        return [esc(x.name), x.last.toFixed(x.last >= 100 ? 2 : 4), pct(pch(x, S)), pct(x.ch.ytd), pct(x.ch.y1), ldate(x.last_date)]; })) +
+        '<p class="note">A rise means the first currency named buys more of the second: for "yen per dollar", a rise is a weaker yen.</p>';
+    }));
+    h += togs(T);
+    h += '<p class="note">Sources: closes from Yahoo Finance (sessions before the day of the update, local currency, adjusted for dividends where Yahoo has them); 10-year yields from the OECD via FRED, monthly' + (id === 'cn' ? ' (China has no free source the daily job can read, so its yield is left out rather than estimated)' : '') + '; valuation from Yahoo Finance on the day of the update. Data to ' + ldate(ld) + ', file written ' + LIVE.asof_utc.slice(0, 16).replace('T', ' ') + ' UTC. Informational, not investment advice.</p>';
+    return h + '</section>';
+  };
+})();
+
 // Deep dive: how the AI cycle reaches industries and investors outside AI. Live scoreboard from fund and share prices,
 // live credit gauges from FRED, and a dated map of the channels with sourced figures.
 var SP_FIN = ['GS', 'MS', 'C', 'BAC', 'JPM', 'WFC', 'KBE', 'KRE', 'EUBK', 'XLF', 'KIE', 'OWL', 'APO', 'ARES', 'KKR', 'BX', 'OBDC', 'BIZD'];
@@ -4063,14 +4224,14 @@ function briefView(S, v, D, X) {
   var leadTxt = RE ? countsTxt(RE) : LIVE ? HT.h : 'Sample numbers';
   var leadSub = RE ? 'Re-entry lights, week to ' + ldate(RE.week_ending) + (RE.final ? ', final reading' : ', provisional reading') + '. A light describes a condition that is met, not a recommendation.' : '';
   var dates = LIVE ? 'Prices and macro to ' + ldate(pxDate()) + (lagNote() ? '. ' + lagNote() : '') : 'Sample numbers';
-  var text = 'AI Cycle Monitor, one-page brief\n' + dates + '\n\n' + leadTxt + (leadSub ? '\n' + leadSub : '') + '\n\n' +
+  var text = 'Simplemente finanzas, AI one-page brief\n' + dates + '\n\n' + leadTxt + (leadSub ? '\n' + leadSub : '') + '\n\n' +
     lines.map(function (l, q) { return (q + 1) + '. ' + l[0] + ': ' + plain(l[1]); }).join('\n') +
     '\n\nPlaceholders (sample values that show how the view will work; not analysis)\n' + samples.map(function (l) { return '- ' + l[0] + ' (sample): ' + l[1]; }).join('\n') +
     '\n- Scenarios (sample), two models: ' + v.scen.map(function (s) { return s.name + ' ' + s.c + ' / ' + s.g; }).join('; ') + '\n\nInformational only, not investment advice.';
   var h = '<div class="wrap"><div class="briefbar">' + btn(function () { C.setState({ brief: false }); }, 'b', 'Back to the monitor', 'back') + '<span style="display:flex;gap:8px;align-items:center"><span class="note" id="copied" role="status"></span>' +
     btn(function () { var el = document.getElementById('copied'); try { navigator.clipboard.writeText(text).then(function () { el.textContent = 'Copied.'; }, function () { el.textContent = 'Copying was blocked; select the text instead.'; }); } catch (e) { el.textContent = 'Copying was blocked; select the text instead.'; } }, 'b', 'Copy as text', 'copy') +
     (framed ? '' : btn(function () { window.print(); }, 'b b-p', 'Print or save as PDF', 'print')) + '</span></div>';
-  h += '<article class="sheet"><div class="sheet-h"><b>AI Cycle Monitor, one-page brief</b><span>' + esc(dates) + '.</span></div>';
+  h += '<article class="sheet"><div class="sheet-h"><b>Simplemente finanzas, AI one-page brief</b><span>' + esc(dates) + '.</span></div>';
   h += '<div class="sheet-r sheet-l"><div><div class="sheet-v">' + leadTxt + '</div>' + (leadSub ? '<div class="mute" style="font-size:14px">' + leadSub + '</div>' : '') +
     (RE ? '<div class="sheet-ls">' + each(RE.signals, function (s) { return '<span class="sheet-li"><b>' + LIGHT[s.id].short + '</b>' + light(s.status) + '</span>'; }) + '</div>' : '') + '</div></div>';
   h += '<ol>' + each(lines, function (l) { return '<li><span><b>' + l[0] + '.</b> ' + l[1] + '</span></li>'; }) + '</ol>';
@@ -4085,7 +4246,14 @@ function briefView(S, v, D, X) {
 }
 
 function loadingView() {
-  return '<header class="band"><div class="wrap"><div class="mast"><div class="mast-l"><div class="brand">AI Cycle Monitor</div></div><div class="mast-r"><span role="status">Loading the data files…</span></div></div><div class="hero"><div><h1>Loading prices, macro and news</h1><p class="dek">This takes a moment on a slow connection.</p></div></div></div></header>';
+  return '<header class="band"><div class="wrap"><div class="mast"><div class="mast-l"><div class="brand">Simplemente finanzas</div></div><div class="mast-r"><span role="status">Loading the data files…</span></div></div><div class="hero"><div><h1>Loading prices, macro and news</h1><p class="dek">This takes a moment on a slow connection.</p></div></div></div></header>';
+}
+// The sub-tabs of AI Markets, at the top of the tab they belong to.
+function subTabs(S) {
+  var t = TOP_TABS.filter(function (x) { return x[2] && inTab(x, S.view); })[0];
+  if (!t) return '';
+  return '<div class="wrap"><div class="subtabs" role="group" aria-label="' + t[1] + '">' + each(t[2], function (s) {
+    return '<button type="button" class="stab" data-a="' + act(function () { setView(s[0]); }) + '" data-k="stab-' + s[0] + '"' + (S.view === s[0] ? ' aria-current="page"' : '') + '>' + s[1] + '</button>'; }) + '</div></div>';
 }
 function page(v, S) {
   var X = extraData(); liveWeek(X);
@@ -4096,10 +4264,12 @@ function page(v, S) {
     global: function () { return globalSection(S); },
     adtech: function () { return adtechSection(S, v); },
     adnews: function () { return adnewsSection(S, v); },
-    spill: function () { return '<section class="sec wrap" id="spill">' + DIVE.spill(S, v, D) + '</section>'; } };
+    spill: function () { return '<section class="sec wrap" id="spill">' + DIVE.spill(S, v, D) + '</section>'; },
+    eu: function () { return regionSection(S, v, 'eu'); }, apac: function () { return regionSection(S, v, 'apac'); },
+    cn: function () { return regionSection(S, v, 'cn'); }, es: function () { return regionSection(S, v, 'es'); } };
   // one tab at a time; with ?all=1 every section is written out with its toggles open (the static export and printing read that)
   var body = S.all ? VIEWS.map(function (t) { return SEC[t[0]](); }).join('') : (SEC[S.view] || SEC.reentry)();
-  return bandView(S, v) + barView(S, v) + '<main>' + body + '</main>' + footView(D, S);
+  return bandView(S, v) + barView(S, v) + '<main>' + (S.all ? '' : subTabs(S)) + body + '</main>' + footView(D, S);
 }
 var C = new Component({}), APP = document.getElementById('app');
 if (/[?&]all=1/.test(location.search)) C.state.all = true;
