@@ -9,7 +9,7 @@ Monitor diario del ciclo de la IA en bolsa, entregado como un único archivo HTM
 | `main` | El workflow diario (`.github/workflows/daily-refresh.yml`), el código de la página (`page/`), el export estático (`export/`) y los documentos |
 | `live-data` | El pipeline (`live/`), sus pruebas y los datos que genera cada día (`live/out/`) |
 
-Dos jobs al día (04:30 y 16:30 UTC) ejecutan el pipeline en `live-data`; si el cron de GitHub falla, una tarea de Claude lo lanza a mano. Una tarea programada de Claude copia `latest.json` y `news.json` a la página.
+Dos jobs al día (08:20 y 21:20 UTC: 09:20 tras los cierres de Asia y 22:20 tras los de Europa y EE. UU., hora de Berlín en invierno) ejecutan el pipeline en `live-data`; si el cron de GitHub falla, una tarea de Claude lo lanza a mano. Una tarea programada de Claude copia `latest.json` y `news.json` a la página.
 
 ## Archivos
 | Archivo | Para qué |
