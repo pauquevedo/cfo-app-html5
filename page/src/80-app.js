@@ -19,14 +19,14 @@ function briefView(S, v, D, X) {
   var leadTxt = RE ? countsTxt(RE) : LIVE ? HT.h : 'Sample numbers';
   var leadSub = RE ? 'Re-entry lights, week to ' + ldate(RE.week_ending) + (RE.final ? ', final reading' : ', provisional reading') + '. A light describes a condition that is met, not a recommendation.' : '';
   var dates = LIVE ? 'Prices and macro to ' + ldate(pxDate()) + (lagNote() ? '. ' + lagNote() : '') : 'Sample numbers';
-  var text = 'AI Cycle Monitor, one-page brief\n' + dates + '\n\n' + leadTxt + (leadSub ? '\n' + leadSub : '') + '\n\n' +
+  var text = 'Simplemente finanzas, AI one-page brief\n' + dates + '\n\n' + leadTxt + (leadSub ? '\n' + leadSub : '') + '\n\n' +
     lines.map(function (l, q) { return (q + 1) + '. ' + l[0] + ': ' + plain(l[1]); }).join('\n') +
     '\n\nPlaceholders (sample values that show how the view will work; not analysis)\n' + samples.map(function (l) { return '- ' + l[0] + ' (sample): ' + l[1]; }).join('\n') +
     '\n- Scenarios (sample), two models: ' + v.scen.map(function (s) { return s.name + ' ' + s.c + ' / ' + s.g; }).join('; ') + '\n\nInformational only, not investment advice.';
   var h = '<div class="wrap"><div class="briefbar">' + btn(function () { C.setState({ brief: false }); }, 'b', 'Back to the monitor', 'back') + '<span style="display:flex;gap:8px;align-items:center"><span class="note" id="copied" role="status"></span>' +
     btn(function () { var el = document.getElementById('copied'); try { navigator.clipboard.writeText(text).then(function () { el.textContent = 'Copied.'; }, function () { el.textContent = 'Copying was blocked; select the text instead.'; }); } catch (e) { el.textContent = 'Copying was blocked; select the text instead.'; } }, 'b', 'Copy as text', 'copy') +
     (framed ? '' : btn(function () { window.print(); }, 'b b-p', 'Print or save as PDF', 'print')) + '</span></div>';
-  h += '<article class="sheet"><div class="sheet-h"><b>AI Cycle Monitor, one-page brief</b><span>' + esc(dates) + '.</span></div>';
+  h += '<article class="sheet"><div class="sheet-h"><b>Simplemente finanzas, AI one-page brief</b><span>' + esc(dates) + '.</span></div>';
   h += '<div class="sheet-r sheet-l"><div><div class="sheet-v">' + leadTxt + '</div>' + (leadSub ? '<div class="mute" style="font-size:14px">' + leadSub + '</div>' : '') +
     (RE ? '<div class="sheet-ls">' + each(RE.signals, function (s) { return '<span class="sheet-li"><b>' + LIGHT[s.id].short + '</b>' + light(s.status) + '</span>'; }) + '</div>' : '') + '</div></div>';
   h += '<ol>' + each(lines, function (l) { return '<li><span><b>' + l[0] + '.</b> ' + l[1] + '</span></li>'; }) + '</ol>';
@@ -41,7 +41,14 @@ function briefView(S, v, D, X) {
 }
 
 function loadingView() {
-  return '<header class="band"><div class="wrap"><div class="mast"><div class="mast-l"><div class="brand">AI Cycle Monitor</div></div><div class="mast-r"><span role="status">Loading the data files…</span></div></div><div class="hero"><div><h1>Loading prices, macro and news</h1><p class="dek">This takes a moment on a slow connection.</p></div></div></div></header>';
+  return '<header class="band"><div class="wrap"><div class="mast"><div class="mast-l"><div class="brand">Simplemente finanzas</div></div><div class="mast-r"><span role="status">Loading the data files…</span></div></div><div class="hero"><div><h1>Loading prices, macro and news</h1><p class="dek">This takes a moment on a slow connection.</p></div></div></div></header>';
+}
+// The sub-tabs of AI Markets, at the top of the tab they belong to.
+function subTabs(S) {
+  var t = TOP_TABS.filter(function (x) { return x[2] && inTab(x, S.view); })[0];
+  if (!t) return '';
+  return '<div class="wrap"><div class="subtabs" role="group" aria-label="' + t[1] + '">' + each(t[2], function (s) {
+    return '<button type="button" class="stab" data-a="' + act(function () { setView(s[0]); }) + '" data-k="stab-' + s[0] + '"' + (S.view === s[0] ? ' aria-current="page"' : '') + '>' + s[1] + '</button>'; }) + '</div></div>';
 }
 function page(v, S) {
   var X = extraData(); liveWeek(X);
@@ -52,10 +59,12 @@ function page(v, S) {
     global: function () { return globalSection(S); },
     adtech: function () { return adtechSection(S, v); },
     adnews: function () { return adnewsSection(S, v); },
-    spill: function () { return '<section class="sec wrap" id="spill">' + DIVE.spill(S, v, D) + '</section>'; } };
+    spill: function () { return '<section class="sec wrap" id="spill">' + DIVE.spill(S, v, D) + '</section>'; },
+    eu: function () { return regionSection(S, v, 'eu'); }, apac: function () { return regionSection(S, v, 'apac'); },
+    cn: function () { return regionSection(S, v, 'cn'); }, es: function () { return regionSection(S, v, 'es'); } };
   // one tab at a time; with ?all=1 every section is written out with its toggles open (the static export and printing read that)
   var body = S.all ? VIEWS.map(function (t) { return SEC[t[0]](); }).join('') : (SEC[S.view] || SEC.reentry)();
-  return bandView(S, v) + barView(S, v) + '<main>' + body + '</main>' + footView(D, S);
+  return bandView(S, v) + barView(S, v) + '<main>' + (S.all ? '' : subTabs(S)) + body + '</main>' + footView(D, S);
 }
 var C = new Component({}), APP = document.getElementById('app');
 if (/[?&]all=1/.test(location.search)) C.state.all = true;

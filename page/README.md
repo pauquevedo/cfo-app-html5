@@ -1,6 +1,6 @@
 # The page
 
-Source of the AI Cycle Monitor page: a single HTML file with ECharts, published on GitHub Pages (branch `gh-pages`) and as a private artifact on claude.ai.
+Source of the Simplemente finanzas page (formerly AI Cycle Monitor): a single HTML file with ECharts, published on GitHub Pages (branch `gh-pages`) and as a private artifact on claude.ai.
 
 | Path | What it is |
 |---|---|
@@ -26,7 +26,8 @@ python3 -m http.server 8770 --directory dist
 
 ## How the page is laid out
 
-- Twelve tabs in a bar that stays at the top: News, Global markets (a preview with example numbers; see the spec in docs/superpowers/specs), US macro, Markets, Re-entry, Spillover, AdTech, AdTech news, Entravision, Cash & bonds, Side by side, Deep dives. One tab is on screen at a time.
+- Fourteen tabs in a bar that stays at the top: News, Global markets (a preview with example numbers; see the spec in docs/superpowers/specs), US macro, AI Markets (with three sub-tabs: Overview, Re-entry, Spillover), EU, APAC ex CN, CN, España, AdTech, AdTech news, Entravision, Cash & bonds, Side by side, Deep dives. One tab is on screen at a time.
+- The four regional tabs read the `regions` block of `latest.json` (live/regions.py on the live-data branch): main indexes, sector or country funds, the largest companies with P/E and dividend yield, 10-year yields (OECD via FRED, monthly) and currencies. China's 10-year yield has no free source and is left out.
 - The look is executive editorial: a light title band and a translucent tab bar, charcoal ink on alabaster paper, white cards and ruled tables; red and green only for risk. Dark mode follows the system. The accent swatches under the title row change only the accent colours.
 - One Period menu in the same bar, with the chosen dates next to it. Each tab says whether the period applies to it.
 - Each tab opens with its conclusion and main charts. The detail sits in named toggles, closed by default.

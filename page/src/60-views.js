@@ -135,13 +135,13 @@ function bandView(S, v) {
     (staleDays() ? ' <b class="stale">That is ' + staleDays() + ' days old: the daily update has not arrived.</b>' : '') : '', RE = reData();
   var mini = RE ? '<button type="button" class="mini" data-a="' + act(function () { setView('reentry'); }) + '" data-k="mini" aria-label="Re-entry lights, week to ' + ldate(RE.week_ending, false) + ': ' + countsShort(RE) + '. Open the Re-entry tab">' +
     each(RE.signals, function (s) { return '<i class="ld ld-' + (LT[s.status] ? s.status : 'none') + '" title="' + LIGHT[s.id].short + ': ' + (LT[s.status] || 'no reading') + '"></i>'; }) + '<span>Lights, week to ' + ldate(RE.week_ending, false) + '</span></button>' : '';
-  return '<header class="band"><div class="wrap"><div class="mast"><div class="mast-l"><div class="brand">AI Cycle Monitor</div>' + mini + '</div><div class="mast-r"><span role="status">' + (st + (st && LIVE_MSG ? ' ' : '') + LIVE_MSG) + '</span>' + MODE_BTN() + btn(v.doUpdate, 'b', 'Refresh data', 'refresh') +
+  return '<header class="band"><div class="wrap"><div class="mast"><div class="mast-l"><div class="brand">Simplemente finanzas</div>' + mini + '</div><div class="mast-r"><span role="status">' + (st + (st && LIVE_MSG ? ' ' : '') + LIVE_MSG) + '</span>' + MODE_BTN() + btn(v.doUpdate, 'b', 'Refresh data', 'refresh') +
     btn(function () { C.setState({ brief: true }); window.scrollTo(0, 0); }, 'b b-p', 'One-page brief', 'brief') + '</div></div></div></header>';
 }
 function barView(S, v) {
   var pv = perValue(S), last = LIVE ? lastClose() : '2026-12-08';
-  var h = '<nav class="bar" aria-label="Sections and period"><div class="wrap"><div class="tabs">' + each(VIEWS, function (t) {
-    return '<button type="button" class="tab" data-a="' + act(function () { setView(t[0]); }) + '" data-k="tab-' + t[0] + '"' + (S.view === t[0] && !S.all ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }) + '</div>';
+  var h = '<nav class="bar" aria-label="Sections and period"><div class="wrap"><div class="tabs">' + each(TOP_TABS, function (t) {
+    return '<button type="button" class="tab" data-a="' + act(function () { setView(t[0]); }) + '" data-k="tab-' + t[0] + '"' + (inTab(t, S.view) && !S.all ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }) + '</div>';
   var off = perUnused(S);
   h += '<div class="per' + (off ? ' per-off' : '') + '"><label class="per-l" for="period">Period</label><select id="period" aria-describedby="per-r">' + each(PER_OPTS, function (o) {
     return '<option value="' + o[0] + '"' + (o[0] === pv ? ' selected' : '') + (perOk(o[0]) ? '' : ' disabled') + '>' + o[1] + '</option>'; }) + '</select>';
@@ -164,7 +164,7 @@ function tint(x, mx) {
 }
 function marketsSection(S, v, D) {
   var ly = D.layers.slice().sort(function (a, b) { return b.chg - a.chg; }), best = ly[0], worst = ly[ly.length - 1], per = perTxt(S), I = insData();
-  var h = '<section class="sec wrap" id="markets">' + secHead(S, 'markets', 'Markets', LIVE ? tag('live', 'Live, closes to ' + ldate(pxDate())) : tag('sample', 'Sample numbers'), { rng: v.winRange }) + '<div class="stack">';
+  var h = '<section class="sec wrap" id="markets">' + secHead(S, 'markets', 'AI Markets', LIVE ? tag('live', 'Live, closes to ' + ldate(pxDate())) : tag('sample', 'Sample numbers'), { rng: v.winRange }) + '<div class="stack">';
   var HT = heroText(S, v, D);
   h += '<div class="stack-s"><h3 class="ft lead">' + HT.h + '</h3><p class="fs fs-l">' + HT.dek + '</p>' + kpiRow(S, v, D) +
     (LIVE ? '<p class="note">The first and third figures follow the period; the others show the latest reading.' + (lagNote() ? ' ' + esc(lagNote()) : '') + '</p>' : '') + '</div>';

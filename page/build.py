@@ -16,8 +16,8 @@ html = f'''<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Cycle Monitor · preview</title>
-<meta name="claude:search" content="A monitor of AI stocks worldwide for a finance chief, in twelve tabs, in a calm Nordic style with linen paper and a warm accent and a light or dark mode,: ranked news, US macro, markets by layer and region with breadth and volatility, five weekly rule-based re-entry lights (broad market, credit, rates, AI turn, cash drag), global markets outside AI (preview, example numbers), spillover beyond AI, listed ad tech and its headlines, Entravision (EVC), cash and bonds in dollars and euros, a side-by-side table of funds, and deep dives. One Period menu sets the span; detail sits in named toggles under charts and ruled tables. Prices, rates, filings and news load from data files; the temperature index in the deep dives is a sample.">
+<title>Simplemente finanzas</title>
+<meta name="claude:search" content="Simplemente finanzas: markets for a finance chief, in fourteen tabs (AI Markets with Markets, Re-entry and Spillover as sub-tabs; EU, APAC ex CN, CN and Spain with indexes, sectors, largest companies, yields and currencies), in a calm Nordic style with linen paper and a warm accent and a light or dark mode,: ranked news, US macro, markets by layer and region with breadth and volatility, five weekly rule-based re-entry lights (broad market, credit, rates, AI turn, cash drag), global markets outside AI (preview, example numbers), spillover beyond AI, listed ad tech and its headlines, Entravision (EVC), cash and bonds in dollars and euros, a side-by-side table of funds, and deep dives. One Period menu sets the span; detail sits in named toggles under charts and ruled tables. Prices, rates, filings and news load from data files; the temperature index in the deep dives is a sample.">
 <meta name="theme-color" content="#f4f2ed">
 <script>try{{if(localStorage.getItem('acm.mode')==='dark')document.documentElement.setAttribute('data-mode','dark')}}catch(e){{}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,7 +27,7 @@ html = f'''<!doctype html>
 {css}</style>
 </head>
 <body>
-<div id="app"><header class="band"><div class="wrap"><div class="mast"><div class="brand">AI Cycle Monitor</div><div class="mast-r">Loading…</div></div></div></header></div>
+<div id="app"><header class="band"><div class="wrap"><div class="mast"><div class="brand">Simplemente finanzas</div><div class="mast-r">Loading…</div></div></div></header></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/{EC}/echarts.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/echarts@{EC}/dist/echarts.min.js';s.onload=function(){{if(window.__ecLate)window.__ecLate()}};document.head.appendChild(s)"></script>
 <script>
 {{

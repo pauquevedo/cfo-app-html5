@@ -10,7 +10,10 @@ from playwright.async_api import async_playwright
 
 DATA = json.load(open(ROOT / 'dist/data/latest.json'))
 OLD = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
-TABS = [('news', 'News'), ('global', 'Global markets'), ('macro', 'US macro'), ('markets', 'Markets'), ('reentry', 'Re-entry'), ('spill', 'Spillover'), ('adtech', 'AdTech'), ('adnews', 'AdTech news'), ('evc', 'Entravision'), ('cash', 'Cash & bonds'), ('compare', 'Side by side'), ('dives', 'Deep dives')]
+TABS = [('news', 'News'), ('global', 'Global markets'), ('macro', 'US macro'), ('markets', 'Markets'), ('reentry', 'Re-entry'), ('spill', 'Spillover'), ('eu', 'EU'), ('apac', 'APAC ex CN'), ('cn', 'CN'), ('es', 'España'), ('adtech', 'AdTech'), ('adnews', 'AdTech news'), ('evc', 'Entravision'), ('cash', 'Cash & bonds'), ('compare', 'Side by side'), ('dives', 'Deep dives')]
+# the tab bar: AI Markets holds Markets (Overview), Re-entry and Spillover as sub-tabs
+BAR = ['News', 'Global markets', 'US macro', 'AI Markets', 'EU', 'APAC ex CN', 'CN', 'España', 'AdTech', 'AdTech news', 'Entravision', 'Cash & bonds', 'Side by side', 'Deep dives']
+SUB = {'markets': 'Overview', 'reentry': 'Re-entry', 'spill': 'Spillover'}
 PERIODS = ['y', 'w', 'm', 'm3', 'm6', 'y1', 'q', 'ytd', 'so', 'all25', 'all22', 'cu']
 BAD = re.compile(r'undefined|NaN|\bnull\b|\[object|Infinity')
 res = []
@@ -22,7 +25,13 @@ def ok(name, cond, detail=''):
 
 
 async def tab(pg, view):
-    await pg.evaluate("(v) => document.querySelector('[data-k=\"tab-' + v + '\"]').click()", view)
+    if view in SUB and view != 'markets':      # a sub-tab of AI Markets: open AI Markets, then the sub-tab
+        if not await pg.evaluate("(v) => !!document.querySelector('[data-k=\"stab-' + v + '\"]')", view):
+            await pg.evaluate("document.querySelector('[data-k=\"tab-markets\"]').click()")
+            await pg.wait_for_timeout(350)
+        await pg.evaluate("(v) => document.querySelector('[data-k=\"stab-' + v + '\"]').click()", view)
+    else:
+        await pg.evaluate("(v) => document.querySelector('[data-k=\"tab-' + v + '\"]').click()", view)
     await pg.wait_for_timeout(350)
 
 
@@ -136,9 +145,9 @@ async def fix_pass(p, labels):
     for view, per in (('reentry', 'y'), ('markets', 'y'), ('markets', 'y1'), ('markets', 'so'), ('macro', 'y1')):
         await tab(pg, 'markets'); await period(pg, per); await tab(pg, view)
         hb[view + ':' + per] = await pg.evaluate("Math.round(document.querySelector('nav.bar').getBoundingClientRect().height)")
-    ok('on a desktop the bar keeps one height whatever the tab and the period (tabs in two rows of six, the Period menu beside them)', len(set(hb.values())) == 1 and max(hb.values()) <= 120, hb)
+    ok('on a desktop the bar keeps one height whatever the tab and the period (tabs in two rows of seven, the Period menu beside them)', len(set(hb.values())) == 1 and max(hb.values()) <= 120, hb)
     rows = await pg.evaluate("(() => { const ys = [...document.querySelectorAll('nav.bar .tab')].map(t => Math.round(t.getBoundingClientRect().top)); return [...new Set(ys)].map(y => ys.filter(v => v === y).length); })()")
-    ok('on a desktop the twelve tabs sit in two rows of six, with no sideways scrolling', rows == [6, 6] and await pg.evaluate("(() => { const t = document.querySelector('nav.bar .tabs'); return t.scrollWidth <= t.clientWidth + 1; })()"), rows)
+    ok('on a desktop the fourteen tabs sit in two rows of seven, with no sideways scrolling', rows == [7, 7] and await pg.evaluate("(() => { const t = document.querySelector('nav.bar .tabs'); return t.scrollWidth <= t.clientWidth + 1; })()"), rows)
     # ---- controls a finger can hit, and no generic "more" label
     await period(pg, 'm3'); await pg.reload(); await pg.wait_for_timeout(1800)
     ok('the chosen period survives a reload', await pg.evaluate("document.getElementById('period').value") == 'm3', await pg.evaluate("document.getElementById('period').value"))
@@ -463,11 +472,11 @@ async def main():
         b, pg, errs = await open_page(p, 1440, 1000)
         # ---------- tabs
         labels = await pg.evaluate("[...document.querySelectorAll('nav.bar [data-k^=\"tab-\"]')].map(x => x.innerText.trim())")
-        ok('twelve tabs, in order', labels == [t[1] for t in TABS], labels)
+        ok('fourteen tabs, in order', labels == BAR, labels)
         await pg.goto(URL); await pg.wait_for_timeout(1500)
         ok('the page opens on News, one section at a time', await pg.evaluate("[...document.querySelectorAll('main > section')].map(s => s.id)") == ['news'])
         await pg.goto(URL + '#re-entry'); await pg.wait_for_timeout(1500)
-        ok('the open tab is marked', await pg.evaluate("[...document.querySelectorAll('nav.bar [aria-current=\"page\"]')].map(x => x.innerText.trim())") == ['Re-entry'])
+        ok('the open tab is marked: AI Markets in the bar, Re-entry among its sub-tabs', await pg.evaluate("[...document.querySelectorAll('nav.bar [aria-current=\"page\"], .subtabs [aria-current=\"page\"]')].map(x => x.innerText.trim())") == ['AI Markets', 'Re-entry'])
         st = await pg.evaluate("""() => { const t = [...document.querySelectorAll('nav.bar [data-k^="tab-"]')].map(x => { const c = getComputedStyle(x); return { h: x.getBoundingClientRect().height, fs: parseFloat(c.fontSize), fw: +c.fontWeight, col: c.color, cur: x.getAttribute('aria-current') }; });
             const probe = c => { const e = document.createElement('span'); e.style.color = c; document.body.appendChild(e); const v = getComputedStyle(e).color; e.remove(); return v; };
             return { t, ink: probe('var(--ink)'), ink2: probe('var(--ink-2)') }; }""") if labels else {'t': []}
@@ -664,7 +673,7 @@ async def main():
         await b.close()
         b, pg, errs = await open_page(p, 820, 1180)
         fit = await pg.evaluate("(() => { const t = document.querySelector('nav.bar .tabs'); return { sw: t.scrollWidth, cw: t.clientWidth, h: Math.min(...[...t.children].map(x => x.getBoundingClientRect().height)), fs: parseFloat(getComputedStyle(t.children[0]).fontSize) }; })()") if labels else {'sw': 1, 'cw': 0, 'h': 0, 'fs': 0}
-        ok('on an iPad held upright (820 px) the twelve tabs fit with no sideways scrolling, still 44 px high', fit['sw'] <= fit['cw'] + 1 and fit['h'] >= 44 and fit['fs'] >= 15, fit)
+        ok('on an iPad held upright (820 px) the fourteen tabs fit with no sideways scrolling, still 44 px high', fit['sw'] <= fit['cw'] + 1 and fit['h'] >= 44 and fit['fs'] >= 15, fit)
         await b.close()
         if OLD:
             b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])

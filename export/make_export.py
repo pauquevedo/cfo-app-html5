@@ -179,6 +179,7 @@ async def capture():
           o.verdict = q('#reentry h1').innerText.trim();
           for (const id of ['reentry', 'markets', 'news', 'evc', 'cash', 'compare', 'macro']) o[id] = S.blocks(q('#' + id));
           o.spill = S.blocks(q('#spill'));
+          o.regions = {}; for (const id of ['eu', 'apac', 'cn', 'es']) if (q('#' + id)) o.regions[id] = S.blocks(q('#' + id));
           o.adfeeds = q('#adnews .togs') ? S.blocks(q('#adnews .togs')) : '';
           o.footer = S.blocks(q('#app > footer'));
           o.titles = [...document.querySelectorAll('#reentry .ft, #markets .ft-l, #evc .ft-l, #cash .ft-l, #compare .ft-l, #macro .ft-l, #spill .ft-l')].filter(e => !e.closest('[data-x="1"]')).map(e => [e.closest('section').id, e.innerText.trim()]);
@@ -308,13 +309,15 @@ def build(cap):
     out.append(f'<section id="headline"><h2>Headline and key figures, quarter to date</h2><p class="lead">{E(m["h1"])}</p><p>{m["dek"]}</p>{m["kpis"]}'
                f'<h3>Main readings</h3><p class="s">Titles of the page’s main charts and tables, each linked to its section. Those that follow the period are for the quarter to date.</p><ul>{keys}</ul>'
                f'<h3>The headline in each period</h3><div class="tw"><table><tr><th>Period</th><th>Dates</th><th>Headline</th></tr>{head_rows}</table></div></section>')
-    out.append('<section id="markets"><h2>AI stocks by layer and region (Markets)</h2>' + strip_h2(m['markets']) + multi + '</section>')
+    out.append('<section id="markets"><h2>AI stocks by layer and region (AI Markets)</h2>' + strip_h2(m['markets']) + multi + '</section>')
     out.append('<section id="news"><h2>News</h2>' + strip_h2(m['news']).replace('<!--NEWS-->', f'<p class="s">The {len(cap["news_order"])} highest-ranked articles of the quarter view, in the page’s order. Times are publication times in UTC. Only the headline, the publisher and the link are kept.</p>' + news_table(cap['news_order'])) + '</section>')
     out.append('<section id="evc"><h2>Entravision (NYSE: EVC)</h2>' + strip_h2(m['evc']).replace('<!--EVCNEWS-->', evc_table(cap['evc_order'])) + '</section>')
     if m.get('adfeeds'): out.append('<section id="adnews"><h2>Ad-tech news: sources</h2><p class="s">The ad-tech headlines themselves change every day and stay on the live page; this is where they come from.</p>' + m['adfeeds'] + '</section>')
     out.append('<section id="cash"><h2>Cash and bonds</h2>' + strip_h2(m['cash']) + '</section>')
     out.append('<section id="compare"><h2>Side by side: every asset in one place</h2>' + strip_h2(m['compare']) + '</section>')
     out.append('<section id="spill"><h2>Spillover beyond AI</h2><p class="s">From the page’s Spillover tab, shown in its default frame, since the sell-off began. The deep dives hold sample values and are left out.</p>' + m['spill'] + '</section>')
+    for rid, rname in (('eu', 'EU'), ('apac', 'APAC ex CN'), ('cn', 'CN'), ('es', 'España')):
+        if m.get('regions', {}).get(rid): out.append(f'<section id="{rid}"><h2>Regional markets: {rname}</h2><p class="s">From the page’s {rname} tab, quarter to date: indexes, sectors or funds, the largest companies, 10-year yields and currencies, in local currency.</p>' + strip_h2(m['regions'][rid]) + '</section>')
     out.append('<section id="macro"><h2>US macro</h2>' + strip_h2(m['macro']) + '</section>')
     out.append('<section id="stocks"><h2>The 84 stocks in the AI basket</h2>' + stocks + '</section>')
     out.append('<section id="paths"><h2>Paths this year, week by week</h2><p class="s">The tables behind three of the page’s charts in its year-to-date window: change since 31 Dec 2025, with dividends and distributions included. They show the high of 22 Jun, the summer fall and the second high of 6 Oct.</p>'
