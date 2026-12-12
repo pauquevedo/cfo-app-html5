@@ -4,8 +4,12 @@ var PER_OPTS = [['y', 'Last session'], ['w', '7 days'], ['m', '30 days'], ['m3',
   ['so', 'Since the sell-off began'], ['all25', 'Since Jan 2025'], ['all22', 'Since Nov 2022'], ['cu', 'Custom start date']];
 // The tab bar: AI Markets holds three views (Markets, Re-entry, Spillover) as sub-tabs; every other tab is one view.
 var AI_SUB = [['markets', 'Overview'], ['reentry', 'Re-entry'], ['spill', 'Spillover']];
-var TOP_TABS = [['news', 'News'], ['global', 'Global markets'], ['macro', 'US macro'], ['markets', 'AI Markets', AI_SUB], ['eu', 'EU'], ['apac', 'APAC ex CN'], ['cn', 'CN'], ['es', 'España'],
+var TOP_TABS = [['news', 'News'], ['markets', 'AI Markets', AI_SUB], ['global', 'Global markets'], ['macro', 'US macro'], ['eu', 'EU'], ['apac', 'APAC ex CN'], ['cn', 'CN'], ['es', 'España'],
   ['adtech', 'AdTech'], ['adnews', 'AdTech news'], ['evc', 'Entravision'], ['cash', 'Cash & bonds'], ['compare', 'Side by side'], ['dives', 'Deep dives']];
+// Four tabs stay on the bar; everything else sits under "More", grouped.
+var MAIN_TABS = ['news', 'markets', 'global', 'macro'];
+var MORE_GROUPS = [['Regions', ['eu', 'apac', 'cn', 'es']], ['Ad-tech', ['adtech', 'adnews', 'evc']], ['Analysis', ['cash', 'compare', 'dives']]];
+function tabById(id) { return TOP_TABS.filter(function (t) { return t[0] === id; })[0]; }
 function inTab(t, view) { return t[2] ? t[2].some(function (s) { return s[0] === view; }) : t[0] === view; }
 var VIEWS = [['news', 'News'], ['global', 'Global markets'], ['macro', 'US macro'], ['markets', 'Markets'], ['reentry', 'Re-entry'], ['spill', 'Spillover'], ['eu', 'EU'], ['apac', 'APAC ex CN'], ['cn', 'CN'], ['es', 'España'], ['adtech', 'AdTech'], ['adnews', 'AdTech news'], ['evc', 'Entravision'], ['cash', 'Cash & bonds'], ['compare', 'Side by side'], ['dives', 'Deep dives']];
 function perValue(S) { return S.win === 'all' ? (S.start === '2022' ? 'all22' : 'all25') : S.win; }
@@ -17,7 +21,7 @@ function keptPeriod() {
 // In the last-session view the charts keep ten sessions on screen, so that one day can be read in context.
 function chNote(S) { return LIVE && S.win === 'y' ? ' The chart shows the last ten sessions; changes are measured from the close before the last one.' : ''; }
 // Tabs whose content is read on its own dates and does not follow the Period menu.
-function perUnused(S) { return !S.all && (S.view === 'reentry' || S.view === 'macro' || S.view === 'global'); }
+function perUnused(S) { return !S.all && (S.view === 'reentry' || S.view === 'macro'); }
 function perState(v) { return v === 'all22' ? { win: 'all', start: '2022' } : v === 'all25' ? { win: 'all', start: '2025' } : { win: v }; }
 function isoShift(iso, months) {
   var d = new Date(iso + 'T00:00:00Z'), day = d.getUTCDate();

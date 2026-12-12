@@ -1,6 +1,6 @@
 # Global markets tab (preview)
 
-**Status, 10 Dec 2026:** layout, charts and the Claude | Gemini readings are built (`page/src/69-global.js`). **Every number and every reading is an example.** The tab says so in its header and on a banner. Remove both only when the daily job feeds the data below.
+**Status, 12 Dec 2026:** the tab is live (`page/src/69-global.js`) and reads only `latest.json`: no example number is left. Built from data already in the file: ranking of the funds in `assets` plus the AI basket, regional indexes from `regions`, sector funds, style ratios (RSP, VTV, SCHD, QQQ over SPY, weekly), gold fund against the FRED real yield, and what each asset pays (FRED rates, `valuation.erp`, fund yields). **Not drawn until a real source exists:** sovereign debt and spreads, forward P/E by country, defence and other themes, ETF flows, and the Claude | Gemini readings under each chart (these need the daily job to write them for these charts and validate every figure, as it does for Markets). The sections below describe the original plan.
 
 Place: second tab, after News. Purpose: the world outside AI next to the AI basket — regions, styles, sectors and themes (defence, banks, utilities, gold miners), havens, what each asset pays, sovereign debt.
 

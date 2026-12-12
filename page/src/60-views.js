@@ -140,8 +140,11 @@ function bandView(S, v) {
 }
 function barView(S, v) {
   var pv = perValue(S), last = LIVE ? lastClose() : '2026-12-08';
-  var h = '<nav class="bar" aria-label="Sections and period"><div class="wrap"><div class="tabs">' + each(TOP_TABS, function (t) {
-    return '<button type="button" class="tab" data-a="' + act(function () { setView(t[0]); }) + '" data-k="tab-' + t[0] + '"' + (inTab(t, S.view) && !S.all ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }) + '</div>';
+  var mainT = MAIN_TABS.map(tabById), moreOn = MORE_GROUPS.some(function (g) { return g[1].some(function (id) { return inTab(tabById(id), S.view); }); }) && !S.all;
+  function tabBtn(t, cls) { return '<button type="button" class="tab' + (cls ? ' ' + cls : '') + '" data-a="' + act(function () { C.setState({ more: false }); setView(t[0]); }) + '" data-k="tab-' + t[0] + '"' + (inTab(t, S.view) && !S.all ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }
+  var h = '<nav class="bar" aria-label="Sections and period"><div class="wrap"><div class="tabs">' + each(mainT, function (t) { return tabBtn(t); }) +
+    '<div class="more"><button type="button" class="tab tab-more" data-a="' + act(function () { C.setState({ more: !C.state.more }); }) + '" data-k="tab-more" aria-haspopup="true" aria-expanded="' + (S.more ? 'true' : 'false') + '"' + (moreOn ? ' aria-current="page"' : '') + '>More<i aria-hidden="true"></i></button>' +
+    '<div class="more-m' + (S.more ? ' on' : '') + '" role="menu">' + each(MORE_GROUPS, function (g) { return '<div class="more-g"><span>' + g[0] + '</span>' + each(g[1], function (id) { return tabBtn(tabById(id), 'more-i'); }) + '</div>'; }) + '</div></div></div>';
   var off = perUnused(S);
   h += '<div class="per' + (off ? ' per-off' : '') + '"><label class="per-l" for="period">Period</label><select id="period" aria-describedby="per-r">' + each(PER_OPTS, function (o) {
     return '<option value="' + o[0] + '"' + (o[0] === pv ? ' selected' : '') + (perOk(o[0]) ? '' : ' disabled') + '>' + o[1] + '</option>'; }) + '</select>';
@@ -270,7 +273,7 @@ function newsSection(S, v, X) {
   function cnt(key, val) { return pool.filter(function (p) { return p.i[key] === val; }).length; }
   var list = pool.filter(function (p) { return (nl === 'all' || p.i.layer === nl) && (nr === 'all' || p.i.region === nr); });
   var okN = NEWS.sources.filter(function (s) { return s.ok && s.n > 0; }).length, rest = list.slice(20, 80);
-  var h = open + secHead(S, 'news', 'News', tag('live', 'Live, ' + okN + ' of ' + NEWS.sources.length + ' feeds, updated ' + ago(NEWS.asof_utc, Date.now())), { rng: v.winRange }) + '<div class="stack"><div class="news"><div class="stack-s">';
+  var h = open + secHead(S, 'news', 'News', tag('live', 'Live, ' + okN + ' of ' + NEWS.sources.length + ' feeds, updated ' + ago(NEWS.asof_utc, Date.now())), { rng: v.winRange }) + '<div class="stack"><div class="news news-solo"><div class="stack-s">';
   h += '<h3 class="ft ft-l">Top developments, ' + v.winLabel + '</h3><p class="fs">' + pool.length + ' articles about the AI value chain in this period, ranked by a rule; no model reads them yet.</p>' + qNews(S, pool);
   h += '<div class="filters">' + pills([{ id: 'all', label: 'All layers', on: nl === 'all', n: pool.length, pick: function () { C.setState({ nl: 'all' }); } }].concat(NL.map(function (l) { return { id: l, label: l, on: nl === l, n: cnt('layer', l), pick: function () { C.setState({ nl: l }); } }; }).filter(function (p) { return p.n; })), 'nl');
   h += pills([{ id: 'all', label: 'All regions', on: nr === 'all', pick: function () { C.setState({ nr: 'all' }); } }].concat(NR.map(function (r) { return { id: r, label: r, on: nr === r, n: cnt('region', r), pick: function () { C.setState({ nr: r }); } }; }).filter(function (p) { return p.n; })), 'nr') + '</div>';
@@ -281,9 +284,7 @@ function newsSection(S, v, X) {
     return '<li' + (pic ? ' class="has-pic"' : '') + '><span class="rk">' + (q + 1) + '</span>' + pic + '<div><a class="hd" href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '</a>' +
       '<div class="meta"><b>' + esc(i.source) + '</b><span>' + ago(i.date, ref) + '</span><span>' + esc(i.layer) + ', ' + esc(i.region) + '</span>' + (i.fin ? '<span class="flag">Financing or earnings</span>' : '') + '</div>' + (pic ? '<p class="credit">Image: ' + esc(i.source) + ', via the article</p>' : '') + '</div></li>';
   }).join('') + '</ol>';
-  h += '</div><aside class="stack-s"><h3 class="ft ft-l">The week ahead</h3><p class="fs">' + tag('sample', 'Example calendar') + '</p><div class="wk">' + each(X.week, function (w) {
-    return '<div><time>' + w.d + '</time><b>' + w.e + '</b><p class="ex">' + w.c + '</p><p>' + w.y + '</p></div>';
-  }) + '</div></aside></div>';
+  h += '</div></div>';
   var T = [];
   if (rest.length) T.push(tog(S, 'news:more', 'More articles, in ranked order', rest.length + ' more ' + perWords(S).news + (list.length > 80 ? ', of ' + list.length + ' that match' : ''), function () {
     return '<div class="nmore">' + rest.map(function (p) { var i = p.i; return '<div class="nm"><span>' + ago(i.date, ref) + '</span><a href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '</a><span>' + esc(i.source) + '</span></div>'; }).join('') + '</div>' +

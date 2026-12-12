@@ -35,7 +35,7 @@ function briefView(S, v, D, X) {
   h += '<div><h3>Capex as share of operating cash flow (sample)</h3>' + hbars(v.capex.map(function (k) { return { l: k.name, v: parseFloat(k.v), t: txtTone(k.v), c: 'var(--cx)' }; }), { max: 150, mk: 100 }) + '</div>';
   h += '<div><h3>AI revenue as share of AI capex (sample)</h3><div class="cols8 cols8-s">' + each(R.q, function (q, j) { var p = Math.round(R.rv[j] / R.cx[j] * 100); return '<div><span>' + p + '%</span><i style="height:' + (p * 1.7) + 'px"></i></div>'; }) + '</div><div class="mute" style="font-size:13px">' + R.q[0] + ' to ' + R.q[R.q.length - 1] + '</div></div></div>';
   h += '<div class="b2"><div><h3>Scenarios (sample)</h3>' + table(['Scenario', ['Model A', 'r'], ['Model B', 'r']], v.scen.map(function (s) { return [s.name, s.c, s.g]; })) + '</div>';
-  h += '<div><h3>What to watch (example calendar)</h3>' + table(['Date', 'Event'], X.week.slice(0, 4).map(function (w) { return ['<span class="wn">' + w.d + '</span>', w.e]; })) + '</div></div></div>';
+  h += '</div></div>';
   h += '<p class="fine">Informational only, not investment advice. ' + (LIVE ? 'The lead and the numbered lines come from the data files (Yahoo Finance, FRED, SEC). Everything under “Placeholders” is sample content that no model or person has written as analysis.' : 'Every figure on this sheet is a sample.') + '</p></article></div>';
   return h;
 }
@@ -150,3 +150,6 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(function (
 window.__ecLate = function () { if (!LOADING) { disposeCharts(); mountCharts(); } };
 draw();
 loadLive();
+
+document.addEventListener('click', function (e) { if (C.state.more && !(e.target.closest && e.target.closest('.more'))) C.setState({ more: false }); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && C.state.more) C.setState({ more: false }); });
