@@ -813,6 +813,66 @@
    "p": "SEC EDGAR",
    "d": "2026-11-05",
    "u": "https://www.sec.gov/Archives/edgar/data/1109116/000119312526449765/evc-20261103.htm"
+  },
+  "ctv-q3": {
+   "t": "Magnite Reports Third Quarter 2026 Results",
+   "p": "GlobeNewswire via Morningstar",
+   "d": "2026-11-04",
+   "u": "https://www.morningstar.com/news/globe-newswire/9870532/magnite-reports-third-quarter-2026-results"
+  },
+  "ctv-q3-detail": {
+   "t": "Magnite net income gains 70% to $34m as political ads near 3x forecast",
+   "p": "PPC Land",
+   "d": "2026-11-04",
+   "u": "https://ppc.land/magnite-net-income-gains-70-to-34m-as-political-ads-near-3x-forecast/"
+  },
+  "ctv-q2": {
+   "t": "Magnite lifts 2026 growth guidance to 13-14% as CTV gains 36%",
+   "p": "PPC Land",
+   "d": "2026-08-05",
+   "u": "https://ppc.land/magnite-lifts-2026-growth-guidance-to-13-14-as-ctv-gains-36/"
+  },
+  "ctv-call": {
+   "t": "Magnite Q3 earnings call highlights",
+   "p": "MarketBeat",
+   "d": "2026-11-04",
+   "u": "https://www.marketbeat.com/instant-alerts/transcript-magnite-q3-earnings-call-highlights-2026-11-04/"
+  },
+  "ctv-emk": {
+   "t": "Exclusive forecast: Global CTV ad spend accelerates as emerging markets scale",
+   "p": "EMARKETER",
+   "d": "2026-08-21",
+   "u": "https://www.emarketer.com/content/exclusive-forecast-global-ctv-ad-spend-accelerates-emerging-markets-scale-"
+  },
+  "ctv-iab": {
+   "t": "IAB: 2026 Digital Video Ad Spend +11%",
+   "p": "MediaPost",
+   "d": "2026-07-14",
+   "u": "https://www.mediapost.com/publications/article/416513/iab-2026-digital-video-ad-spend-11.html"
+  },
+  "ctv-emk27": {
+   "t": "IAB raises ad spending forecast for 2026, but marketers should brace for 2027 slowdown",
+   "p": "EMARKETER",
+   "d": "2026-09-11",
+   "u": "https://www.emarketer.com/content/iab-raises-ad-spending-forecast-2026-marketers-should-brace-2027-slowdown"
+  },
+  "ctv-yospace": {
+   "t": "Magnite to acquire Yospace, the ad stitcher behind 2,000 live channels",
+   "p": "PPC Land",
+   "d": "2026-12-08",
+   "u": "https://ppc.land/magnite-to-acquire-yospace-the-ad-stitcher-behind-2-000-live-channels/"
+  },
+  "ctv-yospace-deal": {
+   "t": "Magnite to buy Yospace, extending CTV stack into the stream",
+   "p": "Dealroom",
+   "d": "2026-12-08",
+   "u": "https://dealroom.co/news/179851-magnite-to-buy-yospace-extending-ctv-stack-into-the-stream/"
+  },
+  "ctv-10q": {
+   "t": "What drove a 39% jump in Magnite connected TV contribution this quarter",
+   "p": "Kalkine, on the 10-Q filed 4 Nov 2026",
+   "d": "2026-11-04",
+   "u": "https://kalkine.ca/news/technology/what-drove-a-39-jump-in-magnite-nasdaqmgni-connected-tv-contribution-this-quarter"
   }
  },
  "ref": {
@@ -988,6 +1048,119 @@
     "date": "2026-11-03",
     "src": "evc-8k-wftt",
     "note": "For $30.0m in cash; closing expected in the fourth quarter of 2026 or the first quarter of 2027, subject to regulatory approval."
+   }
+  ]
+ },
+ "ctv": {
+  "asof": "2026-12-12",
+  "lead": "Connected TV is the part of ad tech that is still accelerating: Magnite's CTV revenue grew 39% in the third quarter, and more than half of what it keeps from ad sales now comes from streaming.",
+  "sub": "The market has noticed: the stock has roughly doubled in a year. What is left to judge is how much of 2026 came from one-off political and sports money.",
+  "kpis": [
+   {
+    "l": "Magnite CTV contribution ex-TAC, Q3 2026",
+    "v": "$105.4m",
+    "s": "+39% on a year earlier; its own guide was $98–100m",
+    "src": [
+     "ctv-q3",
+     "ctv-q3-detail"
+    ]
+   },
+   {
+    "l": "CTV share of Magnite contribution ex-TAC",
+    "cv": 105.368,
+    "tot": 200.628,
+    "s": "Q3 2026; $105.4m of $200.6m",
+    "src": [
+     "ctv-q3-detail"
+    ]
+   },
+   {
+    "l": "US CTV ad spend 2026, two sources",
+    "v": "$36.95bn / $29.3bn",
+    "s": "EMARKETER / IAB (+11%); the two count differently",
+    "src": [
+     "ctv-emk",
+     "ctv-iab"
+    ]
+   },
+   {
+    "l": "Magnite political ex-TAC, 2026",
+    "v": "above $40m",
+    "s": "was $15m in the earlier guide; about 9% of Q3 CTV",
+    "src": [
+     "ctv-call"
+    ]
+   }
+  ],
+  "points": [
+   {
+    "h": "Demand is still speeding up",
+    "fact": "Magnite's CTV contribution ex-TAC grew 30% in the first quarter of 2026, 36% in the second and 39% in the third, reaching $105.4m against its own guidance of $98m to $100m. CTV was 52.5% of the company's $200.6m total.",
+    "read": "One sell-side platform is gaining speed each quarter, so the move of TV budgets to streaming has not topped out. One company is not the market: the sizing below is the check.",
+    "src": [
+     "ctv-q2",
+     "ctv-q3-detail"
+    ]
+   },
+   {
+    "h": "Part of the beat is political money",
+    "fact": "Political advertising was about 9% of Magnite's Q3 CTV contribution ex-TAC. Management now expects more than $40m of political contribution in 2026, up from $15m, and expects fourth-quarter political spending above the third quarter's.",
+    "read": "A midterm year inflates the base that 2027 growth is measured against. The CTV growth rate without political money is the number to find in the filing; this page does not have it.",
+    "src": [
+     "ctv-call"
+    ]
+   },
+   {
+    "h": "Nobody agrees on how big it is",
+    "fact": "EMARKETER puts US CTV ad spend in 2026 at $36.95bn. IAB, in a report by Advertiser Perceptions with Guideline research, puts it at $29.3bn, up 11% after 12% in 2025.",
+    "read": "The larger figure is 26% above the smaller, so the two are counting different things. They are shown side by side and not added; either way the growth is in double digits.",
+    "src": [
+     "ctv-emk",
+     "ctv-iab"
+    ]
+   },
+   {
+    "h": "2027 is expected to be cooler",
+    "fact": "EMARKETER notes that part of the gap between 2026 and 2027 is this year's North American World Cup and the most expensive midterm cycle in US history, and says marketers should prepare for a cooler 2027. IAB raised its 2026 forecast for total US ad spending growth to 12.3% from 9.5%.",
+    "read": "Event-driven demand flatters 2026 prints. Guidance for 2027 is the test of whether CTV growth stands on its own.",
+    "src": [
+     "ctv-emk27"
+    ]
+   },
+   {
+    "h": "The independent sell side is buying up the stack",
+    "fact": "Magnite agreed on 8 Dec 2026 to buy Yospace, which inserts ads into live and on-demand streams, from RTL Deutschland. No price was given and closing is expected in early January; RTL signs a new multi-year agreement to keep using Yospace.",
+    "read": "Adding ad insertion to demand aggregation, ad serving and decisioning moves Magnite from selling the impression to controlling how it reaches the stream, mostly in live sports and news. With no price, the financial case cannot be checked; Dealroom names integration and publisher take-up as the open questions.",
+    "src": [
+     "ctv-yospace",
+     "ctv-yospace-deal"
+    ]
+   }
+  ],
+  "watch": [
+   {
+    "t": "Yospace closing, expected in early January 2027, and what Magnite says about its contribution.",
+    "src": [
+     "ctv-yospace"
+    ]
+   },
+   {
+    "t": "The fourth-quarter print: how much CTV growth survives once political spending is taken out.",
+    "src": [
+     "ctv-call"
+    ]
+   },
+   {
+    "t": "The first 2027 guidance, against the cooler year that EMARKETER and IAB describe.",
+    "src": [
+     "ctv-emk27"
+    ]
+   },
+   {
+    "t": "The Google ad-tech remedies ruling and open-web display, which Magnite's 10-Q lists among its risks, as Kalkine reports it.",
+    "src": [
+     "ctv-10q"
+    ]
    }
   ]
  }

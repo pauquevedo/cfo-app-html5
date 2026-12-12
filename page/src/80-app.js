@@ -59,6 +59,7 @@ function page(v, S) {
     global: function () { return globalSection(S); },
     adtech: function () { return adtechSection(S, v); },
     adnews: function () { return adnewsSection(S, v); },
+    ctv: function () { return ctvSection(S, v); },
     spill: function () { return '<section class="sec wrap" id="spill">' + DIVE.spill(S, v, D) + '</section>'; },
     eu: function () { return regionSection(S, v, 'eu'); }, apac: function () { return regionSection(S, v, 'apac'); },
     cn: function () { return regionSection(S, v, 'cn'); }, es: function () { return regionSection(S, v, 'es'); } };
