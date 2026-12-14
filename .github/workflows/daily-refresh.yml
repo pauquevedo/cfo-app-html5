@@ -1,13 +1,8 @@
-# Two runs a day, Monday to Friday only (markets are closed at the weekend, so no Saturday night or Sunday runs): fetch prices, macro and news, and save them to the live-data branch.
-# GitHub schedules run in UTC: 07:20 and 21:20 UTC are 08:20 and 22:20 in Berlin in winter (09:20 and 23:20 in summer).
-# 08:20 comes after the Tokyo (07:30) and Shanghai (08:00) closes, so Pau can read the page from 08:45; Hong Kong (09:00) lands in the evening run.
-# 22:20 comes after the European close (17:30) and the US close (22:00), so one run holds both. GitHub's own cron can run late or skip a run:
-# the Claude scheduled task at 08:35 and 22:35 Berlin checks it, starts this workflow by hand when no fresh snapshot exists, and copies the data to the claude.ai page.
+# One run a day: the Claude scheduled task "Simplemente finanzas · datos 08:40" starts it by hand at 08:40 Berlin,
+# Monday to Saturday (Saturday brings in Friday's Wall Street close), and then copies the data to the claude.ai page,
+# so everything is ready by 9:00. GitHub's own cron is not used: it ran late or skipped runs. Starting it by hand always works.
 name: daily-refresh
 on:
-  schedule:
-    - cron: "20 7 * * 1-5"
-    - cron: "20 21 * * 1-5"
   workflow_dispatch:
 concurrency: live-snapshot
 jobs:
@@ -34,6 +29,9 @@ jobs:
       - run: python -m live.snapshot live/out/latest.json
         env:
           REF_FILE: ${{ runner.temp }}/analysis.json
+      # the real calendar of "The week ahead": Fed and ECB decisions, US data releases, results dates; never stops the job
+      - name: Calendar
+        run: python -m live.calendar live/out/latest.json || echo "calendar skipped"
       - run: python -m live.news live/out
       # the written reading of the Markets tab: one call each to Claude and Gemini; a failure never stops the job
       - name: Written reading
