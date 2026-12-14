@@ -130,8 +130,58 @@ function kpiRow(S, v, D) {
 }
 // How many whole days separate the reader's clock from the snapshot. The data arrives twice a day, so two or more days means an update was missed.
 function staleDays() { var d = LIVE ? Math.floor((Date.now() - Date.parse(LIVE.asof_utc)) / 86400000) : 0; return d >= 2 ? d : 0; }
+// When the data were fetched and how far they reach, in Berlin time. One update a day, Monday to Saturday, ready by 9:00.
+function berlinTxt(iso, o) { try { return new Date(iso).toLocaleString('en-GB', Object.assign({ timeZone: 'Europe/Berlin' }, o)).replace(',', ''); } catch (e) { return iso; } }
+function berlinNow() { var p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hour12: false }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; }); return { d: p.year + '-' + p.month + '-' + p.day, h: +p.hour }; }
+function wdName(iso, long) { return new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: long ? 'long' : 'short', timeZone: 'UTC' }); }
+function isoAdd(iso, n) { var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function nextUpd() {
+  var b = berlinNow(), wd = new Date(b.d + 'T12:00:00Z').getUTCDay();
+  if (wd !== 0 && b.h < 9 && LIVE && berlinTxt(LIVE.asof_utc, { year: 'numeric', month: '2-digit', day: '2-digit' }).split('/').reverse().join('-') !== b.d) return 'today at 9:00';
+  var n = wd === 6 ? 2 : 1;
+  return (n === 1 ? 'tomorrow' : wdName(isoAdd(b.d, n), true)) + ' at 9:00';
+}
+function updTxt() {
+  var px = pxDate();
+  return '<b>Updated ' + berlinTxt(LIVE.asof_utc, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) + ' (Berlin)</b> · Data to the close of ' + wdName(px) + ' ' + ldate(px, false) + ' · Next update ' + nextUpd() + '.';
+}
+// The real calendar of the next two weeks, from the data file (Fed and ECB calendars, FRED release calendar, Yahoo results dates).
+var CAL_WHY = [[/Fed rate/, 'Sets the price of dollar money, and with it the cost of AI debt'], [/ECB rate/, 'Sets euro rates: deposits, mortgages and European borrowing'],
+  [/CPI/, 'A hot print pushes rate cuts further away'], [/PCE/, 'The Fed’s preferred inflation gauge'], [/jobs report/, 'Jobs and wages, the other half of the Fed’s mandate'],
+  [/GDP/, 'How fast the US economy is growing'], [/sentiment/, 'Household mood, an early read on spending'], [/PPI/, 'Inflation in the pipeline, before it reaches shops'],
+  [/retail sales/, 'Consumer spending, two-thirds of the US economy'], [/JOLTS/, 'How many jobs employers want to fill'], [/results$/, 'Results and guidance from a company in this monitor']];
+function calLast(e) {
+  var M = LIVE && LIVE.macro, m = M && M[e.key];
+  if (!m) return '';
+  var mo = ldate(m.date).replace(/^\d+ /, '');
+  if (e.key === 'fed' && M.fed_upper) return 'Now ' + M.fed_lower.last.toFixed(2) + '–' + M.fed_upper.last.toFixed(2) + '%';
+  if (e.key === 'ecb') return 'Deposit rate now ' + m.last.toFixed(2) + '%';
+  if (e.key === 'cpi' || e.key === 'pce') return 'Last: ' + m.last.toFixed(1) + '% over 12 months (' + mo + ')';
+  if (e.key === 'payrolls') return 'Last: ' + (m.last >= 0 ? '+' : '−') + Math.abs(Math.round(m.last)) + 'k jobs (' + mo + ')';
+  if (e.key === 'gdp') return 'Last: ' + m.last.toFixed(1) + '% annualised (' + mo + ')';
+  if (e.key === 'sentiment') return 'Last reading: ' + m.last.toFixed(1) + ' (' + mo + ')';
+  return '';
+}
+function calDay(iso) { var t = berlinNow().d; return iso === t ? 'Today' : iso === isoAdd(t, 1) ? 'Tomorrow' : wdName(iso) + ' ' + ldate(iso, false); }
+function calEvents() { var C0 = LIVE && LIVE.calendar, t = berlinNow().d; return C0 ? (C0.events || []).filter(function (e) { return e.d >= t; }) : null; }
+function weekAhead() {
+  var ev = calEvents(), C0 = LIVE && LIVE.calendar, h = '<h3 class="ft ft-l">The week ahead</h3>';
+  if (!ev) return h + '<p class="fs">' + tag('sample', 'Not loaded yet') + '</p><p class="fs">The calendar arrives with the next daily update.</p>';
+  h += '<p class="fs">' + tag('live', 'Next two weeks, to ' + ldate(C0.to, false)) + '</p>';
+  if (!ev.length) h += '<p class="fs">Nothing scheduled in the sources below for the next two weeks.</p>';
+  else h += '<div class="wk">' + ev.slice(0, 14).map(function (e) {
+    var why = (CAL_WHY.filter(function (w) { return w[0].test(e.title); })[0] || [0, ''])[1], last = calLast(e);
+    return '<div><time>' + calDay(e.d) + '</time><b>' + esc(e.title) + '</b>' + (last ? '<p class="ex">' + last + '</p>' : '') +
+      '<p>' + why + (e.est ? '. Date not confirmed yet: Yahoo expects ' + ldate(e.d, false) + (e.to && e.to !== e.d ? '–' + ldate(e.to, false) : '') : '') + '</p></div>';
+  }).join('') + '</div>' + (ev.length > 14 ? '<p class="fs">' + (ev.length - 14) + ' more later in the fortnight.</p>' : '');
+  var S0 = C0.sources || {}, bad = ['fed', 'ecb', 'fred'].filter(function (k) { return S0[k] && !/^ok/.test(S0[k]); });
+  return h + '<p class="note">Sources: Federal Reserve and ECB meeting calendars, FRED release calendar, Yahoo Finance results dates. Checked ' +
+    berlinTxt(C0.asof_utc, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) + '.' +
+    (bad.length ? ' Not available this time: ' + bad.map(function (k) { return { fed: 'Fed', ecb: 'ECB', fred: 'US data releases' }[k]; }).join(', ') + '.' : '') + '</p>';
+}
+function calRows() { var ev = calEvents() || []; return ev.slice(0, 6).map(function (e) { return ['<span class="wn">' + calDay(e.d) + '</span>', esc(e.title) + (e.est ? ' (date not confirmed)' : '')]; }); }
 function bandView(S, v) {
-  var st = LIVE ? 'Prices to ' + ldate(pxDate()) + '. Snapshot taken ' + LIVE.asof_utc.slice(11, 16) + ' UTC on ' + dShort(LIVE.asof_utc.slice(0, 10)) + '. Updates 09:30 and 22:30 Berlin.' +
+  var st = LIVE ? updTxt() +
     (staleDays() ? ' <b class="stale">That is ' + staleDays() + ' days old: the daily update has not arrived.</b>' : '') : '', RE = reData();
   var mini = RE ? '<button type="button" class="mini" data-a="' + act(function () { setView('reentry'); }) + '" data-k="mini" aria-label="Re-entry lights, week to ' + ldate(RE.week_ending, false) + ': ' + countsShort(RE) + '. Open the Re-entry tab">' +
     each(RE.signals, function (s) { return '<i class="ld ld-' + (LT[s.status] ? s.status : 'none') + '" title="' + LIGHT[s.id].short + ': ' + (LT[s.status] || 'no reading') + '"></i>'; }) + '<span>Lights, week to ' + ldate(RE.week_ending, false) + '</span></button>' : '';
@@ -281,9 +331,7 @@ function newsSection(S, v, X) {
     return '<li' + (pic ? ' class="has-pic"' : '') + '><span class="rk">' + (q + 1) + '</span>' + pic + '<div><a class="hd" href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '</a>' +
       '<div class="meta"><b>' + esc(i.source) + '</b><span>' + ago(i.date, ref) + '</span><span>' + esc(i.layer) + ', ' + esc(i.region) + '</span>' + (i.fin ? '<span class="flag">Financing or earnings</span>' : '') + '</div>' + (pic ? '<p class="credit">Image: ' + esc(i.source) + ', via the article</p>' : '') + '</div></li>';
   }).join('') + '</ol>';
-  h += '</div><aside class="stack-s"><h3 class="ft ft-l">The week ahead</h3><p class="fs">' + tag('sample', 'Example calendar') + '</p><div class="wk">' + each(X.week, function (w) {
-    return '<div><time>' + w.d + '</time><b>' + w.e + '</b><p class="ex">' + w.c + '</p><p>' + w.y + '</p></div>';
-  }) + '</div></aside></div>';
+  h += '</div><aside class="stack-s">' + weekAhead() + '</aside></div>';
   var T = [];
   if (rest.length) T.push(tog(S, 'news:more', 'More articles, in ranked order', rest.length + ' more ' + perWords(S).news + (list.length > 80 ? ', of ' + list.length + ' that match' : ''), function () {
     return '<div class="nmore">' + rest.map(function (p) { var i = p.i; return '<div class="nm"><span>' + ago(i.date, ref) + '</span><a href="' + safeUrl(i.link) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '</a><span>' + esc(i.source) + '</span></div>'; }).join('') + '</div>' +

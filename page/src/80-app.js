@@ -14,8 +14,7 @@ function briefView(S, v, D, X) {
   var samples = [['AI Temperature', Math.round(t) + ' of 100, ' + z.name.toLowerCase() + ', likely range ' + Math.round(t - bnd) + ' to ' + Math.round(t + bnd) + '.'],
     ['Verdict', 'Price momentum carries the market; an orderly correction and continued expansion are the two leading scenarios.'],
     ['Money', 'AI revenue covers 34% of AI capex. Oracle spends 142% of its operating cash flow on capex and Amazon 96%.'],
-    ['Credit', 'Private credit holds 27% of data-centre debt. Data-centre bond spreads are wider; high-yield as a whole is calm.'],
-    ['This week', 'Fed decision on Wednesday; CPI, Oracle and Broadcom results on Thursday.']];
+    ['Credit', 'Private credit holds 27% of data-centre debt. Data-centre bond spreads are wider; high-yield as a whole is calm.']];
   var leadTxt = RE ? countsTxt(RE) : LIVE ? HT.h : 'Sample numbers';
   var leadSub = RE ? 'Re-entry lights, week to ' + ldate(RE.week_ending) + (RE.final ? ', final reading' : ', provisional reading') + '. A light describes a condition that is met, not a recommendation.' : '';
   var dates = LIVE ? 'Prices and macro to ' + ldate(pxDate()) + (lagNote() ? '. ' + lagNote() : '') : 'Sample numbers';
@@ -35,7 +34,7 @@ function briefView(S, v, D, X) {
   h += '<div><h3>Capex as share of operating cash flow (sample)</h3>' + hbars(v.capex.map(function (k) { return { l: k.name, v: parseFloat(k.v), t: txtTone(k.v), c: 'var(--cx)' }; }), { max: 150, mk: 100 }) + '</div>';
   h += '<div><h3>AI revenue as share of AI capex (sample)</h3><div class="cols8 cols8-s">' + each(R.q, function (q, j) { var p = Math.round(R.rv[j] / R.cx[j] * 100); return '<div><span>' + p + '%</span><i style="height:' + (p * 1.7) + 'px"></i></div>'; }) + '</div><div class="mute" style="font-size:13px">' + R.q[0] + ' to ' + R.q[R.q.length - 1] + '</div></div></div>';
   h += '<div class="b2"><div><h3>Scenarios (sample)</h3>' + table(['Scenario', ['Model A', 'r'], ['Model B', 'r']], v.scen.map(function (s) { return [s.name, s.c, s.g]; })) + '</div>';
-  h += '<div><h3>What to watch (example calendar)</h3>' + table(['Date', 'Event'], X.week.slice(0, 4).map(function (w) { return ['<span class="wn">' + w.d + '</span>', w.e]; })) + '</div></div></div>';
+  h += '<div><h3>What to watch, next two weeks</h3>' + (calRows().length ? table(['Date', 'Event'], calRows()) : '<p>The calendar arrives with the next daily update.</p>') + '</div></div></div>';
   h += '<p class="fine">Informational only, not investment advice. ' + (LIVE ? 'The lead and the numbered lines come from the data files (Yahoo Finance, FRED, SEC). Everything under “Placeholders” is sample content that no model or person has written as analysis.' : 'Every figure on this sheet is a sample.') + '</p></article></div>';
   return h;
 }

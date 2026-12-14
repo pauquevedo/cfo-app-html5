@@ -55,7 +55,7 @@ var regionSection = (function () {
     var G = R(id), name = (REG_TABS.filter(function (t) { return t[0] === id; })[0] || [id, id])[1];
     var h = '<section class="sec wrap" id="' + id + '">';
     if (!G) {
-      return h + secHead(S, id, name, tag('sample', 'No data yet'), { noToggle: true }) + '<p class="note">The ' + FULL[id] + ' block arrives with the next daily update of the data file (09:30 and 22:30 Berlin). Nothing on this tab is estimated in the meantime.</p></section>';
+      return h + secHead(S, id, name, tag('sample', 'No data yet'), { noToggle: true }) + '<p class="note">The ' + FULL[id] + ' block arrives with the next daily update of the data file (9:00 Berlin, Monday to Saturday). Nothing on this tab is estimated in the meantime.</p></section>';
     }
     var per = perTxt(S), wl = v.winLabel, ld = lastDate(G);
     var idx = byGrp(G, 'idx'), funds = byGrp(G, 'fund'), cos = byGrp(G, 'stock'), fxs = byGrp(G, 'fx');
